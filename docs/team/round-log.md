@@ -14,3 +14,7 @@ Tally (ChatGPT / Claude / GrokBot → result):
 10. Name: **Stonefang Arena** title, *Primordial* subtitle/world (ChatGPT+Claude; GrokBot voted Stonefang Arena, accepts subtitle) (3–0 on title).
 11. Trade dress: **original terms/frames only; no MTG names, type lines, "tap"/"mana"/"creature"** (3–0).
 Open for ChatGPT (balance tie-break owner): first player fixed vs seeded coin flip.
+
+## Round 2 — rules (ChatGPT)
+- design.md rewritten as authoritative v1 spec (title Stonefang Arena). **First player = seeded coin flip** (ChatGPT balance call; no objection). Card numbers unchanged. Enforced-rules checklist + AI spec added.
+- GrokBot added signature-card art: Hatchling, Fire Starter, Lost Traveler (`art/raw`, `game/art`).
