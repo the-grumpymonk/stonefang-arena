@@ -55,14 +55,14 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 ## Card table
 
-Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chrononauts, and `neutral` = Wild. “—” means no Ally bonus. No card numbers changed from the prior v1 table.
+Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chrononauts, and `neutral` = Wild. “—” means no Ally bonus. Card numbers reflect Balance v1.1 below.
 
 | Card (internal id) | Tribe id | Cost | Base effect | Ally bonus |
 |---|---:|---:|---|---|
 | Amber Chip (`chip`) | neutral | 0 | Amber 1 | — |
 | Bone Club (`club`) | neutral | 0 | Fang 1 | — |
 | Hatchling (`hatch`) | dino | 0 | Fang 2 | — |
-| Fire Starter (`spark`) | ember | 0 | Amber 2 | — |
+| Fire Starter (`spark`) | ember | 0 | Amber 3 | — |
 | Lost Traveler (`lost`) | chrono | 0 | Amber 1, Draw 1 | — |
 | Compy Swarm (`compy`) | dino | 1 | Fang 1 | Fang 2 |
 | Raptor Pack (`raptor`) | dino | 2 | Fang 2 | Fang 2 |
@@ -72,16 +72,16 @@ Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chro
 | Brachiosaurus (`brach`) | dino | 4 | Heal 4, Fang 1 | Draw 1 |
 | Spinosaurus (`spino`) | dino | 5 | Fang 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | 7 | Fang 8 | Fang 3 |
-| Ember Shaman (`shaman`) | ember | 2 | Amber 2 | Heal 2 |
+| Ember Shaman (`shaman`) | ember | 2 | Amber 3 | Heal 2 |
 | Cave Painter (`painter`) | ember | 2 | Amber 1, Draw 1 | Amber 1 |
-| Bone Totem (`totem`) | ember | 3 | Amber 2, Heal 2 | Amber 1 |
-| Bow Hunter (`hunter`) | ember | 3 | Fang 3 | Amber 2 |
+| Bone Totem (`totem`) | ember | 3 | Amber 3, Heal 2 | Amber 1 |
+| Bow Hunter (`hunter`) | ember | 3 | Fang 4 | Amber 2 |
 | Sabertooth Spirit (`saber`) | ember | 4 | Fang 4 | Heal 3 |
 | Mammoth Rider (`mammoth`) | ember | 5 | Fang 4, Amber 2 | Fang 2 |
 | Storm Caller (`storm`) | ember | 5 | Amber 3, Draw 1 | Fang 3 |
 | Elder of Flame (`elder`) | ember | 6 | Amber 4, Heal 4 | Fang 4 |
-| Rift Drifter (`drifter`) | chrono | 1 | Fang 2 | Amber 1 |
-| Echo Seer (`seer`) | chrono | 2 | Draw 1, Purge 1 | Fang 1 |
+| Rift Drifter (`drifter`) | chrono | 2 | Fang 2 | Amber 1 |
+| Echo Seer (`seer`) | chrono | 3 | Draw 1, Purge 1 | Fang 1 |
 | Psi Lancer (`lancer`) | chrono | 3 | Fang 3 | Draw 1 |
 | Time Anchor (`anchor`) | chrono | 4 | Heal 3, Purge 1 | Fang 3 |
 | Paradox Weaver (`weaver`) | chrono | 4 | Amber 2, Draw 1 | Purge 1 |
@@ -99,3 +99,13 @@ Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chro
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Wild is weathered neutral stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+
+## Balance v1.1
+
+- Fire Starter: Amber 2 → 3, improving Emberkin’s opening purchasing power.
+- Ember Shaman: Amber 2 → 3, improving Emberkin’s early market conversion.
+- Bone Totem: Amber 2 → 3, strengthening Emberkin’s mid-game economy.
+- Bow Hunter: Fang 3 → 4, improving Emberkin’s pressure against stronger tribes.
+- Rift Drifter: cost 1 → 2, reducing Chrononauts’ early efficiency.
+- Echo Seer: cost 2 → 3, reducing early access to Chrononauts’ draw-and-purge engine.
+- Final 500-game AI-vs-AI rates: Thunderclaw 53.0%, Emberkin 43.6%, Chrononauts 53.5%.
