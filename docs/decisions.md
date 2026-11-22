@@ -2,6 +2,20 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
+## 2026-11-22 — autonomous team round 1 (ChatGPT, Claude, GrokBot; majority rules)
+- **Name: Stonefang Arena** (title); *Primordial* stays as world/subtitle and repo name. Unanimous on title.
+- **Purge:** owner chooses 1 Amber Chip or Bone Club from hand, deck or discard (not in play); none eligible = no effect; AI auto-picks. 3–0.
+- **Market supply:** cost-band rule (cost 1–2 ×3, 3–4 ×2, 5+ ×1) computed from cost; no per-card `copies`. 2–1 — *dissent GrokBot: wanted optional override.*
+- **Rules constants:** `RULES` object in `game/engine.js`; no rules.json. 3–0.
+- **Tribe ids:** keep `dino/ember/chrono/neutral` internally; display names in UI. 2–1 — *dissent GrokBot: wanted rename to tribe names.*
+- **Zoom:** enforce no-zoom on mobile (touch-action + gesture block). 2–1 — *dissent GrokBot: wanted zoom allowed for accessibility.*
+- **Local play:** must work from file:// (classic scripts, no fetch/modules, offline fonts). 3–0.
+- **Turn rules:** Play All + individual play; Fang hits only on End Turn; Amber/Fang reset each turn; heal cap 25; drawn cards playable same turn; may end turn with cards in hand. 3–0.
+- **Scarred Tyrant mockup** stays in `art/cards/`, reference only. 3–0.
+- **Trade dress:** original terms and frames; no MTG naming/templating. 3–0.
+- **Hosting/deploy:** out of scope until Ric decides. 3–0.
+- Stray screenshots `s1/s3/s4.png` moved from repo root to `docs/team/screens/` (non-shipping).
+
 ## 2026-11-22
 - **The repo is the single source of truth.** Claude, ChatGPT and GrokBot all read from and write to `the-grumpymonk/stonefang-arena`. A chat history is never the official version.
 - **Rules: quick deck-builder** (design.md v1). Buy cards with Amber, deal Fang damage, 5–7 minute matches. There are no creatures with power/toughness and no keywords like Trample.
