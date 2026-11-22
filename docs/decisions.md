@@ -2,6 +2,12 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
+## 2026-11-22 — autonomous team rounds 2–4
+- **First player: seeded coin flip** (shown on screen); first turn draws 3. ChatGPT (design owner); no dissent.
+- **Code structure:** `game/engine.js` (pure rules, seeded RNG, AI) + `game/ui.js` + `game/index.html`, classic scripts, works from file://; `node --test tests/`. Claude; no dissent.
+- **Balance v1.1:** Fire Starter Amber 2→3, Ember Shaman Amber 2→3, Bone Totem Amber 2→3, Bow Hunter Fang 3→4, Rift Drifter cost 1→2, Echo Seer cost 2→3. Target 42–58% win rate per tribe in AI-vs-AI sims (`tools/balance.js`). 3–0.
+- **Art:** signature-card art added for Hatchling, Fire Starter, Lost Traveler (GrokBot). Other cards use drawn tribe scenes until art exists.
+
 ## 2026-11-22 — autonomous team round 1 (ChatGPT, Claude, GrokBot; majority rules)
 - **Name: Stonefang Arena** (title); *Primordial* stays as world/subtitle and repo name. Unanimous on title.
 - **Purge:** owner chooses 1 Amber Chip or Bone Club from hand, deck or discard (not in play); none eligible = no effect; AI auto-picks. 3–0.

@@ -27,7 +27,8 @@ URL options for testing: `?seed=N` (repeatable game), `?autoplay=1&tribe=ember` 
 ## Develop
 - Tests (Node, no dependencies): `node --test tests/`
 - Balance: `node tools/balance.js 500`
-- Add art: save `art/raw/<card-name>-art.png`, run `python3 tools/build_art.py`, add the key to `ART` in `game/ui.js`. Cards without art show a drawn tribe scene.
+- UI play-test (headless Chromium): `node tools/ui_playtest.js ember 42`
+- Add art: save `art/raw/<card-name>-art.png`, run `python3 tools/build_art.py` from the repo root (needs Python Pillow), add the key to `ART` in `game/ui.js`. Cards without art show a drawn tribe scene.
 
 ## Team
 ChatGPT (rules, numbers, balance, art direction) · Claude (game code) · GrokBot (coordination, decisions log, README, art, verification). Disagreements: majority of three; ChatGPT breaks design ties, Claude breaks code ties. Ric approves merges to `main`.
