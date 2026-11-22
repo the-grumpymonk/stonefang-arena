@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Primordial</title>
+<title>Stonefang Arena — Primordial</title>
 <link rel="preload" as="image" href="art/scarred-tyrant.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- No web fonts: works offline from file://. Display stack falls back to local serif faces. -->
 <style>
+:root{--fd:Cinzel,'Trajan Pro','Cormorant SC','Cormorant Garamond','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;--fb:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0d0a08;color:#f3ead6;font-family:Inter,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#0d0a08;color:#f3ead6;font-family:var(--fb);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a08}
 #app{height:100dvh;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 8px);gap:6px}
-.lbl{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 Inter;letter-spacing:.16em;text-transform:uppercase;color:#a8937a;padding:0 4px 5px}
+.lbl{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:#a8937a;padding:0 4px 5px}
 .lbl span{letter-spacing:.05em;text-transform:none;font-weight:400;color:#7c6b58}
 
 /* ---------- player bars ---------- */
@@ -27,14 +26,14 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 .bsig.f-ember{background:radial-gradient(circle at 35% 30%,#f0a35a,#7a2a10);color:#fff1d6;box-shadow:0 0 0 2px #ffb347}
 .bsig.f-chrono{background:radial-gradient(circle at 35% 30%,#5b3bd6,#141a4a);color:#c9faff;box-shadow:0 0 0 2px #7ef0ff}
 .who{display:flex;flex-direction:column;min-width:62px}
-.who b{font:700 14px/1.1 Cinzel,serif}
+.who b{font:700 14px/1.1 var(--fd)}
 .who small{font-size:10px;color:#a8937a}
 .hpw{flex:1;min-width:40px}
 .hpbar{height:8px;border-radius:5px;background:rgba(0,0,0,.5);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .hpbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#c0392b,#f5b72f 60%,#7bd66a);background-size:220px 100%;transition:width .5s}
 .hp{display:flex;align-items:center;gap:3px}
 .hp svg{width:18px;height:18px}
-.hp b{font:900 20px/1 Cinzel,serif;min-width:26px}
+.hp b{font:900 20px/1 var(--fd);min-width:26px}
 .piles{display:flex;flex-direction:column;font-size:10px;color:#a8937a;line-height:1.35;text-align:right;min-width:34px}
 
 /* ---------- sections ---------- */
@@ -48,7 +47,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 .pools{display:flex;justify-content:center;gap:10px}
 .pool{display:flex;align-items:center;gap:6px;padding:5px 14px 5px 8px;border-radius:20px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1)}
 .pool svg{width:22px;height:22px}
-.pool b{font:900 20px/1 Cinzel,serif}
+.pool b{font:900 20px/1 var(--fd)}
 .pool small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#a8937a}
 .pool.pop{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.18)}}
@@ -59,11 +58,13 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 #hand .card:active{transform:translateY(-.8em) scale(1.04)}
 #hand .wait{font-size:13px;color:#6b5c4c;font-style:italic;align-self:center}
 footer{display:flex;gap:8px}
-.btn{flex:1;height:52px;border:0;border-radius:14px;font:800 16px/1 Inter;letter-spacing:.04em;color:#2a1500;background:linear-gradient(180deg,#ffd572,#f5a623 55%,#c97a0a);box-shadow:0 3px 0 #7a4a00,0 6px 16px rgba(245,166,35,.25);display:flex;align-items:center;justify-content:center;gap:8px}
+footer #playAll{flex:1.6}
+footer #endTurn{flex:1}
+.btn{flex:1;height:52px;border:0;border-radius:14px;font:800 16px/1 var(--fb);letter-spacing:.04em;color:#2a1500;background:linear-gradient(180deg,#ffd572,#f5a623 55%,#c97a0a);box-shadow:0 3px 0 #7a4a00,0 6px 16px rgba(245,166,35,.25);display:flex;align-items:center;justify-content:center;gap:6px}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a00}
 .btn svg{width:20px;height:20px}
 .btn.red{background:linear-gradient(180deg,#ff8a6a,#d9452b 55%,#9c2310);color:#fff;box-shadow:0 3px 0 #5a1206,0 6px 16px rgba(217,69,43,.3)}
-.btn[disabled]{background:#2b241e;color:#6b5c4c;box-shadow:none}
+.btn[disabled]{background:#2b241e;color:#6b5c4c;box-shadow:none;border:0}
 .btn.ghost{background:rgba(255,255,255,.06);color:#d8c7ae;box-shadow:none;border:1px solid rgba(255,255,255,.12)}
 
 /* ================= CARD ================= */
@@ -75,10 +76,10 @@ footer{display:flex;gap:8px}
 .frame{position:relative;height:100%;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
 .cost{position:absolute;z-index:3;left:.2em;top:.18em;width:2.05em;height:2.3em;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#5a3300;display:grid;place-items:center}
 .cost::before{content:"";position:absolute;inset:.14em;clip-path:inherit;background:radial-gradient(circle at 35% 28%,#fff6c4,#f7bd3a 38%,#c27a0c 80%,#8a5106)}
-.cost span{position:relative;font:900 1.15em/1 Cinzel,serif;color:#3a1d00;text-shadow:0 .05em 0 rgba(255,240,190,.7)}
+.cost span{position:relative;font:900 1.15em/1 var(--fd);color:#3a1d00;text-shadow:0 .05em 0 rgba(255,240,190,.7)}
 .nm{position:relative;height:2.2em;display:flex;align-items:center;padding:0 .35em 0 2.45em;background:var(--banner);border-bottom:var(--banline)}
 .nocost .nm{padding-left:.5em;justify-content:center;text-align:center}
-.nm span{font:700 .8em/1.02 Cinzel,serif;color:var(--ink);text-shadow:0 .08em .12em rgba(0,0,0,.7)}
+.nm span{font:700 .8em/1.02 var(--fd);color:var(--ink);text-shadow:0 .08em .12em rgba(0,0,0,.7)}
 .art{position:relative;height:7.15em;margin:.22em .22em 0;overflow:hidden;border-radius:var(--artr);box-shadow:inset 0 0 0 .09em var(--accent),inset 0 0 1.4em rgba(0,0,0,.55);background:#000}
 .scene{position:absolute;inset:0;background-size:cover;background-position:center}
 .art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .09em var(--accent),inset 0 -1.2em 1.5em -1em rgba(0,0,0,.6);pointer-events:none}
@@ -87,12 +88,12 @@ footer{display:flex;gap:8px}
 .ph svg{width:3em;height:3em;opacity:.6;filter:drop-shadow(0 0 .5em var(--glow))}
 .tl{display:flex;align-items:center;justify-content:center;gap:.3em;height:1.2em;color:var(--accent)}
 .tl svg{width:.85em;height:.85em}
-.tl span{font:800 .5em/1 Inter;letter-spacing:.2em;text-transform:uppercase}
+.tl span{font:800 .5em/1 var(--fb);letter-spacing:.2em;text-transform:uppercase}
 .tx{flex:1;margin:0 .22em .22em;border-radius:var(--txr);background:var(--textbg);border:.07em solid var(--txline);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.22em;padding:.15em .2em}
 .row{display:flex;justify-content:center;gap:.35em;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:.06em}
 .chip svg{width:1.2em;height:1.2em}
-.chip b{font:800 1.05em/1 Inter;color:#fff;text-shadow:0 .06em .1em #000}
+.chip b{font:800 1.05em/1 var(--fb);color:#fff;text-shadow:0 .06em .1em #000}
 .ally{display:flex;align-items:center;gap:.3em;padding:.12em .45em .1em .3em;border-radius:1em;background:rgba(0,0,0,.35);border:.06em solid var(--txline);transition:all .3s}
 .ally>svg{width:.85em;height:.85em;color:var(--accent);opacity:.8}
 .ally .chip svg{width:1em;height:1em}
@@ -100,10 +101,10 @@ footer{display:flex;gap:8px}
 .card.lit .ally{background:var(--accent);border-color:#fff;box-shadow:0 0 .6em var(--accent)}
 .card.lit .ally>svg{color:#000;opacity:1}
 .card.lit .ally .chip b{color:#111;text-shadow:none}
-.badge{position:absolute;right:-.3em;top:-.35em;z-index:5;font:800 1em/1 Inter;background:#f5b72f;color:#2a1500;border-radius:1em;padding:.25em .45em;box-shadow:0 .1em .3em rgba(0,0,0,.6)}
+.badge{position:absolute;right:-.3em;top:-.35em;z-index:5;font:800 1em/1 var(--fb);background:#f5b72f;color:#2a1500;border-radius:1em;padding:.25em .45em;box-shadow:0 .1em .3em rgba(0,0,0,.6)}
 .slot{width:10em;height:14em;flex:none;border-radius:.8em;border:.15em dashed rgba(255,255,255,.12)}
 
-/* ---- faction: THUNDERCLAW (dinosaurs) — notched bronze, scaled hide ---- */
+/* ---- tribe: THUNDERCLAW — notched bronze, scaled hide ---- */
 .f-dino{--accent:#c9e56a;--glow:rgba(255,190,90,.55);--ink:#f6f0cf;--artr:.15em;--txr:.15em;--txline:rgba(214,165,72,.45);
  --rim:linear-gradient(150deg,#f0c56a,#8a5e1a 28%,#3d5a14 52%,#1d2b08 78%,#c99436);
  --panel:radial-gradient(circle at 50% 0,transparent 52%,rgba(0,0,0,.38) 54%,transparent 64%) 0 0/1.1em .75em,radial-gradient(circle at 50% 0,transparent 52%,rgba(0,0,0,.38) 54%,transparent 64%) .55em .375em/1.1em .75em,linear-gradient(180deg,#34461a,#1c2809);
@@ -111,7 +112,7 @@ footer{display:flex;gap:8px}
 .f-dino .rim{clip-path:polygon(1em 0,calc(100% - 1em) 0,100% 1em,100% calc(100% - 1em),calc(100% - 1em) 100%,1em 100%,0 calc(100% - 1em),0 1em)}
 .f-dino .frame{clip-path:polygon(.75em 0,calc(100% - .75em) 0,100% .75em,100% calc(100% - .75em),calc(100% - .75em) 100%,.75em 100%,0 calc(100% - .75em),0 .75em)}
 .f-dino .scene{background-image:var(--sc-dino)}
-/* ---- faction: EMBERKIN (protohumans) — hand-hewn ochre stone, firelit cave ---- */
+/* ---- tribe: EMBERKIN — hand-hewn ochre stone, firelit cave ---- */
 .f-ember{--accent:#ffb347;--glow:rgba(255,140,40,.8);--ink:#fff3df;--artr:.9em .4em 1em .5em/.5em 1em .4em .9em;--txr:.5em .8em .4em .9em;--txline:rgba(255,179,71,.4);
  --rim:linear-gradient(160deg,#f7b56a,#c0612c 30%,#7a2a10 62%,#3e1406 80%,#d88a44);
  --panel:radial-gradient(circle at 30% 40%,rgba(255,170,90,.09) 0 .35em,transparent .5em) 0 0/2.3em 2.1em,radial-gradient(circle at 70% 60%,rgba(0,0,0,.25) 0 .5em,transparent .7em) .7em .4em/2.9em 2.6em,linear-gradient(175deg,#4a2010,#220c04);
@@ -120,7 +121,7 @@ footer{display:flex;gap:8px}
 .f-ember .frame{border-radius:.9em .45em 1em .5em/.5em 1em .45em .9em}
 .f-ember .nm span{font-weight:900;letter-spacing:.02em}
 .f-ember .scene{background-image:var(--sc-ember)}
-/* ---- faction: CHRONONAUTS (time psychics) — prismatic metal, starfield ---- */
+/* ---- tribe: CHRONONAUTS — prismatic metal, starfield ---- */
 .f-chrono{--accent:#7ef0ff;--glow:rgba(160,120,255,.9);--ink:#e9fbff;--artr:50% 50% .4em .4em/1.6em 1.6em .4em .4em;--txr:.6em;--txline:rgba(126,240,255,.35);
  --rim:conic-gradient(from 200deg,#7ef0ff,#5b3bd6 20%,#1a1f5e 40%,#c38bff 60%,#2b2f8a 80%,#7ef0ff);
  --panel:radial-gradient(circle,rgba(255,255,255,.75) 0 .05em,transparent .08em) 0 0/1.7em 1.9em,radial-gradient(circle,rgba(126,240,255,.55) 0 .04em,transparent .07em) .8em .9em/2.3em 2.1em,linear-gradient(160deg,#171d52,#070923);
@@ -129,7 +130,7 @@ footer{display:flex;gap:8px}
 .f-chrono .frame{border-radius:.75em}
 .f-chrono .nm span{letter-spacing:.04em}
 .f-chrono .scene{background-image:var(--sc-chrono)}
-/* ---- neutral / starters — weathered stone ---- */
+/* ---- Wild / starters — weathered stone ---- */
 .f-neutral{--accent:#e8c27a;--glow:rgba(245,183,47,.6);--ink:#f3ead6;--artr:.5em;--txr:.45em;--txline:rgba(232,194,122,.3);
  --rim:linear-gradient(160deg,#ddd3bf,#7d7462 45%,#4b453a 70%,#b2a890);
  --panel:radial-gradient(circle at 40% 40%,rgba(255,255,255,.05) 0 .4em,transparent .6em) 0 0/2em 2em,linear-gradient(175deg,#3c3832,#1e1c18);
@@ -141,33 +142,45 @@ footer{display:flex;gap:8px}
 /* ---------- overlays ---------- */
 .ov-wrap{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
 .ov-wrap.show{display:flex}
+#purge{z-index:55}
+#coin{z-index:56;background:rgba(8,5,3,.6)}
+#end{z-index:58}
 .panel{width:100%;max-width:480px;max-height:100%;overflow-y:auto;text-align:center}
-.title{font:900 clamp(34px,11vw,52px)/1 Cinzel,serif;letter-spacing:.06em;background:linear-gradient(180deg,#fff1c2,#f5b72f 50%,#a8590a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.sub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#a8937a;margin:6px 0 16px}
-.rules{text-align:left;display:grid;gap:8px;margin:0 auto 18px;font-size:13px;line-height:1.4;color:#d8c7ae}
-.rules div{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.title{font:900 clamp(30px,10vw,48px)/1.05 var(--fd);letter-spacing:.06em;background:linear-gradient(180deg,#fff1c2,#f5b72f 50%,#a8590a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.sub{font:700 13px/1 var(--fd);letter-spacing:.42em;text-transform:uppercase;color:#d9b38c;margin:8px 0 4px}
+.tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7c6b58;margin-bottom:14px}
+.rules{text-align:left;display:grid;gap:7px;margin:0 auto 16px;font-size:13px;line-height:1.4;color:#d8c7ae}
+.rules div{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border-radius:10px;padding:7px 10px}
 .rules svg{width:20px;height:20px;flex:none;margin-top:1px}
 .rules b{color:#fff}
-.picks{display:flex;justify-content:center;gap:10px;font-size:calc(min(10px,(100vw - 60px)/31))}
-.pick{display:flex;flex-direction:column;align-items:center;gap:6px}
+.picks{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:calc(min(10px,(100vw - 60px)/31))}
+.pick{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
 .pick .card{transition:transform .2s}
 .pick:active .card{transform:scale(.95)}
-.pick b{font:700 13px Cinzel,serif}
+.pick b{font:700 13px var(--fd)}
 .pick small{font-size:10px;color:#a8937a;max-width:10em;line-height:1.3}
+#purgeOpts{font-size:calc(min(8.5px,(100vw - 60px)/34));gap:8px;margin-top:12px}
+.ptitle{font:900 26px/1 var(--fd);color:#c38bff;display:flex;gap:8px;justify-content:center;align-items:center}
+.ptitle svg{width:26px;height:26px}
+.psub{font-size:13px;color:#d8c7ae;margin-top:8px;line-height:1.4}
 #sheet .panel{display:flex;flex-direction:column;align-items:center;gap:14px}
 #sheet .big{font-size:calc(min(25px,6vw,(100dvh - 300px)/14))}
 .desc{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5;color:#e8dcc6;width:100%;max-width:330px;text-align:left}
 .desc .al{color:var(--accent);margin-top:4px}
-.desc .al.off{opacity:.65}
 .sheetbtns{display:flex;gap:8px;width:100%;max-width:330px}
-.float{position:fixed;z-index:60;transform:translate(-50%,-50%);font:900 30px/1 Cinzel,serif;pointer-events:none;animation:floatup 1.1s ease-out forwards;text-shadow:0 2px 6px #000}
+.coinbox{background:rgba(20,14,10,.95);border:1px solid rgba(245,183,47,.45);border-radius:18px;padding:22px 26px;max-width:340px}
+.coinface{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff6c4,#f7bd3a 38%,#c27a0c 80%,#8a5106);box-shadow:0 0 0 3px #5a3300,0 6px 18px rgba(245,183,47,.35);animation:flip .9s ease-out}
+@keyframes flip{0%{transform:rotateY(0) scale(.6)}70%{transform:rotateY(1080deg) scale(1.1)}100%{transform:rotateY(1080deg) scale(1)}}
+#coinT{font:900 28px/1.1 var(--fd);color:#f5b72f}
+#coinS{font-size:12px;color:#a8937a;margin-top:8px;line-height:1.4}
+.float{position:fixed;z-index:60;transform:translate(-50%,-50%);font:900 30px/1 var(--fd);pointer-events:none;animation:floatup 1.1s ease-out forwards;text-shadow:0 2px 6px #000}
 .float.dmg{color:#ff6b4a}.float.heal{color:#7bd66a}.float.ally{color:#ffe28a;font-size:22px}
 @keyframes floatup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
-#toast{position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:40;background:rgba(20,14,10,.92);border:1px solid rgba(245,183,47,.35);color:#f3ead6;font-size:12.5px;padding:7px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:70;background:rgba(20,14,10,.92);border:1px solid rgba(245,183,47,.35);color:#f3ead6;font-size:12.5px;padding:7px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
-.endt{font:900 44px/1 Cinzel,serif;margin-bottom:8px}
-.endt.win{color:#f5b72f}.endt.lose{color:#ff6b4a}
-.stats{color:#a8937a;font-size:13px;margin-bottom:20px}
+.endt{font:900 44px/1 var(--fd);margin-bottom:8px}
+.endt.win{color:#f5b72f}.endt.lose{color:#ff6b4a}.endt.draw{color:#c9b89c}
+.stats{color:#a8937a;font-size:13px;margin-bottom:20px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -181,15 +194,28 @@ footer{display:flex;gap:8px}
   </section>
   <section id="me" class="bar"></section>
   <section id="hand"></section>
-  <footer><button class="btn" id="main"></button></footer>
+  <footer><button class="btn" id="playAll" disabled>Play All</button><button class="btn ghost" id="endTurn" disabled>End Turn</button></footer>
 </div>
 
 <div class="ov-wrap show" id="start"><div class="panel">
-  <div class="title">PRIMORDIAL</div>
-  <div class="sub">A prehistoric deck-builder</div>
+  <div class="title">STONEFANG ARENA</div>
+  <div class="sub">Primordial</div>
+  <div class="tag">A prehistoric deck-builder</div>
   <div class="rules" id="rules"></div>
   <div class="lbl" style="justify-content:center">Choose your tribe</div>
   <div class="picks" id="picks"></div>
+</div></div>
+
+<div class="ov-wrap" id="coin"><div class="coinbox">
+  <div class="coinface"></div>
+  <div id="coinT"></div>
+  <div id="coinS"></div>
+</div></div>
+
+<div class="ov-wrap" id="purge"><div class="panel">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" stroke="#c38bff" stroke-width="1.6"/><path d="M12 5.5a6.5 6.5 0 1 1-6.5 6.5a4.3 4.3 0 1 1 4.3 4.3a2.1 2.1 0 1 1-2.1-2.1" fill="none" stroke="#efdcff" stroke-width="1.9" stroke-linecap="round"/></svg>Purge 1</div>
+  <div class="psub">Choose an Amber Chip or Bone Club to remove from the game forever.<br>Cards in play can't be purged.</div>
+  <div class="picks" id="purgeOpts"></div>
 </div></div>
 
 <div class="ov-wrap" id="sheet"><div class="panel">
@@ -205,288 +231,7 @@ footer{display:flex;gap:8px}
 </div></div>
 <div id="toast"></div>
 
-<script>
-/* ================= ART ================= */
-const SC={
-dino:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b1f3f'/><stop offset='.45' stop-color='#d0582a'/><stop offset='.78' stop-color='#f6b84a'/></linearGradient><radialGradient id='g' cx='.72' cy='.55' r='.45'><stop offset='0' stop-color='#fff3b0' stop-opacity='.9'/><stop offset='1' stop-color='#fff3b0' stop-opacity='0'/></radialGradient></defs><rect width='100' height='60' fill='url(#s)'/><rect width='100' height='60' fill='url(#g)'/><circle cx='72' cy='33' r='7' fill='#ffeaa8'/><path d='M4 46 L24 19 L28 21 L32 18 L54 46Z' fill='#4a2318'/><path d='M24 19 L28 21 L32 18 L30 24 L26 25Z' fill='#ff7a2a' opacity='.8'/><path d='M28 18 q-5 -8 1 -12 q6 -4 2 -9' stroke='#5b2f28' stroke-width='4' fill='none' opacity='.55'/><path d='M0 46 Q25 38 50 44 T100 41 V60 H0Z' fill='#2d3a12'/><path d='M0 60 V47 Q5 38 9 47 Q13 36 17 49 Q22 40 25 60Z M76 60 Q79 43 88 38 Q85 47 92 43 Q89 51 100 47 V60Z' fill='#141d08'/><path d='M60 60 Q63 50 66 60Z' fill='#141d08'/></svg>`,
-ember:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='f' cx='.5' cy='1.05' r='.85'><stop offset='0' stop-color='#ffcf6a'/><stop offset='.35' stop-color='#e0742a'/><stop offset='.75' stop-color='#8a3412'/><stop offset='1' stop-color='#3a1408'/></radialGradient></defs><rect width='100' height='60' fill='url(#f)'/><ellipse cx='30' cy='22' rx='18' ry='9' fill='#f0a060' opacity='.12'/><ellipse cx='72' cy='16' rx='15' ry='7' fill='#000' opacity='.12'/><g stroke='#7a1a0a' stroke-width='1.3' fill='none' stroke-linecap='round' opacity='.75'><path d='M14 18 q6 -5 12 0 q-2 4 -6 3 l-1 5 M18 21 l-1 5 M24 19 l1 5'/><path d='M76 26 q5 -4 10 0 q-1 3 -5 3 l0 4 M79 28 l-1 4 M85 27 l1 4'/><path d='M44 12 l2 -3 l2 3 l2 -3 l2 3'/></g><g fill='#9c2a12' opacity='.55'><circle cx='60' cy='12' r='1'/><circle cx='63' cy='11' r='1'/><circle cx='66' cy='12' r='1'/><path d='M8 34 c0 -3 3 -3 3 0 l1 -4 l1 4 l1 -3 l0 4 c1 2 -1 4 -3 4 c-2 0 -3 -2 -3 -5Z'/></g><path d='M0 0H100V60H93 Q95 18 72 7 Q50 -1 28 7 Q5 18 7 60H0Z' fill='#1a0803' opacity='.82'/></svg>`,
-chrono:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='b' cx='.5' cy='.5' r='.7'><stop offset='0' stop-color='#6a3fd8'/><stop offset='.35' stop-color='#2a1f6e'/><stop offset='1' stop-color='#05061a'/></radialGradient><radialGradient id='r' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff'/><stop offset='.25' stop-color='#ff7ae6' stop-opacity='.8'/><stop offset='1' stop-color='#ff7ae6' stop-opacity='0'/></radialGradient></defs><rect width='100' height='60' fill='url(#b)'/><g fill='none' stroke='#7ef0ff' stroke-width='.5'><circle cx='50' cy='30' r='10' opacity='.5' stroke-dasharray='2 1.5'/><circle cx='50' cy='30' r='18' opacity='.35'/><circle cx='50' cy='30' r='26' opacity='.25' stroke-dasharray='6 3'/><circle cx='50' cy='30' r='36' opacity='.18'/><ellipse cx='50' cy='30' rx='46' ry='12' opacity='.2' transform='rotate(-14 50 30)'/></g><ellipse cx='50' cy='30' rx='9' ry='14' fill='url(#r)' opacity='.6'/><g fill='#fff'><circle cx='10' cy='8' r='.6'/><circle cx='88' cy='12' r='.8'/><circle cx='22' cy='48' r='.5'/><circle cx='80' cy='50' r='.6'/><circle cx='65' cy='6' r='.4'/><circle cx='35' cy='10' r='.4'/><circle cx='94' cy='34' r='.5'/><circle cx='5' cy='30' r='.5'/></g><g fill='#7ef0ff' opacity='.7'><path d='M14 20 l1 -2 l1 2 l-1 2Z'/><path d='M84 26 l1 -2 l1 2 l-1 2Z'/></g></svg>`,
-neutral:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='a' cx='.5' cy='.55' r='.7'><stop offset='0' stop-color='#d6a24a'/><stop offset='.45' stop-color='#6b5536'/><stop offset='1' stop-color='#26221c'/></radialGradient></defs><rect width='100' height='60' fill='url(#a)'/><g fill='#000' opacity='.18'><ellipse cx='20' cy='15' rx='14' ry='6'/><ellipse cx='80' cy='48' rx='16' ry='7'/><ellipse cx='70' cy='10' rx='8' ry='4'/></g><g stroke='#2a2016' stroke-width='.6' opacity='.5' fill='none'><path d='M0 40 q20 -6 40 2 t60 -4'/><path d='M0 22 q30 4 55 -2 t45 4'/></g></svg>`
-};
-for(const k in SC)document.documentElement.style.setProperty('--sc-'+k,`url("data:image/svg+xml,${encodeURIComponent(SC[k])}")`);
-
-const SIG={
-dino:`<svg viewBox="0 0 24 24"><path d="M5 3Q10 12 6 21M11 2Q16 12 12 22M17 3Q22 12 18 21" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-ember:`<svg viewBox="0 0 24 24"><path d="M12 1.5c1.2 4.2 6.5 6.3 6.5 12.3a6.5 6.5 0 0 1-13 0c0-3.2 2-5.4 3.3-7.2 0 3 1.2 4.4 2.3 4.4 0-3.3-1.3-6.4.9-9.5z" fill="currentColor"/></svg>`,
-chrono:`<svg viewBox="0 0 24 24"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 6 9 7.5 9 9.5s-9 3.5-9 9.5M16.5 2.5c0 6-9 7.5-9 9.5s9 3.5 9 9.5" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-neutral:`<svg viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`
-};
-const IC={
-amber:`<svg viewBox="0 0 24 24"><polygon points="12,1.5 21.5,7 21.5,17 12,22.5 2.5,17 2.5,7" fill="#f5b72f" stroke="#6a3c00" stroke-width="1.6"/><polygon points="12,5 17.5,8.2 12,11.4 6.5,8.2" fill="#fff3b0" opacity=".85"/><polygon points="12,11.4 17.5,8.2 17.5,15 12,18.5" fill="#c97a0a" opacity=".6"/></svg>`,
-fang:`<svg viewBox="0 0 24 24"><path d="M3.5 3h17c-.6 7.2-3.8 12.8-8.5 19.5C7.3 15.8 4.1 10.2 3.5 3z" fill="#f4eedf" stroke="#7a130b" stroke-width="1.6"/><path d="M3.5 3.5h17" stroke="#d6352a" stroke-width="3.5"/><path d="M9 7c.5 4 1.5 7 3 10" stroke="#c9bfa8" stroke-width="1.3" fill="none"/></svg>`,
-heal:`<svg viewBox="0 0 24 24"><path d="M12 21.5s-8.5-5.2-8.5-11.4A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.9c0 6.2-8.5 11.4-8.5 11.4z" fill="#5fd068" stroke="#164a1b" stroke-width="1.6"/><path d="M7.5 9.5a2.2 2.2 0 0 1 2.5-1.6" stroke="#d6ffd9" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`,
-draw:`<svg viewBox="0 0 24 24"><rect x="8" y="2.5" width="12" height="16" rx="2" fill="#2c3e74" stroke="#9ec5ff" stroke-width="1.4" transform="rotate(12 14 10.5)"/><rect x="4" y="5" width="12" height="16.5" rx="2" fill="#4f86f0" stroke="#e5efff" stroke-width="1.5"/><path d="M10 9.5v7.5M6.2 13.2h7.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-purge:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" stroke="#c38bff" stroke-width="1.6"/><path d="M12 5.5a6.5 6.5 0 1 1-6.5 6.5a4.3 4.3 0 1 1 4.3 4.3a2.1 2.1 0 1 1-2.1-2.1" fill="none" stroke="#efdcff" stroke-width="1.9" stroke-linecap="round"/></svg>`
-};
-const F={dino:{n:'Thunderclaw',t:'Overwhelm them with raw Fang'},ember:{n:'Emberkin',t:'Kindle Amber, heal, outlast'},chrono:{n:'Chrononauts',t:'Draw deep, purge the weak'},neutral:{n:'Wild',t:''}};
-
-/* ================= CARDS ================= */
-// e = base effects, al = ally bonus (another card of same faction in play)
-const C={
-chip:{n:'Amber Chip',f:'neutral',c:0,e:{amber:1}},
-club:{n:'Bone Club',f:'neutral',c:0,e:{fang:1}},
-shard:{n:'Amber Shard',f:'neutral',c:2,e:{amber:2}},
-hatch:{n:'Hatchling',f:'dino',c:0,e:{fang:2}},
-compy:{n:'Compy Swarm',f:'dino',c:1,h:-15,e:{fang:1},al:{fang:2}},
-raptor:{n:'Raptor Pack',f:'dino',c:2,h:-25,e:{fang:2},al:{fang:2}},
-ptera:{n:'Pteranodon',f:'dino',c:2,h:15,e:{fang:1,draw:1},al:{amber:1}},
-dilo:{n:'Dilophosaur',f:'dino',c:3,h:-35,e:{fang:2,draw:1},al:{fang:2}},
-trike:{n:'Triceratops',f:'dino',c:3,h:10,e:{fang:3},al:{heal:2}},
-brach:{n:'Brachiosaurus',f:'dino',c:4,h:25,e:{heal:4,fang:1},al:{draw:1}},
-spino:{n:'Spinosaurus',f:'dino',c:5,h:-10,e:{fang:5},al:{draw:1}},
-rex:{n:'Scarred Tyrant',f:'dino',c:7,h:-45,e:{fang:8},al:{fang:3}},
-spark:{n:'Fire Starter',f:'ember',c:0,e:{amber:2}},
-shaman:{n:'Ember Shaman',f:'ember',c:2,e:{amber:2},al:{heal:2}},
-painter:{n:'Cave Painter',f:'ember',c:2,h:-10,e:{amber:1,draw:1},al:{amber:1}},
-totem:{n:'Bone Totem',f:'ember',c:3,h:10,e:{amber:2,heal:2},al:{amber:1}},
-hunter:{n:'Bow Hunter',f:'ember',c:3,h:-15,e:{fang:3},al:{amber:2}},
-saber:{n:'Sabertooth Spirit',f:'ember',c:4,h:15,e:{fang:4},al:{heal:3}},
-mammoth:{n:'Mammoth Rider',f:'ember',c:5,h:-20,e:{fang:4,amber:2},al:{fang:2}},
-storm:{n:'Storm Caller',f:'ember',c:5,h:20,e:{amber:3,draw:1},al:{fang:3}},
-elder:{n:'Elder of Flame',f:'ember',c:6,h:-5,e:{amber:4,heal:4},al:{fang:4}},
-lost:{n:'Lost Traveler',f:'chrono',c:0,e:{amber:1,draw:1}},
-drifter:{n:'Rift Drifter',f:'chrono',c:1,h:20,e:{fang:2},al:{amber:1}},
-seer:{n:'Echo Seer',f:'chrono',c:2,h:-20,e:{draw:1,purge:1},al:{fang:1}},
-lancer:{n:'Psi Lancer',f:'chrono',c:3,h:40,e:{fang:3},al:{draw:1}},
-anchor:{n:'Time Anchor',f:'chrono',c:4,h:-35,e:{heal:3,purge:1},al:{fang:3}},
-weaver:{n:'Paradox Weaver',f:'chrono',c:4,h:25,e:{amber:2,draw:1},al:{purge:1}},
-rift:{n:'Rift Opener',f:'chrono',c:5,h:-15,e:{amber:3,draw:1},al:{amber:2}},
-oracle:{n:'Hourglass Oracle',f:'chrono',c:5,h:10,e:{fang:4,draw:1},al:{heal:3}},
-sage:{n:'Chrono Sage',f:'chrono',c:6,h:-40,e:{draw:2,fang:3},al:{amber:3}}
-};
-// Finished art: card key -> file in game/art/ (built from art/raw by tools/build_art.py)
-const ART={rex:'scarred-tyrant.webp'};
-const SIGK={dino:'hatch',ember:'spark',chrono:'lost'};
-const MARKET=['compy','raptor','ptera','dilo','trike','brach','spino','rex','shaman','painter','totem','hunter','saber','mammoth','storm','elder','drifter','seer','lancer','anchor','weaver','rift','oracle','sage'];
-const ORDER=['amber','fang','heal','draw','purge'];
-const WORD={amber:n=>`gain <b>${n} Amber</b>`,fang:n=>`deal <b>${n} Fang</b>`,heal:n=>`heal <b>${n}</b>`,draw:n=>`draw <b>${n}</b> card${n>1?'s':''}`,purge:n=>`<b>purge</b> ${n} starter card`};
-
-function chips(e){return ORDER.filter(k=>e[k]).map(k=>`<span class="chip">${IC[k]}<b>${e[k]}</b></span>`).join('')}
-function cardHTML(k,o={}){
-  const d=C[k];
-  return `<div class="card f-${d.f}${d.c?'':' nocost'}${o.cls?' '+o.cls:''}" ${o.attr||''}><div class="rim"><div class="frame">
-  ${d.c?`<div class="cost"><span>${d.c}</span></div>`:''}
-  <div class="nm"><span>${d.n}</span></div>
-  <div class="art">${ART[k]?`<img src="art/${ART[k]}" alt="" loading="lazy" decoding="async">`:`<div class="scene" style="filter:hue-rotate(${d.h||0}deg)"></div><div class="ph">${SIG[d.f]}</div>`}</div>
-  <div class="tl">${SIG[d.f]}<span>${F[d.f].n}</span></div>
-  <div class="tx"><div class="row">${chips(d.e)}</div>${d.al?`<div class="ally">${SIG[d.f]}${chips(d.al)}</div>`:''}</div>
-  </div></div>${o.badge?`<div class="badge">${o.badge}</div>`:''}</div>`;
-}
-function descHTML(k){
-  const d=C[k];const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  let h=cap(ORDER.filter(x=>d.e[x]).map(x=>WORD[x](d.e[x])).join(', '))+'.';
-  if(d.al)h+=`<div class="al">${SIG[d.f].replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} <b>Ally</b> — if you've played another ${F[d.f].n} card this turn: ${ORDER.filter(x=>d.al[x]).map(x=>WORD[x](d.al[x])).join(', ')}.</div>`;
-  if(d.e.purge||(d.al&&d.al.purge))h+=`<div style="color:#a8937a;font-size:12px;margin-top:4px">Purge removes an Amber Chip or Bone Club from your deck forever.</div>`;
-  return h;
-}
-
-/* ================= GAME ================= */
-const HP=25,MET=8;
-let G=null,uid=0,busy=false;
-const $=s=>document.querySelector(s);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const mk=k=>({k,id:++uid,ad:false,fresh:true});
-const cur=()=>G.p[G.turn],opp=()=>G.p[G.turn^1];
-
-function newP(name,f,ai){const deck=[];for(let i=0;i<6;i++)deck.push(mk('chip'));for(let i=0;i<3;i++)deck.push(mk('club'));deck.push(mk(SIGK[f]));shuffle(deck);return{name,f,ai,hp:HP,deck,hand:[],disc:[],play:[],amber:0,fang:0}}
-
-function startGame(f){
-  const others=['dino','ember','chrono'].filter(x=>x!==f);
-  const trade=[];for(const k of MARKET){const n=C[k].c<=2?3:C[k].c<=4?2:1;for(let i=0;i<n;i++)trade.push(mk(k))}
-  G={p:[newP('You',f,false),newP('Rival',others[Math.random()*2|0],true)],turn:0,round:1,trade:shuffle(trade),row:[],over:false,first:true,t0:Date.now()};
-  for(let i=0;i<5;i++)G.row.push(G.trade.pop());
-  $('#start').classList.remove('show');
-  startTurn();
-}
-function draw(p,n){for(let i=0;i<n;i++){if(!p.deck.length){if(!p.disc.length)return;p.deck=shuffle(p.disc);p.disc=[];}const c=p.deck.pop();c.fresh=true;p.hand.push(c)}}
-function purge(p,n){
-  for(let t=0;t<n;t++){
-    let pile=null,idx=-1;
-    for(const pl of [p.disc,p.deck]){for(const k of ['chip','club']){idx=pl.findIndex(c=>c.k===k);if(idx>=0){pile=pl;break}}if(pile)break}
-    if(!pile)return;
-    const r=pile.splice(idx,1)[0];toast(`${p.ai?'Rival':'You'} purged a ${C[r.k].n}`);
-  }
-}
-function apply(p,e){
-  if(e.amber){p.amber+=e.amber;bump('amber')}
-  if(e.fang){p.fang+=e.fang;bump('fang')}
-  if(e.heal){const before=p.hp;p.hp=Math.min(HP,p.hp+e.heal);if(p.hp>before)G.fx.push([p.ai?'#opp':'#me','+'+(p.hp-before),'heal'])}
-  if(e.draw)draw(p,e.draw);
-  if(e.purge)purge(p,e.purge);
-}
-let bumps=new Set();function bump(k){bumps.add(k)}
-function playCard(p,i){
-  const c=p.hand.splice(i,1)[0];c.fresh=true;p.play.push(c);
-  const d=C[c.k];apply(p,d.e);
-  if(d.f!=='neutral'){
-    const mates=p.play.filter(x=>C[x.k].f===d.f);
-    if(mates.length>=2)for(const m of mates){if(C[m.k].al&&!m.ad){m.ad=true;apply(p,C[m.k].al);G.fx.push(['#play','ALLY!','ally'])}}
-  }
-}
-function buy(p,i){
-  let c;
-  if(i<0)c=mk('shard');else{c=G.row[i];const nx=G.trade.pop()||null;if(nx)nx.fresh=true;G.row[i]=nx}
-  p.amber-=C[c.k].c;c.ad=false;p.disc.push(c);
-  toast(`${p.ai?'Rival acquired':'You acquired'} ${C[c.k].n}`);
-}
-async function startTurn(){
-  const p=cur();
-  if(G.turn===0&&!G.first)G.round++;
-  G.fx=[];
-  if(G.round>=MET){const d=G.round-MET+1;p.hp-=d;G.fx.push([p.ai?'#opp':'#me','☄-'+d,'dmg']);toast(`☄️ A meteor strikes ${p.ai?'the Rival':'you'} for ${d}`);render();if(check())return}
-  draw(p,G.first?3:5);G.first=false;
-  render();
-  if(p.ai)aiTurn();
-}
-async function endTurn(){
-  const p=cur(),o=opp();busy=true;G.fx=[];
-  if(p.fang>0){o.hp-=p.fang;G.fx.push([o.ai?'#opp':'#me','-'+p.fang,'dmg'])}
-  for(const c of p.play)c.ad=false;
-  p.disc.push(...p.hand,...p.play);p.hand=[];p.play=[];p.amber=0;p.fang=0;
-  render();
-  if(check())return;
-  await sleep(650);
-  G.turn^=1;busy=false;startTurn();
-}
-function check(){
-  const [me,ai]=G.p;
-  if(me.hp>0&&ai.hp>0)return false;
-  G.over=true;busy=true;
-  const win=ai.hp<=0&&me.hp>0;
-  const mins=Math.max(1,Math.round((Date.now()-G.t0)/60000));
-  setTimeout(()=>{
-    $('#endT').className='endt '+(win?'win':'lose');$('#endT').textContent=win?'Victory':'Extinction';
-    $('#endS').innerHTML=`${win?'Your':'The Rival\'s'} ${F[(win?me:ai).f].n} rule the valley.<br>Round ${G.round} · about ${mins} min`;
-    $('#end').classList.add('show');
-  },900);
-  return true;
-}
-function score(p,k){const d=C[k];const own=[...p.deck,...p.disc,...p.hand,...p.play].filter(c=>C[c.k].f===d.f).length;return d.c*2+(d.f===p.f?4:0)+own*.6+Math.random()*2}
-async function aiTurn(){
-  busy=true;const p=cur();
-  await sleep(800);
-  while(p.hand.length){G.fx=[];playCard(p,0);render();await sleep(450);}
-  for(let g=0;g<6;g++){
-    const opts=[];G.row.forEach((c,i)=>{if(c&&C[c.k].c<=p.amber)opts.push({i,s:score(p,c.k)})});
-    if(p.amber>=2&&G.round<7&&!opts.some(o=>C[G.row[o.i].k].c>=3))opts.push({i:-1,s:3+Math.random()*2});
-    if(!opts.length)break;
-    opts.sort((a,b)=>b.s-a.s);G.fx=[];buy(p,opts[0].i);render();await sleep(650);
-  }
-  await sleep(350);endTurn();
-}
-
-/* ================= RENDER ================= */
-function barHTML(p,label){
-  const pct=Math.max(0,p.hp)/HP*100;
-  return `<div class="bsig f-${p.f}">${SIG[p.f]}</div><div class="who"><b>${label}</b><small>${F[p.f].n}</small></div>
-  <div class="hpw"><div class="hpbar"><i style="width:${pct}%;background-position:${-(100-pct)*1.2}px 0"></i></div></div>
-  <div class="hp">${IC.heal}<b>${Math.max(0,p.hp)}</b></div>
-  <div class="piles"><span>Deck ${p.deck.length}</span><span>Discard ${p.disc.length}</span></div>`;
-}
-function render(){
-  const [me,ai]=G.p,c=cur(),mine=!c.ai&&!G.over;
-  $('#opp').innerHTML=barHTML(ai,'Rival');$('#me').innerHTML=barHTML(me,'You');
-  $('#opp').classList.toggle('active',c.ai);$('#me').classList.toggle('active',!c.ai);
-  // market
-  let h='';G.row.forEach((x,i)=>{h+=x?cardHTML(x.k,{attr:`data-act="mk" data-i="${i}"`,cls:(x.fresh?'enter ':'')+(mine&&C[x.k].c>me.amber?'cant':'')}):'<div class="slot"></div>';if(x)x.fresh=false});
-  h+=cardHTML('shard',{attr:'data-act="mk" data-i="-1"',badge:'∞',cls:mine&&2>me.amber?'cant':''});
-  $('#row').innerHTML=h;
-  // field
-  $('#fieldLbl').textContent=c.ai?'Rival plays':'Your play';
-  $('#play').innerHTML=c.play.length?c.play.map((x,i)=>{const s=cardHTML(x.k,{attr:`data-act="pl" data-i="${i}"`,cls:(x.fresh?'enter ':'')+(x.ad?'lit':'')});x.fresh=false;return s}).join(''):`<div class="empty">${c.ai?'The Rival is thinking…':'Tap cards in your hand to play them'}</div>`;
-  $('#pools').innerHTML=`<div class="pool${bumps.has('amber')?' pop':''}">${IC.amber}<b>${c.amber}</b><small>Amber</small></div><div class="pool${bumps.has('fang')?' pop':''}">${IC.fang}<b>${c.fang}</b><small>Fang</small></div>`;
-  bumps.clear();
-  const m=$('#meteor');
-  if(G.round>=MET){m.className='meteor live';m.textContent=`☄️ Round ${G.round} · Meteor −${G.round-MET+1}/turn`}
-  else{m.className='meteor';m.textContent=`Round ${G.round} · ☄️ in ${MET-G.round}`}
-  // hand
-  const n=me.hand.length;
-  if(n){const ov=n>5?-((n*10.2-52)/(n-1))/2:.1;
-    $('#hand').innerHTML=me.hand.map((x,i)=>{const s=cardHTML(x.k,{attr:`data-act="hd" data-i="${i}" style="margin:0 ${ov}em"`,cls:x.fresh?'enter':''});x.fresh=false;return s}).join('');}
-  else $('#hand').innerHTML=`<div class="wait">${c.ai?'Waiting for the Rival…':'Hand empty — buy cards, then end your turn'}</div>`;
-  // button
-  const b=$('#main');b.className='btn';b.disabled=false;
-  if(G.over){b.disabled=true;b.textContent='—'}
-  else if(c.ai){b.disabled=true;b.textContent='Rival\'s turn…'}
-  else if(n){b.innerHTML=`Play All (${n})`}
-  else{b.classList.add('red');b.innerHTML=`End Turn ${me.fang?`· Strike ${IC.fang}${me.fang}`:''}`}
-  // effects
-  for(const [sel,txt,cls] of G.fx||[])floatTxt(sel,txt,cls);G.fx=[];
-}
-function floatTxt(sel,txt,cls){
-  const el=$(sel);if(!el)return;const r=el.getBoundingClientRect();
-  const f=document.createElement('div');f.className='float '+cls;f.textContent=txt;
-  f.style.left=(r.left+r.width/2+(cls==='ally'?(Math.random()*60-30):0))+'px';f.style.top=(r.top+r.height/2)+'px';
-  document.body.appendChild(f);setTimeout(()=>f.remove(),1150);
-  if(cls==='dmg'){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}
-}
-let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
-
-/* ================= SHEET ================= */
-function openSheet(k,buyIdx){
-  const d=C[k];$('#sheetCard').innerHTML=cardHTML(k);
-  $('#sheetDesc').style.setProperty('--accent',getComputedStyle($('#sheetCard .card')).getPropertyValue('--accent'));
-  $('#sheetDesc').innerHTML=descHTML(k);
-  let btns=`<button class="btn ghost" data-act="close">Close</button>`;
-  if(buyIdx!==null&&G&&!G.over&&!cur().ai){
-    const can=G.p[0].amber>=d.c;
-    btns+=`<button class="btn" data-act="buy" data-i="${buyIdx}" ${can?'':'disabled'}>${can?`Buy · ${IC.amber}${d.c}`:`Need ${d.c} Amber`}</button>`;
-  }
-  $('#sheetBtns').innerHTML=btns;$('#sheet').classList.add('show');
-}
-const closeSheet=()=>$('#sheet').classList.remove('show');
-
-/* ================= INPUT ================= */
-let lp=null,lpFired=false;
-document.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('[data-act="hd"]');if(!el)return;
-  lpFired=false;clearTimeout(lp);
-  lp=setTimeout(()=>{lpFired=true;openSheet(G.p[0].hand[+el.dataset.i].k,null)},450);
-});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lp)));
-document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('click',e=>{
-  if(e.target.id==='sheet'){closeSheet();return}
-  const el=e.target.closest('[data-act]');
-  if(!el){if(e.target.closest('#main'))mainBtn();return}
-  const a=el.dataset.act,i=+el.dataset.i;
-  if(a==='pick')startGame(el.dataset.f);
-  else if(a==='again'){$('#end').classList.remove('show');busy=false;showStart()}
-  else if(a==='close')closeSheet();
-  else if(a==='mk'){const k=i<0?'shard':G.row[i].k;openSheet(k,i)}
-  else if(a==='pl')openSheet(cur().play[i].k,null);
-  else if(a==='buy'){const me=G.p[0];const k=i<0?'shard':G.row[i]&&G.row[i].k;if(!k||me.amber<C[k].c)return;G.fx=[];buy(me,i);closeSheet();render()}
-  else if(a==='hd'){if(lpFired){lpFired=false;return}if(busy||cur().ai||G.over)return;G.fx=[];playCard(G.p[0],i);render()}
-});
-async function mainBtn(){
-  if(!G||busy||G.over||cur().ai)return;
-  const me=G.p[0];
-  if(me.hand.length){busy=true;while(me.hand.length){G.fx=[];playCard(me,0);render();await sleep(170)}busy=false}
-  else endTurn();
-}
-
-/* ================= START ================= */
-function showStart(){
-  $('#rules').innerHTML=`
-  <div>${IC.amber}<span>Tap cards in your hand to play them. <b>Amber</b> buys new cards from the Trading Grounds.</span></div>
-  <div>${IC.fang}<span><b>Fang</b> is damage — it hits the Rival when you end your turn. First to 0 HP is extinct.</span></div>
-  <div>${SIG.dino.replace('<svg','<svg style="color:#c9e56a"')}<span><b>Ally:</b> play two cards of the same tribe in one turn to unlock their bonus row.</span></div>
-  <div><span style="font-size:18px;width:20px;text-align:center">☄️</span><span>From round ${MET}, a <b>meteor</b> strikes whoever's turn it is — harder every round. Games last ~6 min.</span></div>`;
-  $('#picks').innerHTML=['dino','ember','chrono'].map(f=>`<div class="pick" data-act="pick" data-f="${f}">${cardHTML(SIGK[f])}<b>${F[f].n}</b><small>${F[f].t}</small></div>`).join('');
-  $('#start').classList.add('show');
-}
-showStart();
-</script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

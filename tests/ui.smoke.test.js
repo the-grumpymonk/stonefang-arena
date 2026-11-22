@@ -1,0 +1,107 @@
+'use strict';
+// Loads game/ui.js against a minimal stub DOM to catch runtime errors in render/input paths.
+// Not a substitute for the real-browser smoke test (GrokBot), but runs under plain `node --test`.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+function el(id) {
+  const cls = new Set();
+  return {
+    id, innerHTML: '', textContent: '', className: '', disabled: false, dataset: {},
+    style: { setProperty() {} },
+    classList: { add: c => cls.add(c), remove: c => cls.delete(c), toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)), contains: c => cls.has(c) },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
+    remove() {}, appendChild() {}, closest: () => null, _cls: cls,
+  };
+}
+
+function load(search) {
+  const els = {};
+  const listeners = {};
+  const document = {
+    documentElement: { style: { setProperty() {} } },
+    body: el('body'),
+    querySelector: s => (els[s] ||= el(s)),
+    createElement: () => el('x'),
+    addEventListener: (t, f) => { (listeners[t] ||= []).push(f); },
+  };
+  const window = {};
+  const ctx = {
+    window, document, location: { search: search || '' }, URLSearchParams, console, Math, Date, Promise,
+    setTimeout: () => 0, clearTimeout() {}, getComputedStyle: () => ({ getPropertyValue: () => '#fff' }),
+  };
+  window.window = window;
+  vm.createContext(ctx);
+  const dir = path.join(__dirname, '..', 'game');
+  vm.runInContext(fs.readFileSync(path.join(dir, 'engine.js'), 'utf8'), ctx);
+  // classic-script globals: engine assigns to window.StonefangEngine
+  assert.ok(window.StonefangEngine, 'engine exported to window');
+  vm.runInContext(fs.readFileSync(path.join(dir, 'ui.js'), 'utf8'), ctx);
+  const click = (target) => listeners.click.forEach(f => f({ target, preventDefault() {} }));
+  return { window, els, click };
+}
+
+function target(act, data = {}, id) {
+  const t = el(id || 'btn');
+  t.dataset = { act, ...data };
+  t.closest = sel => (sel === '[data-act]' || sel === `[data-act="${act}"]` ? t : (id && sel === '#' + id ? t : null));
+  return t;
+}
+
+test('ui.js loads, start screen renders, title is Stonefang Arena', () => {
+  const { window, els } = load('');
+  assert.ok(window.__stonefang);
+  assert.ok(els['#start']._cls.has('show'));
+  assert.match(els['#picks'].innerHTML, /Thunderclaw/);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'game', 'index.html'), 'utf8');
+  assert.match(html, /STONEFANG ARENA/);
+  assert.match(html, /Primordial/);
+  assert.doesNotMatch(html, /type=["']?module|fetch\(|fonts\.googleapis/);
+});
+
+test('?seed=N is honored, autoplay completes and shows the game-over screen', () => {
+  const { window, els } = load('?seed=1234');
+  const r = window.__stonefang.autoplay({ tribe: 'ember' });
+  assert.equal(r.seed, 1234);
+  assert.ok(window.__stonefang.state.over);
+  assert.ok(r.round <= 20);
+  assert.ok(els['#end']._cls.has('show'));
+  assert.match(els['#endT'].textContent, /Victory|Extinction|Draw/);
+});
+
+test('human play/buy/purge/end through click handlers without errors', () => {
+  const { window, els, click } = load('?seed=99');
+  const H = window.__stonefang;
+  for (let seed = 1; seed <= 30; seed++) {
+    H.start('chrono', seed);
+    const S = H.state, E = H.engine;
+    if (S.turn === 1) { E.endTurn(S, 1); }
+    // force a purge choice: give the human an Echo Seer
+    S.players[0].hand.unshift(E.makeCard(S, 'seer'));
+    click(target('hd', { i: '0' }));
+    if (S.pending) {
+      assert.ok(els['#purge']._cls.has('show'), 'purge picker shown');
+      // guarded: Play All / End Turn do nothing while pending
+      click(target('x', {}, 'endTurn'));
+      assert.equal(S.turn, 0);
+      const o = E.purgeOptions(S, 0)[0];
+      click(target('purge', { zone: o.zone, kind: o.kind }));
+      assert.equal(S.pending, null);
+    }
+    click(target('x', {}, 'playAll'));
+    S.players[0].amber = 9;
+    click(target('mk', { i: '0' }));
+    click(target('buy', { i: '0' }));
+    click(target('buy', { i: '-1' }));
+    click(target('x', {}, 'endTurn'));
+    assert.equal(S.turn, 1, 'turn passed to AI');
+    // during AI turn, human actions are rejected
+    const before = JSON.stringify(S.players[0]);
+    click(target('buy', { i: '-1' }));
+    click(target('hd', { i: '0' }));
+    assert.equal(JSON.stringify(S.players[0]), before);
+  }
+});

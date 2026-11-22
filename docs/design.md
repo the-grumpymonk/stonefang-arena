@@ -43,15 +43,15 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 ## Enforced rules (testable)
 
-- [ ] HP starts at 25; healing never exceeds 25; starting deck has exactly 6 Chips, 3 Clubs, and 1 chosen signature.
-- [ ] First player comes from seeded RNG, draws 3 only on the game's first turn, and all later turns draw up to 5.
-- [ ] Amber/Fang start at 0 each turn, bought cards enter discard, and Fang damages only at End Turn.
-- [ ] End Turn is legal with a nonempty hand; it discards hand and play area and resets Amber/Fang/Ally state.
-- [ ] A card drawn this turn is playable this turn; empty deck reshuffles discard only; no cards means a partial draw.
-- [ ] Every market card's supply count derives solely from cost (1–2: 3; 3–4: 2; 5+: 1); a bought slot refills immediately if supply remains.
-- [ ] Ally fires once per played card per turn only after a same-tribe pair exists; Wild never participates.
-- [ ] Purge targets only the owner's Chip/Club in hand, deck, or discard, never play; no target is a no-op.
-- [ ] Meteor starts on each active turn in round 8 at 1 and increases by 1 per round; simultaneous 0-or-less HP is a draw.
+- [x] HP starts at 25; healing never exceeds 25; starting deck has exactly 6 Chips, 3 Clubs, and 1 chosen signature.
+- [x] First player comes from seeded RNG, draws 3 only on the game's first turn, and all later turns draw up to 5.
+- [x] Amber/Fang start at 0 each turn, bought cards enter discard, and Fang damages only at End Turn.
+- [x] End Turn is legal with a nonempty hand; it discards hand and play area and resets Amber/Fang/Ally state.
+- [x] A card drawn this turn is playable this turn; empty deck reshuffles discard only; no cards means a partial draw.
+- [x] Every market card's supply count derives solely from cost (1–2: 3; 3–4: 2; 5+: 1); a bought slot refills immediately if supply remains.
+- [x] Ally fires once per played card per turn only after a same-tribe pair exists; Wild never participates.
+- [x] Purge targets only the owner's Chip/Club in hand, deck, or discard, never play; no target is a no-op.
+- [x] Meteor starts on each active turn in round 8 at 1 and increases by 1 per round; simultaneous 0-or-less HP is a draw.
 
 ## Card table
 

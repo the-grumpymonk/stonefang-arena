@@ -1,0 +1,313 @@
+/* Stonefang Arena — Primordial. DOM rendering, input and animation.
+ * All rules live in engine.js (window.StonefangEngine); this file only renders state and
+ * animates from the engine's event lists. Classic script so it works from file://.
+ */
+(function () {
+  'use strict';
+  var E = window.StonefangEngine;
+  var C = E.CARDS, T = E.TRIBES, R = E.RULES, SIGK = E.SIGNATURE;
+
+  /* ================= ART ================= */
+  var SC = {
+dino:"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b1f3f'/><stop offset='.45' stop-color='#d0582a'/><stop offset='.78' stop-color='#f6b84a'/></linearGradient><radialGradient id='g' cx='.72' cy='.55' r='.45'><stop offset='0' stop-color='#fff3b0' stop-opacity='.9'/><stop offset='1' stop-color='#fff3b0' stop-opacity='0'/></radialGradient></defs><rect width='100' height='60' fill='url(#s)'/><rect width='100' height='60' fill='url(#g)'/><circle cx='72' cy='33' r='7' fill='#ffeaa8'/><path d='M4 46 L24 19 L28 21 L32 18 L54 46Z' fill='#4a2318'/><path d='M24 19 L28 21 L32 18 L30 24 L26 25Z' fill='#ff7a2a' opacity='.8'/><path d='M28 18 q-5 -8 1 -12 q6 -4 2 -9' stroke='#5b2f28' stroke-width='4' fill='none' opacity='.55'/><path d='M0 46 Q25 38 50 44 T100 41 V60 H0Z' fill='#2d3a12'/><path d='M0 60 V47 Q5 38 9 47 Q13 36 17 49 Q22 40 25 60Z M76 60 Q79 43 88 38 Q85 47 92 43 Q89 51 100 47 V60Z' fill='#141d08'/><path d='M60 60 Q63 50 66 60Z' fill='#141d08'/></svg>",
+ember:"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='f' cx='.5' cy='1.05' r='.85'><stop offset='0' stop-color='#ffcf6a'/><stop offset='.35' stop-color='#e0742a'/><stop offset='.75' stop-color='#8a3412'/><stop offset='1' stop-color='#3a1408'/></radialGradient></defs><rect width='100' height='60' fill='url(#f)'/><ellipse cx='30' cy='22' rx='18' ry='9' fill='#f0a060' opacity='.12'/><ellipse cx='72' cy='16' rx='15' ry='7' fill='#000' opacity='.12'/><g stroke='#7a1a0a' stroke-width='1.3' fill='none' stroke-linecap='round' opacity='.75'><path d='M14 18 q6 -5 12 0 q-2 4 -6 3 l-1 5 M18 21 l-1 5 M24 19 l1 5'/><path d='M76 26 q5 -4 10 0 q-1 3 -5 3 l0 4 M79 28 l-1 4 M85 27 l1 4'/><path d='M44 12 l2 -3 l2 3 l2 -3 l2 3'/></g><g fill='#9c2a12' opacity='.55'><circle cx='60' cy='12' r='1'/><circle cx='63' cy='11' r='1'/><circle cx='66' cy='12' r='1'/><path d='M8 34 c0 -3 3 -3 3 0 l1 -4 l1 4 l1 -3 l0 4 c1 2 -1 4 -3 4 c-2 0 -3 -2 -3 -5Z'/></g><path d='M0 0H100V60H93 Q95 18 72 7 Q50 -1 28 7 Q5 18 7 60H0Z' fill='#1a0803' opacity='.82'/></svg>",
+chrono:"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='b' cx='.5' cy='.5' r='.7'><stop offset='0' stop-color='#6a3fd8'/><stop offset='.35' stop-color='#2a1f6e'/><stop offset='1' stop-color='#05061a'/></radialGradient><radialGradient id='r' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff'/><stop offset='.25' stop-color='#ff7ae6' stop-opacity='.8'/><stop offset='1' stop-color='#ff7ae6' stop-opacity='0'/></radialGradient></defs><rect width='100' height='60' fill='url(#b)'/><g fill='none' stroke='#7ef0ff' stroke-width='.5'><circle cx='50' cy='30' r='10' opacity='.5' stroke-dasharray='2 1.5'/><circle cx='50' cy='30' r='18' opacity='.35'/><circle cx='50' cy='30' r='26' opacity='.25' stroke-dasharray='6 3'/><circle cx='50' cy='30' r='36' opacity='.18'/><ellipse cx='50' cy='30' rx='46' ry='12' opacity='.2' transform='rotate(-14 50 30)'/></g><ellipse cx='50' cy='30' rx='9' ry='14' fill='url(#r)' opacity='.6'/><g fill='#fff'><circle cx='10' cy='8' r='.6'/><circle cx='88' cy='12' r='.8'/><circle cx='22' cy='48' r='.5'/><circle cx='80' cy='50' r='.6'/><circle cx='65' cy='6' r='.4'/><circle cx='35' cy='10' r='.4'/><circle cx='94' cy='34' r='.5'/><circle cx='5' cy='30' r='.5'/></g><g fill='#7ef0ff' opacity='.7'><path d='M14 20 l1 -2 l1 2 l-1 2Z'/><path d='M84 26 l1 -2 l1 2 l-1 2Z'/></g></svg>",
+neutral:"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='a' cx='.5' cy='.55' r='.7'><stop offset='0' stop-color='#d6a24a'/><stop offset='.45' stop-color='#6b5536'/><stop offset='1' stop-color='#26221c'/></radialGradient></defs><rect width='100' height='60' fill='url(#a)'/><g fill='#000' opacity='.18'><ellipse cx='20' cy='15' rx='14' ry='6'/><ellipse cx='80' cy='48' rx='16' ry='7'/><ellipse cx='70' cy='10' rx='8' ry='4'/></g><g stroke='#2a2016' stroke-width='.6' opacity='.5' fill='none'><path d='M0 40 q20 -6 40 2 t60 -4'/><path d='M0 22 q30 4 55 -2 t45 4'/></g></svg>"
+  };
+  for (var sk in SC) document.documentElement.style.setProperty('--sc-' + sk, 'url("data:image/svg+xml,' + encodeURIComponent(SC[sk]) + '")');
+
+  var SIG = {
+dino:'<svg viewBox="0 0 24 24"><path d="M5 3Q10 12 6 21M11 2Q16 12 12 22M17 3Q22 12 18 21" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ember:'<svg viewBox="0 0 24 24"><path d="M12 1.5c1.2 4.2 6.5 6.3 6.5 12.3a6.5 6.5 0 0 1-13 0c0-3.2 2-5.4 3.3-7.2 0 3 1.2 4.4 2.3 4.4 0-3.3-1.3-6.4.9-9.5z" fill="currentColor"/></svg>',
+chrono:'<svg viewBox="0 0 24 24"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 6 9 7.5 9 9.5s-9 3.5-9 9.5M16.5 2.5c0 6-9 7.5-9 9.5s9 3.5 9 9.5" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>',
+neutral:'<svg viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>'
+  };
+  var IC = {
+amber:'<svg viewBox="0 0 24 24"><polygon points="12,1.5 21.5,7 21.5,17 12,22.5 2.5,17 2.5,7" fill="#f5b72f" stroke="#6a3c00" stroke-width="1.6"/><polygon points="12,5 17.5,8.2 12,11.4 6.5,8.2" fill="#fff3b0" opacity=".85"/><polygon points="12,11.4 17.5,8.2 17.5,15 12,18.5" fill="#c97a0a" opacity=".6"/></svg>',
+fang:'<svg viewBox="0 0 24 24"><path d="M3.5 3h17c-.6 7.2-3.8 12.8-8.5 19.5C7.3 15.8 4.1 10.2 3.5 3z" fill="#f4eedf" stroke="#7a130b" stroke-width="1.6"/><path d="M3.5 3.5h17" stroke="#d6352a" stroke-width="3.5"/><path d="M9 7c.5 4 1.5 7 3 10" stroke="#c9bfa8" stroke-width="1.3" fill="none"/></svg>',
+heal:'<svg viewBox="0 0 24 24"><path d="M12 21.5s-8.5-5.2-8.5-11.4A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.9c0 6.2-8.5 11.4-8.5 11.4z" fill="#5fd068" stroke="#164a1b" stroke-width="1.6"/><path d="M7.5 9.5a2.2 2.2 0 0 1 2.5-1.6" stroke="#d6ffd9" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
+draw:'<svg viewBox="0 0 24 24"><rect x="8" y="2.5" width="12" height="16" rx="2" fill="#2c3e74" stroke="#9ec5ff" stroke-width="1.4" transform="rotate(12 14 10.5)"/><rect x="4" y="5" width="12" height="16.5" rx="2" fill="#4f86f0" stroke="#e5efff" stroke-width="1.5"/><path d="M10 9.5v7.5M6.2 13.2h7.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" stroke="#c38bff" stroke-width="1.6"/><path d="M12 5.5a6.5 6.5 0 1 1-6.5 6.5a4.3 4.3 0 1 1 4.3 4.3a2.1 2.1 0 1 1-2.1-2.1" fill="none" stroke="#efdcff" stroke-width="1.9" stroke-linecap="round"/></svg>'
+  };
+  // Finished art: card key -> file in game/art/. Add one line per new painting; others use the SVG scene.
+  var ART = {
+    rex: 'scarred-tyrant.webp',
+    hatch: 'hatchling.webp',
+    spark: 'fire-starter.webp',
+    lost: 'lost-traveler.webp'
+  };
+  var HUE = { compy:-15, raptor:-25, ptera:15, dilo:-35, trike:10, brach:25, spino:-10, rex:-45, painter:-10, totem:10, hunter:-15, saber:15, mammoth:-20, storm:20, elder:-5, drifter:20, seer:-20, lancer:40, anchor:-35, weaver:25, rift:-15, oracle:10, sage:-40 };
+  var ORDER = R.effectOrder;
+  var WORD = {
+    amber: function (n) { return 'gain <b>' + n + ' Amber</b>'; },
+    fang: function (n) { return 'add <b>' + n + ' Fang</b> (hits the rival at End Turn)'; },
+    heal: function (n) { return 'heal <b>' + n + '</b>'; },
+    draw: function (n) { return 'draw <b>' + n + '</b> card' + (n > 1 ? 's' : ''); },
+    purge: function (n) { return '<b>purge ' + n + '</b>'; }
+  };
+
+  function chips(e) { return ORDER.filter(function (k) { return e[k]; }).map(function (k) { return '<span class="chip">' + IC[k] + '<b>' + e[k] + '</b></span>'; }).join(''); }
+  function cardHTML(k, o) {
+    o = o || {};
+    var d = C[k];
+    var art = '<div class="scene" style="filter:hue-rotate(' + (HUE[k] || 0) + 'deg)"></div><div class="ph">' + SIG[d.tribe] + '</div>' +
+      (ART[k] ? '<img src="art/' + ART[k] + '" alt="" decoding="async" onerror="this.remove()">' : '');
+    return '<div class="card f-' + d.tribe + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
+      (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
+      '<div class="nm"><span>' + d.name + '</span></div>' +
+      '<div class="art">' + art + '</div>' +
+      '<div class="tl">' + SIG[d.tribe] + '<span>' + T[d.tribe].name + '</span></div>' +
+      '<div class="tx"><div class="row">' + chips(d.e) + '</div>' + (d.al ? '<div class="ally">' + SIG[d.tribe] + chips(d.al) + '</div>' : '') + '</div>' +
+      '</div></div>' + (o.badge ? '<div class="badge">' + o.badge + '</div>' : '') + '</div>';
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function descHTML(k) {
+    var d = C[k];
+    var h = cap(ORDER.filter(function (x) { return d.e[x]; }).map(function (x) { return WORD[x](d.e[x]); }).join(', ')) + '.';
+    if (d.al) h += '<div class="al">' + SIG[d.tribe].replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' <b>Ally</b> — once 2+ ' + T[d.tribe].name + ' cards are in your play area this turn: ' + ORDER.filter(function (x) { return d.al[x]; }).map(function (x) { return WORD[x](d.al[x]); }).join(', ') + '.</div>';
+    if (d.e.purge || (d.al && d.al.purge)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Purge: choose an Amber Chip or Bone Club from your hand, deck or discard and remove it from the game.</div>';
+    return h;
+  }
+
+  /* ================= STATE ================= */
+  var S = null, aiTok = 0, transit = false, t0 = 0, seen = {};
+  var qs = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
+  var urlSeed = qs.get('seed'), urlSeedUsed = false;
+  function $(s) { return document.querySelector(s); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function me() { return S.players[0]; }
+  function canAct() { return !!S && !S.over && !S.pending && !transit && S.turn === 0 && !S.players[0].ai; }
+  function freshCls(c) { if (seen[c.id]) return ''; seen[c.id] = 1; return 'enter'; }
+
+  function pickSeed(seed) {
+    if (seed != null && seed !== '') return Number(seed) >>> 0;
+    if (urlSeed != null && !urlSeedUsed && /^\d+$/.test(urlSeed)) { urlSeedUsed = true; return Number(urlSeed) >>> 0; }
+    return (Math.random() * 4294967296) >>> 0;
+  }
+
+  function startGame(tribe, seed) {
+    aiTok++; transit = false; seen = {};
+    S = E.newGame({ seed: pickSeed(seed), tribe: tribe });
+    t0 = Date.now();
+    hide('#start'); hide('#end'); hide('#sheet'); hide('#purge');
+    render(); animate(S.events);
+    var first = S.first;
+    $('#coinT').textContent = first === 0 ? 'You go first' : 'Rival goes first';
+    $('#coinS').textContent = 'Seeded coin flip · the first player draws 3 on the opening turn · seed ' + S.seed;
+    show('#coin');
+    var tok = aiTok;
+    setTimeout(function () { if (tok !== aiTok) return; hide('#coin'); if (S.turn === 1) runAI(); }, 1600);
+  }
+
+  /* ================= ACTIONS ================= */
+  function act(res) {
+    if (!res.ok) { if (res.error && res.error !== 'game over') toast(res.error); render(); return res; }
+    render(); animate(res.events);
+    afterAction(res.events);
+    return res;
+  }
+  function afterAction(ev) {
+    if (S.over) { closeSheet(); hide('#purge'); setTimeout(showEnd, 900); return; }
+    if (S.turn === 1 && ev.some(function (e) { return e.t === 'endTurn'; })) { closeSheet(); runAI(); }
+  }
+  function humanEndTurn() {
+    if (!canAct()) return;
+    closeSheet();
+    transit = true;
+    var res = E.endTurn(S, 0);
+    transit = false;
+    act(res);
+  }
+  async function runAI() {
+    var tok = ++aiTok;
+    transit = true; render();
+    await sleep(700);
+    while (S && !S.over && S.turn === 1) {
+      if (tok !== aiTok) return;
+      var res = E.aiStep(S);
+      render(); animate(res.events);
+      var a = res.action;
+      await sleep(a.type === 'play' ? 420 : a.type === 'buy' ? 650 : 750);
+    }
+    if (tok !== aiTok) return;
+    transit = false;
+    closeSheet();
+    render();
+    if (S.over) setTimeout(showEnd, 900);
+  }
+
+  /* ================= RENDER ================= */
+  function barHTML(p, label) {
+    var hp = Math.max(0, p.hp), pct = hp / R.maxHP * 100;
+    return '<div class="bsig f-' + p.tribe + '">' + SIG[p.tribe] + '</div><div class="who"><b>' + label + '</b><small>' + T[p.tribe].name + '</small></div>' +
+      '<div class="hpw"><div class="hpbar"><i style="width:' + pct + '%;background-position:' + (-(100 - pct) * 1.2) + 'px 0"></i></div></div>' +
+      '<div class="hp">' + IC.heal + '<b>' + hp + '</b></div>' +
+      '<div class="piles"><span>Deck ' + p.deck.length + '</span><span>Discard ' + p.discard.length + '</span></div>';
+  }
+  function render() {
+    if (!S) return;
+    var m0 = S.players[0], ai = S.players[1], c = S.players[S.turn], mine = canAct();
+    $('#opp').innerHTML = barHTML(ai, 'Rival'); $('#me').innerHTML = barHTML(m0, 'You');
+    $('#opp').classList.toggle('active', S.turn === 1 && !S.over); $('#me').classList.toggle('active', S.turn === 0 && !S.over);
+    var h = '';
+    S.market.forEach(function (x, i) {
+      h += x ? cardHTML(x.k, { attr: 'data-act="mk" data-i="' + i + '"', cls: freshCls(x) + (mine && C[x.k].cost > m0.amber ? ' cant' : '') }) : '<div class="slot"></div>';
+    });
+    h += cardHTML('shard', { attr: 'data-act="mk" data-i="-1"', badge: '∞', cls: mine && R.shardCost > m0.amber ? 'cant' : '' });
+    $('#row').innerHTML = h;
+    $('#fieldLbl').textContent = S.turn === 1 ? 'Rival plays' : 'Your play';
+    $('#play').innerHTML = c.play.length ? c.play.map(function (x, i) {
+      return cardHTML(x.k, { attr: 'data-act="pl" data-i="' + i + '"', cls: freshCls(x) + (c.allied[x.id] ? ' lit' : '') });
+    }).join('') : '<div class="empty">' + (S.turn === 1 ? 'The Rival is thinking…' : 'Tap cards in your hand to play them') + '</div>';
+    $('#pools').innerHTML = '<div class="pool" id="poolA">' + IC.amber + '<b>' + c.amber + '</b><small>Amber</small></div><div class="pool" id="poolF">' + IC.fang + '<b>' + c.fang + '</b><small>Fang</small></div>';
+    var m = $('#meteor'), MR = R.meteorRound;
+    if (S.round >= MR) { m.className = 'meteor live'; m.textContent = '☄️ Round ' + S.round + ' · Meteor −' + (S.round - MR + 1) + ' at turn start'; }
+    else { m.className = 'meteor'; m.textContent = 'Round ' + S.round + ' · ☄️ in ' + (MR - S.round); }
+    var n = m0.hand.length;
+    if (n) {
+      var ov = n > 5 ? -((n * 10.2 - 52) / (n - 1)) / 2 : 0.1;
+      $('#hand').innerHTML = m0.hand.map(function (x, i) { return cardHTML(x.k, { attr: 'data-act="hd" data-i="' + i + '" style="margin:0 ' + ov + 'em"', cls: freshCls(x) }); }).join('');
+    } else $('#hand').innerHTML = '<div class="wait">' + (S.turn === 1 ? 'Waiting for the Rival…' : 'Hand empty — buy cards, then end your turn') + '</div>';
+    var pa = $('#playAll'), et = $('#endTurn');
+    pa.disabled = !mine || !n; et.disabled = !mine;
+    pa.innerHTML = S.over ? '—' : S.turn === 1 ? 'Rival\'s turn…' : 'Play All' + (n ? ' (' + n + ')' : '');
+    et.innerHTML = 'End Turn' + (m0.fang && S.turn === 0 ? ' · ' + IC.fang + m0.fang : '');
+    et.className = 'btn ' + (mine && !n ? 'red' : 'ghost') + ' endt-btn';
+    pa.className = 'btn' + (mine && !n ? ' ghost' : '');
+    renderPurge();
+  }
+
+  function renderPurge() {
+    var pd = S.pending;
+    if (!pd || pd.who !== 0 || S.over) { hide('#purge'); return; }
+    var ZN = { hand: 'Hand', deck: 'Deck', discard: 'Discard' };
+    var opts = E.purgeOptions(S, 0);
+    $('#purgeOpts').innerHTML = opts.map(function (o) {
+      return '<div class="pick" data-act="purge" data-zone="' + o.zone + '" data-kind="' + o.kind + '">' + cardHTML(o.kind) + '<b>' + ZN[o.zone] + '</b><small>' + C[o.kind].name + ' ×' + o.count + '</small></div>';
+    }).join('');
+    closeSheet();
+    show('#purge');
+  }
+
+  /* ================= ANIMATION (from engine events) ================= */
+  function barSel(who) { return who === 0 ? '#me' : '#opp'; }
+  function animate(ev) {
+    if (!ev) return;
+    var delay = 0;
+    ev.forEach(function (e) {
+      var d = delay;
+      if (e.t === 'damage') { later(d, function () { floatTxt(barSel(e.who), (e.src === 'meteor' ? '☄-' : '-') + e.n, 'dmg'); }); delay += 120;
+        if (e.src === 'meteor') toast('☄️ A meteor strikes ' + (e.who === 0 ? 'you' : 'the Rival') + ' for ' + e.n); }
+      else if (e.t === 'heal' && e.n > 0) { later(d, function () { floatTxt(barSel(e.who), '+' + e.n, 'heal'); }); delay += 80; }
+      else if (e.t === 'ally') { later(d, function () { floatTxt('#play', 'ALLY!', 'ally'); }); delay += 120; }
+      else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
+      else if (e.t === 'fang') later(d, function () { pop('#poolF'); });
+      else if (e.t === 'buy') toast((e.who === 0 ? 'You acquired ' : 'Rival acquired ') + C[e.card.k].name);
+      else if (e.t === 'purge') toast((e.who === 0 ? 'You purged ' : 'Rival purged ') + 'a ' + C[e.card.k].name + ' from ' + e.zone);
+      else if (e.t === 'purgeNone') toast('Purge: no Amber Chip or Bone Club to remove');
+      else if (e.t === 'reshuffle' && e.who === 0) toast('Discard shuffled into a new deck');
+    });
+  }
+  function later(ms, fn) { if (ms) setTimeout(fn, ms); else fn(); }
+  function pop(sel) { var el = $(sel); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  function floatTxt(sel, txt, cls) {
+    var el = $(sel); if (!el) return; var r = el.getBoundingClientRect();
+    var f = document.createElement('div'); f.className = 'float ' + cls; f.textContent = txt;
+    f.style.left = (r.left + r.width / 2 + (cls === 'ally' ? (Math.random() * 60 - 30) : 0)) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
+    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1150);
+    if (cls === 'dmg') { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+  }
+  var tt; function toast(s) { var t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 1700); }
+  function show(s) { $(s).classList.add('show'); }
+  function hide(s) { $(s).classList.remove('show'); }
+
+  /* ================= SHEET / END ================= */
+  function openSheet(k, buyIdx) {
+    var d = C[k]; $('#sheetCard').innerHTML = cardHTML(k);
+    $('#sheetDesc').style.setProperty('--accent', getComputedStyle($('#sheetCard .card')).getPropertyValue('--accent'));
+    $('#sheetDesc').innerHTML = descHTML(k);
+    var btns = '<button class="btn ghost" data-act="close">Close</button>';
+    if (buyIdx !== null && canAct()) {
+      var can = me().amber >= d.cost;
+      btns += '<button class="btn" data-act="buy" data-i="' + buyIdx + '" ' + (can ? '' : 'disabled') + '>' + (can ? 'Buy · ' + IC.amber + d.cost : 'Need ' + d.cost + ' Amber') + '</button>';
+    }
+    $('#sheetBtns').innerHTML = btns; show('#sheet');
+  }
+  function closeSheet() { hide('#sheet'); }
+  function showEnd() {
+    if (!S || !S.over) return;
+    var r = S.result, cls, title, line;
+    if (r.draw) { cls = 'draw'; title = 'Draw'; line = 'Both tribes fall together. The valley stays wild.'; }
+    else if (r.winner === 0) { cls = 'win'; title = 'Victory'; line = 'Your ' + T[S.players[0].tribe].name + ' rule the valley.'; }
+    else { cls = 'lose'; title = 'Extinction'; line = 'The Rival\'s ' + T[S.players[1].tribe].name + ' rule the valley.'; }
+    var mins = Math.max(1, Math.round((Date.now() - t0) / 60000));
+    $('#endT').className = 'endt ' + cls; $('#endT').textContent = title;
+    $('#endS').innerHTML = line + '<br>Round ' + S.round + ' · about ' + mins + ' min · seed ' + S.seed;
+    closeSheet(); hide('#purge'); hide('#coin');
+    show('#end');
+  }
+
+  /* ================= INPUT ================= */
+  var lp = null, lpFired = false;
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('[data-act="hd"]'); if (!el || !S) return;
+    lpFired = false; clearTimeout(lp);
+    lp = setTimeout(function () { var c = me().hand[+el.dataset.i]; if (c) { lpFired = true; openSheet(c.k, null); } }, 450);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, function () { clearTimeout(lp); }); });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  // zoom lock (iOS ignores user-scalable=no)
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.id === 'sheet') { closeSheet(); return; }
+    if (e.target.id === 'coin') { hide('#coin'); return; }
+    if (e.target.closest('#playAll')) { if (canAct()) act(E.playAll(S, 0)); return; }
+    if (e.target.closest('#endTurn')) { humanEndTurn(); return; }
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var a = el.dataset.act, i = +el.dataset.i;
+    if (a === 'pick') startGame(el.dataset.f);
+    else if (a === 'again') { hide('#end'); showStart(); }
+    else if (a === 'close') closeSheet();
+    else if (a === 'purge') { if (S && S.pending && S.pending.who === 0) { var r = E.choosePurge(S, 0, el.dataset.zone, el.dataset.kind); hide('#purge'); act(r); } }
+    else if (!S) return;
+    else if (a === 'mk') { var mk = i < 0 ? { k: 'shard' } : S.market[i]; if (mk) openSheet(mk.k, i); }
+    else if (a === 'pl') { var pc = S.players[S.turn].play[i]; if (pc) openSheet(pc.k, null); }
+    else if (a === 'buy') { if (!canAct()) { closeSheet(); return; } var br = E.buy(S, 0, i < 0 ? 'shard' : i); closeSheet(); act(br); }
+    else if (a === 'hd') { if (lpFired) { lpFired = false; return; } if (canAct()) act(E.play(S, 0, i)); }
+  });
+
+  /* ================= START ================= */
+  function showStart() {
+    $('#rules').innerHTML =
+      '<div>' + IC.amber + '<span>Tap cards in your hand to play them, or <b>Play All</b>. <b>Amber</b> buys new cards from the Trading Grounds.</span></div>' +
+      '<div>' + IC.fang + '<span><b>Fang</b> hits the Rival once, when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
+      '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> get two cards of one tribe into play in a turn to unlock each one\'s bonus once.</span></div>' +
+      '<div>' + IC.purge + '<span><b>Purge:</b> remove an Amber Chip or Bone Club from your hand, deck or discard forever.</span></div>' +
+      '<div><span style="font-size:18px;width:20px;text-align:center">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> strikes whoever starts a turn — harder every round. A coin flip decides who goes first.</span></div>';
+    $('#picks').innerHTML = E.PLAYABLE_TRIBES.map(function (f) { return '<div class="pick" data-act="pick" data-f="' + f + '">' + cardHTML(SIGK[f]) + '<b>' + T[f].name + '</b><small>' + T[f].tag + '</small></div>'; }).join('');
+    show('#start');
+  }
+
+  /* ================= HEADLESS HOOK ================= */
+  window.__stonefang = {
+    engine: E,
+    get state() { return S; },
+    start: function (tribe, seed) { startGame(tribe || 'dino', seed); return S; },
+    /** AI plays both sides to completion (synchronously); returns {result, round, hp, seed}. */
+    autoplay: function (opts) {
+      opts = opts || {};
+      if (!S || S.over || opts.seed != null || opts.tribe) startGame(opts.tribe || 'dino', opts.seed);
+      aiTok++; transit = false; hide('#coin'); hide('#purge'); closeSheet();
+      E.autoplay(S);
+      render(); showEnd();
+      return { result: S.result, round: S.round, hp: S.players.map(function (p) { return p.hp; }), seed: S.seed };
+    }
+  };
+
+  showStart();
+  // ?autoplay=1 (optionally &tribe=ember&seed=N): run a full AI-vs-AI game on load (smoke tests).
+  if (qs.get('autoplay')) window.__stonefang.autoplay({ tribe: qs.get('tribe') || 'dino' });
+})();
