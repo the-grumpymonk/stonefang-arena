@@ -22,13 +22,13 @@ function load(search) {
   const els = {};
   const listeners = {};
   const document = {
-    documentElement: { style: { setProperty() {} } },
+    documentElement: { style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } } },
     body: el('body'),
     querySelector: s => (els[s] ||= el(s)),
     createElement: () => el('x'),
     addEventListener: (t, f) => { (listeners[t] ||= []).push(f); },
   };
-  const window = {};
+  const window = { addEventListener() {}, innerWidth: 400, innerHeight: 800 };
   const ctx = {
     window, document, location: { search: search || '' }, URLSearchParams, console, Math, Date, Promise,
     setTimeout: () => 0, clearTimeout() {}, getComputedStyle: () => ({ getPropertyValue: () => '#fff' }),

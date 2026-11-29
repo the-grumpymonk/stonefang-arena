@@ -46,13 +46,17 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     purge: function (n) { return '<b>purge ' + n + '</b>'; }
   };
 
+  // Starter cards get their own big icon and colour so they're easy to tell apart at a glance.
+  var BONE = '<svg viewBox="0 0 24 24"><path d="M5.2 20.6 15.6 7.4" stroke="#efe3c6" stroke-width="3.4" stroke-linecap="round"/><path d="M14.2 5.6c1.6-2.4 4.6-3 6-1.4 1.4 1.6.6 4.6-1.8 6l-1.2.6-3.6-4z" fill="#efe3c6" stroke="#5a1a10" stroke-width="1"/><circle cx="4.6" cy="21.2" r="1.7" fill="#efe3c6"/><path d="M16.8 5.2l1.4 1.6M18.6 7.2l1 1.2" stroke="#7a2a1a" stroke-width="1"/></svg>';
+  var STARTER = { chip: { icon: IC.amber, cls: 'k-chip' }, club: { icon: BONE, cls: 'k-club' }, shard: { icon: IC.amber + IC.amber, cls: 'k-shard' } };
   function chips(e) { return ORDER.filter(function (k) { return e[k]; }).map(function (k) { return '<span class="chip">' + IC[k] + '<b>' + e[k] + '</b></span>'; }).join(''); }
   function cardHTML(k, o) {
     o = o || {};
     var d = C[k];
-    var art = '<div class="scene" style="filter:hue-rotate(' + (HUE[k] || 0) + 'deg)"></div><div class="ph">' + SIG[d.tribe] + '</div>' +
+    var st = STARTER[k];
+    var art = '<div class="scene" style="filter:hue-rotate(' + (HUE[k] || 0) + 'deg)"></div><div class="ph' + (st ? ' big' : '') + '">' + (st ? st.icon : SIG[d.tribe]) + '</div>' +
       (ART[k] ? '<img src="art/' + ART[k] + '" alt="" decoding="async" onerror="this.remove()">' : '');
-    return '<div class="card f-' + d.tribe + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
+    return '<div class="card f-' + d.tribe + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
       (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
       '<div class="nm"><span>' + d.name + '</span></div>' +
       '<div class="art">' + art + '</div>' +
@@ -70,7 +74,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   }
 
   /* ================= STATE ================= */
-  var S = null, aiTok = 0, transit = false, t0 = 0, seen = {};
+  var S = null, aiTok = 0, transit = false, t0 = 0, seen = {}, recap = '', rivalBuys = [], buyFrom = null;
   var qs = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
   var urlSeed = qs.get('seed'), urlSeedUsed = false;
   function $(s) { return document.querySelector(s); }
@@ -113,6 +117,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   function humanEndTurn() {
     if (!canAct()) return;
     closeSheet();
+    recap = '';
     transit = true;
     var res = E.endTurn(S, 0);
     transit = false;
@@ -120,16 +125,24 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   }
   async function runAI() {
     var tok = ++aiTok;
+    rivalBuys = [];
     transit = true; render();
     await sleep(700);
+    var bought = [], hit = 0, met = 0;
     while (S && !S.over && S.turn === 1) {
       if (tok !== aiTok) return;
       var res = E.aiStep(S);
+      (res.events || []).forEach(function (e) {
+        if (e.t === 'buy' && e.who === 1) { bought.push(C[e.card.k].name); rivalBuys.push(e.card); }
+        if (e.t === 'damage' && e.who === 0) { if (e.src === 'meteor') met += e.n; else hit += e.n; }
+      });
       render(); animate(res.events);
+      if (S.turn !== 1) break;
       var a = res.action;
-      await sleep(a.type === 'play' ? 420 : a.type === 'buy' ? 650 : 750);
+      await sleep(a.type === 'play' ? 550 : 900);
     }
     if (tok !== aiTok) return;
+    recap = 'Rival ' + (bought.length ? 'bought <b>' + bought.join(', ') + '</b> and ' : '') + (hit ? 'hit you for <b>' + hit + '</b>' : 'did no damage') + (met ? ' (meteor −' + met + ')' : '') + '. ';
     transit = false;
     closeSheet();
     render();
@@ -140,24 +153,31 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   function barHTML(p, label) {
     var hp = Math.max(0, p.hp), pct = hp / R.maxHP * 100;
     return '<div class="bsig f-' + p.tribe + '">' + SIG[p.tribe] + '</div><div class="who"><b>' + label + '</b><small>' + T[p.tribe].name + '</small></div>' +
-      '<div class="hpw"><div class="hpbar"><i style="width:' + pct + '%;background-position:' + (-(100 - pct) * 1.2) + 'px 0"></i></div></div>' +
+      '<div class="hpw"><div class="hpbar"><i style="width:' + pct + '%;background:' + (pct > 60 ? '#6cc95e' : pct > 30 ? '#f5b72f' : '#d9452b') + '"></i></div></div>' +
       '<div class="hp">' + IC.heal + '<b>' + hp + '</b></div>' +
-      '<div class="piles"><span>Deck ' + p.deck.length + '</span><span>Discard ' + p.discard.length + '</span></div>';
+      (p === S.players[0] ? '' : '<div class="piles"><span data-act="piles" data-who="1">Deck ' + p.deck.length + '</span><span data-act="piles" data-who="1">Discard ' + p.discard.length + '</span></div>');
   }
   function render() {
     if (!S) return;
     var m0 = S.players[0], ai = S.players[1], c = S.players[S.turn], mine = canAct();
     $('#opp').innerHTML = barHTML(ai, 'Rival'); $('#me').innerHTML = barHTML(m0, 'You');
     $('#opp').classList.toggle('active', S.turn === 1 && !S.over); $('#me').classList.toggle('active', S.turn === 0 && !S.over);
-    var h = '';
-    S.market.forEach(function (x, i) {
-      h += x ? cardHTML(x.k, { attr: 'data-act="mk" data-i="' + i + '"', cls: freshCls(x) + (mine && C[x.k].cost > m0.amber ? ' cant' : '') }) : '<div class="slot"></div>';
-    });
-    h += cardHTML('shard', { attr: 'data-act="mk" data-i="-1"', badge: '∞', cls: mine && R.shardCost > m0.amber ? 'cant' : '' });
+    var h = '', rivalTurn = S.turn === 1 && !S.over;
+    $('#market').classList.toggle('rival', rivalTurn);
+    if (rivalTurn) {
+      $('#mkLbl').textContent = 'Rival\'s turn · cards they buy';
+      h = rivalBuys.length ? rivalBuys.map(function (x) { return cardHTML(x.k, { cls: freshCls(x) }); }).join('') : '<div class="none">Watching what the Rival buys…</div>';
+    } else {
+      $('#mkLbl').textContent = 'Your Trading Grounds · ' + T[m0.tribe].name;
+      m0.market.forEach(function (x, i) {
+        h += x ? cardHTML(x.k, { attr: 'data-act="mk" data-i="' + i + '"', cls: freshCls(x) + (mine ? (C[x.k].cost > m0.amber ? ' cant' : (m0.hand.length ? '' : ' can')) : '') }) : '<div class="slot"></div>';
+      });
+      h += cardHTML('shard', { attr: 'data-act="mk" data-i="-1"', badge: '∞', cls: mine ? (R.shardCost > m0.amber ? 'cant' : (m0.hand.length ? '' : 'can')) : '' });
+    }
     $('#row').innerHTML = h;
     $('#fieldLbl').textContent = S.turn === 1 ? 'Rival plays' : 'Your play';
     $('#play').innerHTML = c.play.length ? c.play.map(function (x, i) {
-      return cardHTML(x.k, { attr: 'data-act="pl" data-i="' + i + '"', cls: freshCls(x) + (c.allied[x.id] ? ' lit' : '') });
+      return cardHTML(x.k, { attr: 'data-act="pl" data-i="' + i + '"', cls: freshCls(x) + (c.allied[x.id] ? ' lit' : '') + (mine && E.canUnplay(S, 0, x.id) ? ' takeable' : '') });
     }).join('') : '<div class="empty">' + (S.turn === 1 ? 'The Rival is thinking…' : 'Tap cards in your hand to play them') + '</div>';
     $('#pools').innerHTML = '<div class="pool" id="poolA">' + IC.amber + '<b>' + c.amber + '</b><small>Amber</small></div><div class="pool" id="poolF">' + IC.fang + '<b>' + c.fang + '</b><small>Fang</small></div>';
     var m = $('#meteor'), MR = R.meteorRound;
@@ -165,7 +185,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     else { m.className = 'meteor'; m.textContent = 'Round ' + S.round + ' · ☄️ in ' + (MR - S.round); }
     var n = m0.hand.length;
     if (n) {
-      var ov = n > 5 ? -((n * 10.2 - 52) / (n - 1)) / 2 : 0.1;
+      var hw = $('#hand').clientWidth, hf = parseFloat(getComputedStyle($('#hand')).fontSize), room = hw && hf ? hw / hf - 1 : 52, ov = n * 10.2 > room ? -((n * 10.2 - room) / (n - 1)) / 2 : 0.1;
       $('#hand').innerHTML = m0.hand.map(function (x, i) { return cardHTML(x.k, { attr: 'data-act="hd" data-i="' + i + '" style="margin:0 ' + ov + 'em"', cls: freshCls(x) }); }).join('');
     } else $('#hand').innerHTML = '<div class="wait">' + (S.turn === 1 ? 'Waiting for the Rival…' : 'Hand empty — buy cards, then end your turn') + '</div>';
     var pa = $('#playAll'), et = $('#endTurn');
@@ -173,8 +193,45 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     pa.innerHTML = S.over ? '—' : S.turn === 1 ? 'Rival\'s turn…' : 'Play All' + (n ? ' (' + n + ')' : '');
     et.innerHTML = 'End Turn' + (m0.fang && S.turn === 0 ? ' · ' + IC.fang + m0.fang : '');
     et.className = 'btn ' + (mine && !n ? 'red' : 'ghost') + ' endt-btn';
-    pa.className = 'btn' + (mine && !n ? ' ghost' : '');
+    pa.className = 'btn' + (mine && !n ? ' ghost' : '') + (mine && n ? ' pulse' : '');
+    renderCoach(mine, n);
+    renderPiles();
     renderPurge();
+  }
+  // Deck and discard drawn as physical stacks: one sliver per card (max 14), offset upward.
+  function stackHTML(cards, kind) {
+    var n = cards.length, layers = Math.min(n, 14), h = '', lift = 0.22, top = (layers - 1) * lift;
+    for (var i = 0; i < layers; i++) {
+      var last = i === layers - 1, off = 'transform:translate(' + (-i * 0.06) + 'em,' + (-i * lift) + 'em)';
+      if (last && kind === 'disc') h += '<div class="face" style="' + off + '">' + cardHTML(cards[n - 1].k) + '</div>';
+      else h += '<div class="cb' + (last ? ' top' : '') + '" style="' + off + '">' + (last ? SIG.neutral.replace('<svg', '<svg style="color:#d6a548"') : '') + '</div>';
+    }
+    if (!n) h = '<div class="none"></div>';
+    return '<div class="stk" style="margin-top:' + top + 'em">' + h + '</div><div class="ct">' + n + '<small>' + (kind === 'deck' ? 'Deck' : 'Discard') + '</small></div>';
+  }
+  function renderPiles() {
+    var p = S.players[0];
+    $('#deckPile').innerHTML = stackHTML(p.deck, 'deck');
+    $('#discPile').innerHTML = stackHTML(p.discard, 'disc');
+  }
+
+  function cheapest() {
+    var c = R.shardCost;
+    me().market.forEach(function (x) { if (x && C[x.k].cost < c) c = C[x.k].cost; });
+    return c;
+  }
+  function renderCoach(mine, n) {
+    var m0 = me(), step = 0, t;
+    if (S.over) t = '';
+    else if (!mine) t = S.turn === 1 ? 'The <b>Rival</b> is taking their turn. Their cards appear in the middle.' : '';
+    else if (n) { step = 1; t = recap + 'Drag cards up to play them (or tap, or <b>Play All</b>). <b>Amber</b> buys cards, <b>Fang</b> attacks. Drag a card back down to undo.'; }
+    else if (m0.amber >= cheapest()) { step = 2; t = 'Spend your <b>' + m0.amber + ' Amber</b>: tap a glowing <b>BUY</b> card. It goes on top of your deck for next turn.'; }
+    else { step = 3; t = (m0.fang ? 'Press <b>End Turn</b> to hit the Rival for <b>' + m0.fang + '</b>.' : 'Nothing left to do. Press <b>End Turn</b>.') + (m0.amber ? ' Leftover Amber is lost.' : '') + (n ? ' Unplayed cards stay in your hand.' : ''); }
+    $('#coachT').innerHTML = t;
+    $('#coach').classList.toggle('rival', !mine);
+    for (var k = 1; k <= 3; k++) $('#st' + k).className = k === step ? 'on' : (step && k < step ? 'done' : '');
+    $('#endTurn').classList.toggle('pulse', step === 3);
+    $('#mkHint').textContent = step === 2 ? 'tap a glowing card to buy it' : 'tap any card to see what it does';
   }
 
   function renderPurge() {
@@ -202,11 +259,27 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
       else if (e.t === 'ally') { later(d, function () { floatTxt('#play', 'ALLY!', 'ally'); }); delay += 120; }
       else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
       else if (e.t === 'fang') later(d, function () { pop('#poolF'); });
-      else if (e.t === 'buy') toast((e.who === 0 ? 'You acquired ' : 'Rival acquired ') + C[e.card.k].name);
+      else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + ' is on top of your deck. You\'ll draw it next turn.'); } else toast('Rival bought ' + C[e.card.k].name); }
       else if (e.t === 'purge') toast((e.who === 0 ? 'You purged ' : 'Rival purged ') + 'a ' + C[e.card.k].name + ' from ' + e.zone);
       else if (e.t === 'purgeNone') toast('Purge: no Amber Chip or Bone Club to remove');
       else if (e.t === 'reshuffle' && e.who === 0) toast('Discard shuffled into a new deck');
     });
+  }
+  function flyToDeck(k) {
+    var from = buyFrom; buyFrom = null;
+    var to = $('#deckPile'); if (!from || !to || !to.getBoundingClientRect || !window.requestAnimationFrame) return;
+    var t = to.getBoundingClientRect();
+    var w = document.createElement('div'); w.className = 'fly';
+    w.innerHTML = cardHTML(k); var cd = w.firstChild; if (!cd) return;
+    cd.style.fontSize = (from.width / 10) + 'px';
+    w.style.left = from.left + 'px'; w.style.top = from.top + 'px';
+    document.body.appendChild(w);
+    var sc = Math.max(0.12, t.height * 2 / from.height);
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      w.style.transform = 'translate(' + (t.left - from.left) + 'px,' + (t.top - from.top - from.height * sc / 3) + 'px) scale(' + sc + ')';
+      w.style.opacity = '0.2';
+    }); });
+    setTimeout(function () { w.remove(); pop('#deckPile'); }, 760);
   }
   function later(ms, fn) { if (ms) setTimeout(fn, ms); else fn(); }
   function pop(sel) { var el = $(sel); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -222,7 +295,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   function hide(s) { $(s).classList.remove('show'); }
 
   /* ================= SHEET / END ================= */
-  function openSheet(k, buyIdx) {
+  function openSheet(k, buyIdx, playId) {
     var d = C[k]; $('#sheetCard').innerHTML = cardHTML(k);
     $('#sheetDesc').style.setProperty('--accent', getComputedStyle($('#sheetCard .card')).getPropertyValue('--accent'));
     $('#sheetDesc').innerHTML = descHTML(k);
@@ -231,9 +304,26 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
       var can = me().amber >= d.cost;
       btns += '<button class="btn" data-act="buy" data-i="' + buyIdx + '" ' + (can ? '' : 'disabled') + '>' + (can ? 'Buy · ' + IC.amber + d.cost : 'Need ' + d.cost + ' Amber') + '</button>';
     }
+    if (playId != null && canAct() && E.canUnplay(S, 0, playId)) btns += '<button class="btn" data-act="back" data-id="' + playId + '">Take back</button>';
     $('#sheetBtns').innerHTML = btns; show('#sheet');
   }
   function closeSheet() { hide('#sheet'); }
+  function tally(cards) {
+    var n = {}, order = [];
+    cards.forEach(function (c) { if (!n[c.k]) { n[c.k] = 0; order.push(c.k); } n[c.k]++; });
+    order.sort(function (a, b) { return C[a].name < C[b].name ? -1 : 1; });
+    return order.length ? order.map(function (k) { return n[k] + '× ' + C[k].name; }).join('<br>') : '<span class="note">empty</span>';
+  }
+  function openPiles(who) {
+    var p = S.players[who], mine = who === 0;
+    $('#sheetCard').innerHTML = '';
+    $('#sheetDesc').innerHTML = '<div class="pilelist"><h4>' + (mine ? 'Your' : 'Rival\'s') + ' deck · ' + p.deck.length + '</h4>' + tally(p.deck) +
+      '<div class="note">' + (mine ? 'Shuffled, except cards you just bought, which sit on top. You draw 2 each turn (hand max 7).' : 'Shuffled.') + '</div>' +
+      '<h4>Discard pile · ' + p.discard.length + '</h4>' + tally(p.discard) +
+      '<div class="note">Cards you played go here at the end of your turn. When your deck runs out, the discard pile is shuffled into a new deck.</div></div>';
+    $('#sheetBtns').innerHTML = '<button class="btn ghost" data-act="close">Close</button>';
+    show('#sheet');
+  }
   function showEnd() {
     if (!S || !S.over) return;
     var r = S.result, cls, title, line;
@@ -247,14 +337,96 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     show('#end');
   }
 
+  /* ================= DESKTOP SCALE + HOVER TIPS ================= */
+  var desk = false, zNow = 1;
+  function fit() {
+    var de = document.documentElement;
+    desk = qs.get('desk') === '1' || (!!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) && innerWidth >= 700);
+    de.classList.toggle('desk', desk);
+    var z = desk ? Math.max(1, Math.min(innerHeight / 800, innerWidth / 560, 3)) : 1;
+    de.style.setProperty('--aw', Math.min(900, (window.innerWidth || 900) / z).toFixed(0) + 'px');
+    zNow = z;
+    de.style.setProperty('--z', z.toFixed(3));
+    if (S) render();
+  }
+  if (window.addEventListener) window.addEventListener('resize', fit);
+  fit();
+  function tipFor(el) {
+    var a = el.dataset.act, i = +el.dataset.i;
+    if (a === 'mk') return i < 0 ? 'shard' : (S && me().market[i] ? me().market[i].k : null);
+    if (a === 'hd') return S && me().hand[i] ? me().hand[i].k : null;
+    if (a === 'pl') { var p = S && S.players[S.turn].play[i]; return p ? p.k : null; }
+    if (a === 'purge') return el.dataset.kind;
+    if (a === 'pick') return SIGK[el.dataset.f];
+    return null;
+  }
+  document.addEventListener('mouseover', function (e) {
+    var tip = $('#tip'), el = desk && e.target.closest && e.target.closest('[data-act]');
+    var k = el && tipFor(el);
+    if (!k || !C[k]) { tip.classList.remove('show'); return; }
+    var d = C[k];
+    tip.innerHTML = '<h4>' + d.name + '</h4><div class="tcost">' + T[d.tribe].name + (d.cost ? ' · costs ' + d.cost + ' Amber' : '') + '</div>' + descHTML(k) +
+      (el.dataset.act === 'hd' ? '<div class="tcost" style="margin:6px 0 0">Click to play it.</div>' : el.dataset.act === 'mk' ? '<div class="tcost" style="margin:6px 0 0">Click to buy.</div>' : '');
+    tip.classList.add('show');
+    var r = (el.querySelector('.card') || el).getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), innerWidth - tw - 8);
+    var y = r.top - th - 10; if (y < 8) y = Math.min(r.bottom + 10, innerHeight - th - 8);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+
   /* ================= INPUT ================= */
   var lp = null, lpFired = false;
   document.addEventListener('pointerdown', function (e) {
     var el = e.target.closest('[data-act="hd"]'); if (!el || !S) return;
     lpFired = false; clearTimeout(lp);
-    lp = setTimeout(function () { var c = me().hand[+el.dataset.i]; if (c) { lpFired = true; openSheet(c.k, null); } }, 450);
+    lp = setTimeout(function () { if (drag && drag.on) return; var c = me().hand[+el.dataset.i]; if (c) { lpFired = true; openSheet(c.k, null); } }, 450);
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, function () { clearTimeout(lp); }); });
+
+  /* drag: hand -> play area plays the card; play area -> hand takes it back */
+  var drag = null, justDragged = false;
+  document.addEventListener('pointerdown', function (e) {
+    drag = null;
+    if (!S || !canAct() || e.button > 0) return;
+    var el = e.target.closest('[data-act="hd"],[data-act="pl"]'); if (!el) return;
+    var a = el.dataset.act, i = +el.dataset.i, c = a === 'hd' ? me().hand[i] : me().play[i];
+    if (!c || (a === 'pl' && !E.canUnplay(S, 0, c.id))) return;
+    drag = { el: el, a: a, id: c.id, x: e.clientX, y: e.clientY, on: false };
+  });
+  function dropHot(e, d) {
+    if (d.a === 'hd') return e.clientY < $('#hand').getBoundingClientRect().top;
+    return e.clientY > $('#field').getBoundingClientRect().bottom;
+  }
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (dx * dx + dy * dy < 64) return;
+      if (!canAct()) { drag = null; return; }
+      drag.on = true; clearTimeout(lp);
+      var r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
+      g.classList.remove('enter', 'cant', 'lit'); g.classList.add('ghost'); g.removeAttribute('data-act');
+      g.style.fontSize = (parseFloat(getComputedStyle(drag.el).fontSize) * (desk ? zNow : 1)) + 'px';
+      drag.ox = drag.x - r.left; drag.oy = drag.y - r.top; drag.g = g; drag.zone = drag.a === 'hd' ? '#field' : '#hand';
+      document.body.appendChild(g); drag.el.classList.add('dragging');
+      $(drag.zone).classList.add('drop'); $('#tip').classList.remove('show');
+    }
+    drag.g.style.left = (e.clientX - drag.ox) + 'px'; drag.g.style.top = (e.clientY - drag.oy) + 'px';
+    $(drag.zone).classList.toggle('hot', dropHot(e, drag));
+  });
+  function endDrag(e, cancel) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.on) return;
+    d.g.remove(); d.el.classList.remove('dragging'); $(d.zone).classList.remove('drop', 'hot');
+    justDragged = true; setTimeout(function () { justDragged = false; }, 0);
+    if (cancel || !canAct() || !dropHot(e, d)) return;
+    if (d.a === 'hd') {
+      for (var i = 0; i < me().hand.length; i++) if (me().hand[i].id === d.id) { act(E.play(S, 0, i)); return; }
+    } else act(E.unplay(S, 0, d.id));
+  }
+  document.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  document.addEventListener('pointercancel', function (e) { endDrag(e, true); });
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   // zoom lock (iOS ignores user-scalable=no)
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
@@ -273,16 +445,18 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     else if (a === 'close') closeSheet();
     else if (a === 'purge') { if (S && S.pending && S.pending.who === 0) { var r = E.choosePurge(S, 0, el.dataset.zone, el.dataset.kind); hide('#purge'); act(r); } }
     else if (!S) return;
-    else if (a === 'mk') { var mk = i < 0 ? { k: 'shard' } : S.market[i]; if (mk) openSheet(mk.k, i); }
-    else if (a === 'pl') { var pc = S.players[S.turn].play[i]; if (pc) openSheet(pc.k, null); }
-    else if (a === 'buy') { if (!canAct()) { closeSheet(); return; } var br = E.buy(S, 0, i < 0 ? 'shard' : i); closeSheet(); act(br); }
-    else if (a === 'hd') { if (lpFired) { lpFired = false; return; } if (canAct()) act(E.play(S, 0, i)); }
+    else if (a === 'mk') { var mk = i < 0 ? { k: 'shard' } : me().market[i]; if (mk) openSheet(mk.k, i); }
+    else if (a === 'pl') { if (justDragged) return; var pc = S.players[S.turn].play[i]; if (pc) openSheet(pc.k, null, S.turn === 0 ? pc.id : null); }
+    else if (a === 'back') { closeSheet(); if (canAct()) act(E.unplay(S, 0, +el.dataset.id)); }
+    else if (a === 'buy') { if (!canAct()) { closeSheet(); return; } var src = $('#row [data-act="mk"][data-i="' + i + '"]'); buyFrom = src ? src.getBoundingClientRect() : null; var br = E.buy(S, 0, i < 0 ? 'shard' : i); closeSheet(); act(br); }
+    else if (a === 'piles') openPiles(+el.dataset.who);
+    else if (a === 'hd') { if (lpFired) { lpFired = false; return; } if (justDragged) return; if (canAct()) act(E.play(S, 0, i)); }
   });
 
   /* ================= START ================= */
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>Tap cards in your hand to play them, or <b>Play All</b>. <b>Amber</b> buys new cards from the Trading Grounds.</span></div>' +
+      '<div>' + IC.amber + '<span>Tap cards in your hand to play them, or <b>Play All</b>. <b>Amber</b> buys cards of your tribe from your Trading Grounds. They go on top of your deck, so you draw them next turn.</span></div>' +
       '<div>' + IC.fang + '<span><b>Fang</b> hits the Rival once, when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> get two cards of one tribe into play in a turn to unlock each one\'s bonus once.</span></div>' +
       '<div>' + IC.purge + '<span><b>Purge:</b> remove an Amber Chip or Bone Club from your hand, deck or discard forever.</span></div>' +

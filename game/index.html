@@ -66,6 +66,77 @@ footer #endTurn{flex:1}
 .btn[disabled]{background:#2b241e;color:#6b5c4c;box-shadow:none;border:0}
 .btn.ghost{background:rgba(255,255,255,.06);color:#d8c7ae;box-shadow:none;border:1px solid rgba(255,255,255,.12)}
 
+/* ---------- coach (turn guide) ---------- */
+#coach{border-radius:12px;background:rgba(245,183,47,.08);border:1px solid rgba(245,183,47,.3);padding:6px 10px 7px;text-align:center}
+#coach .steps{display:flex;justify-content:center;gap:6px;margin-bottom:4px}
+#coach .steps span{font:700 10px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:#6b5c4c;padding:4px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+#coach .steps span.on{color:#2a1500;background:#f5b72f;border-color:#f5b72f}
+#coach .steps span.done{color:#a8937a;text-decoration:line-through}
+#coachT{font-size:13px;line-height:1.35;color:#f3ead6}
+#coachT b{color:#ffd572}
+#coach.rival{background:rgba(126,240,255,.06);border-color:rgba(126,240,255,.25)}
+#market .card.can{filter:drop-shadow(0 0 .45em rgba(255,213,114,.95)) drop-shadow(0 .25em .35em rgba(0,0,0,.55))}
+#market .card.can::after{content:"BUY";position:absolute;left:50%;bottom:-.2em;transform:translateX(-50%);z-index:6;font:900 1em/1 var(--fb);letter-spacing:.1em;background:#f5b72f;color:#2a1500;padding:.25em .6em;border-radius:1em;box-shadow:0 .1em .3em rgba(0,0,0,.6)}
+.btn.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 3px 0 #7a4a00,0 0 0 4px rgba(255,213,114,.45),0 0 22px rgba(255,213,114,.6)}}
+/* ---------- desktop: the phone layout widened, then scaled up to fill the window (ui.js sets html.desk and --z) ---------- */
+html.desk #app{max-width:900px;height:calc(100dvh / var(--z));zoom:var(--z);padding:8px 10px 10px}
+html.desk #market .scroll{font-size:min(12px,(var(--aw) - 50px) / 75);justify-content:center;overflow:visible}
+html.desk .playrow{font-size:9px;min-height:100px}
+html.desk #hand{font-size:10.5px;min-height:156px}
+html.desk .btn{height:40px;font-size:15px;border-radius:12px}
+html.desk #coach{padding:5px 10px 6px}
+html.desk #coachT{font-size:13px}
+html.desk .card:hover{transform:translateY(-.4em)}
+html.desk #market .card,html.desk .playrow .card{transition:transform .15s}
+html.desk .ov-wrap .panel,html.desk .coinbox{zoom:var(--z)}
+html.desk .ov-wrap .panel{max-height:calc((100dvh - 28px) / var(--z))}
+html.desk #sheet .big{font-size:22px}
+html.desk .picks{font-size:10px}
+html.desk #toast{font-size:calc(12.5px * var(--z));padding:calc(7px * var(--z)) calc(14px * var(--z))}
+html.desk .float{font-size:calc(30px * var(--z))}
+html.desk .float.ally{font-size:calc(22px * var(--z))}
+#tip{position:fixed;z-index:65;display:none;pointer-events:none;max-width:calc(300px * var(--z,1));background:rgba(20,14,10,.97);border:1px solid rgba(245,183,47,.5);border-radius:calc(12px * var(--z,1));padding:calc(10px * var(--z,1)) calc(13px * var(--z,1));font-size:calc(14px * var(--z,1));line-height:1.45;color:#e8dcc6;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#tip.show{display:block}
+#tip h4{font:700 calc(16px * var(--z,1))/1.2 var(--fd);color:#ffd572;margin-bottom:4px}
+#tip .tcost{color:#a8937a;font-size:.85em;margin-bottom:5px}
+#tip .al{margin-top:5px}
+#tip b{color:#fff}
+/* ---------- drag & drop ---------- */
+#hand .card,.playrow .card.takeable{touch-action:none}
+.playrow .card.takeable{cursor:grab}
+.card.ghost{position:fixed;z-index:80;pointer-events:none;margin:0!important;transform:rotate(-3deg) scale(1.06);filter:drop-shadow(0 .6em 1em rgba(0,0,0,.7))}
+.card.dragging{opacity:.25}
+#field.drop{border:1px dashed rgba(245,183,47,.55)}
+#field.drop.hot{border-style:solid;background:radial-gradient(ellipse at 50% 60%,rgba(245,183,47,.18),transparent 75%),rgba(0,0,0,.25)}
+#hand.drop{outline:1px dashed rgba(245,183,47,.55);outline-offset:2px;border-radius:14px}
+#hand.drop.hot{background:rgba(245,183,47,.12)}
+/* ---------- market phases, buy flight, pile viewer ---------- */
+#market{transition:opacity .3s}
+#market.rival .lbl b{color:#7ef0ff}
+#market .scroll .none{font-size:12px;color:#6b5c4c;font-style:italic;align-self:center;padding:5.5em 0;margin:0 auto}
+.piles span{cursor:pointer;text-decoration:underline dotted rgba(168,147,122,.5);text-underline-offset:2px}
+.piles span:hover{color:#ffd572}
+.fly{position:fixed;z-index:75;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .7s ease-in;transform-origin:0 0}
+.pilelist{text-align:left;font-size:14px;line-height:1.6;color:#e8dcc6;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;margin:0 auto 12px;max-width:360px}
+.pilelist h4{font:700 15px var(--fd);color:#ffd572;margin:6px 0 2px}
+.pilelist .note{font-size:12px;color:#a8937a}
+/* ---------- deck / discard stacks beside the hand ---------- */
+#handRow{display:flex;align-items:flex-end;gap:6px}
+#handRow #hand{flex:1;min-width:0}
+.pile{flex:none;width:6.6em;font-size:9px;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding-bottom:2px}
+html.desk .pile{font-size:12px}
+.pile .stk{position:relative;width:5.6em;height:7.8em}
+.pile .cb{position:absolute;left:0;top:0;width:5.6em;height:7.8em;border-radius:.55em;background:radial-gradient(circle at 50% 40%,#5a3a1a,#2a1708 70%);border:.12em solid #8a5e1a;box-shadow:0 .08em .15em rgba(0,0,0,.6)}
+.pile .cb.top{border-color:#d6a548;display:grid;place-items:center}
+.pile .cb.top svg{width:2.6em;height:2.6em;opacity:.9}
+.pile .face{position:absolute;left:0;top:0;font-size:.56em}
+.pile .face .card{filter:none}
+.pile .none{position:absolute;inset:0;border-radius:.55em;border:.12em dashed rgba(255,255,255,.18)}
+.pile .ct{font:700 1.15em/1 var(--fb);color:#d8c7ae;margin-top:.45em;white-space:nowrap;text-align:center}
+.pile .ct small{display:block;font:400 .8em/1.2 var(--fb);color:#7c6b58;letter-spacing:.06em;text-transform:uppercase}
+.pile:hover .ct{color:#ffd572}
+.pile.pop{animation:pop .35s}
 /* ================= CARD ================= */
 .card{width:10em;height:14em;position:relative;flex:none;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.55));cursor:pointer}
 .card.enter{animation:enter .35s cubic-bezier(.2,1.4,.4,1)}
@@ -138,6 +209,15 @@ footer #endTurn{flex:1}
 .f-neutral .frame{border-radius:.6em}
 .f-neutral .scene{background-image:var(--sc-neutral)}
 
+/* ---- starters: Amber Chip = gold, Bone Club = bone & blood red ---- */
+.ph.big svg{width:4.4em;height:4.4em;opacity:1;filter:drop-shadow(0 .2em .4em rgba(0,0,0,.6))}
+.k-shard .ph.big{display:flex;gap:0;justify-content:center;align-items:center}
+.k-shard .ph.big svg{width:3.2em;height:3.2em}
+.k-shard .ph.big svg+svg{margin-left:-1.2em;margin-top:1.4em}
+.k-chip,.k-shard{--rim:linear-gradient(160deg,#ffe9a8,#e0a030 35%,#8a5106 70%,#ffd572);--banner:linear-gradient(180deg,#c98a1c,#7a4a06);--accent:#ffd572}
+.k-chip .scene,.k-shard .scene{filter:sepia(1) saturate(2.2) hue-rotate(-8deg) brightness(1.05)!important}
+.k-club{--rim:linear-gradient(160deg,#f3ead6,#b9a888 35%,#6e1d12 70%,#e8dcc6);--banner:linear-gradient(180deg,#8c2a1a,#4a0f06);--accent:#f3ead6}
+.k-club .scene{filter:sepia(.6) saturate(2.5) hue-rotate(-35deg) brightness(.75)!important}
 /* ---------- overlays ---------- */
 .ov-wrap{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
 .ov-wrap.show{display:flex}
@@ -175,7 +255,7 @@ footer #endTurn{flex:1}
 .float{position:fixed;z-index:60;transform:translate(-50%,-50%);font:900 30px/1 var(--fd);pointer-events:none;animation:floatup 1.1s ease-out forwards;text-shadow:0 2px 6px #000}
 .float.dmg{color:#ff6b4a}.float.heal{color:#7bd66a}.float.ally{color:#ffe28a;font-size:22px}
 @keyframes floatup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
-#toast{position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:70;background:rgba(20,14,10,.92);border:1px solid rgba(245,183,47,.35);color:#f3ead6;font-size:12.5px;padding:7px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;top:36%;transform:translateX(-50%);z-index:70;background:rgba(20,14,10,.92);border:1px solid rgba(245,183,47,.35);color:#f3ead6;font-size:12.5px;padding:7px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
 .endt{font:900 44px/1 var(--fd);margin-bottom:8px}
 .endt.win{color:#f5b72f}.endt.lose{color:#ff6b4a}.endt.draw{color:#c9b89c}
@@ -185,14 +265,15 @@ footer #endTurn{flex:1}
 <body>
 <div id="app">
   <header id="opp" class="bar"></header>
-  <section id="market"><div class="lbl">Trading Grounds <span>tap a card to inspect</span></div><div class="scroll" id="row"></div></section>
+  <section id="market"><div class="lbl"><b id="mkLbl" style="font-weight:700">Trading Grounds</b> <span id="mkHint">tap a card to see what it does</span></div><div class="scroll" id="row"></div></section>
   <section id="field">
     <div class="lbl"><b id="fieldLbl" style="font-weight:700"></b><span class="meteor" id="meteor"></span></div>
     <div class="playrow" id="play"></div>
     <div class="pools" id="pools"></div>
   </section>
   <section id="me" class="bar"></section>
-  <section id="hand"></section>
+  <div id="coach"><div class="steps"><span id="st1">① Play cards</span><span id="st2">② Buy</span><span id="st3">③ End Turn</span></div><div id="coachT"></div></div>
+  <div id="handRow"><div class="pile" id="deckPile" data-act="piles" data-who="0"></div><section id="hand"></section><div class="pile" id="discPile" data-act="piles" data-who="0"></div></div>
   <footer><button class="btn" id="playAll" disabled>Play All</button><button class="btn ghost" id="endTurn" disabled>End Turn</button></footer>
 </div>
 
@@ -229,6 +310,7 @@ footer #endTurn{flex:1}
   <div class="sheetbtns" style="margin:0 auto"><button class="btn" data-act="again">Play Again</button></div>
 </div></div>
 <div id="toast"></div>
+<div id="tip"></div>
 
 <script src="engine.js"></script>
 <script src="ui.js"></script>

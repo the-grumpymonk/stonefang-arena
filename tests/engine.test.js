@@ -46,7 +46,7 @@ test('AI tribe is uniform over the other two (both occur)', () => {
   assert.deepEqual([...seen].sort(), ['chrono', 'dino']);
 });
 
-test('first player from seeded RNG; first turn draws 3; later turns draw 5', () => {
+test('first player from seeded RNG; first turn draws 3; second player opens with 5; then draw 2', () => {
   const firsts = new Set();
   for (let seed = 1; seed < 40; seed++) {
     const a = E.newGame({ seed, tribe: 'dino' }), b = E.newGame({ seed, tribe: 'dino' });
@@ -60,13 +60,13 @@ test('first player from seeded RNG; first turn draws 3; later turns draw 5', () 
     E.endTurn(a, a.turn);
     assert.equal(a.players[a.turn].hand.length, 5);
     E.endTurn(a, a.turn);
-    assert.equal(a.players[a.turn].hand.length, 5, 'first player draws 5 on its second turn');
+    assert.equal(a.players[a.turn].hand.length, 5, 'first player kept 3 and draws 2 on its second turn');
     assert.equal(a.round, 2);
   }
   assert.deepEqual([...firsts].sort(), [0, 1]);
 });
 
-test('Amber/Fang start at 0, bought cards enter discard, Fang damages only at End Turn', () => {
+test('Amber/Fang start at 0, bought cards go on top of the deck, Fang damages only at End Turn', () => {
   const { s, who, p, o } = setup({ hand: ['club', 'club', 'chip', 'chip'] });
   assert.equal(p.amber, 0); assert.equal(p.fang, 0);
   E.play(s, who, 0); E.play(s, who, 0);
@@ -74,16 +74,16 @@ test('Amber/Fang start at 0, bought cards enter discard, Fang damages only at En
   assert.equal(o.hp, 25, 'no immediate damage');
   E.playAll(s, who);
   assert.equal(p.amber, 2);
-  const slotCard = s.market.find(c => c && E.CARDS[c.k].cost <= 2);
+  const slotCard = p.market.find(c => c && E.CARDS[c.k].cost <= 2);
   let r;
   if (slotCard) {
-    r = E.buy(s, who, s.market.indexOf(slotCard));
+    r = E.buy(s, who, p.market.indexOf(slotCard));
     assert.ok(r.ok);
-    assert.ok(p.discard.includes(slotCard));
+    assert.equal(p.deck[p.deck.length - 1], slotCard, 'top of deck');
   } else {
     r = E.buy(s, who, 'shard');
     assert.ok(r.ok);
-    assert.equal(p.discard[p.discard.length - 1].k, 'shard');
+    assert.equal(p.deck[p.deck.length - 1].k, 'shard');
   }
   assert.ok(!E.buy(s, who, 'shard').ok || p.amber >= 0);
   E.endTurn(s, who);
@@ -91,7 +91,7 @@ test('Amber/Fang start at 0, bought cards enter discard, Fang damages only at En
   assert.equal(o.amber, 0); assert.equal(o.fang, 0);
 });
 
-test('End Turn is legal with a nonempty hand; discards hand+play; resets Amber/Fang/Ally', () => {
+test('End Turn is legal with a nonempty hand; unplayed cards stay in hand; play area discarded; resets Amber/Fang/Ally', () => {
   const { s, who, p } = setup({ hand: ['raptor', 'compy', 'chip', 'club'] });
   E.play(s, who, 0); E.play(s, who, 0); E.play(s, who, 0);
   assert.ok(Object.keys(p.allied).length === 2);
@@ -99,8 +99,9 @@ test('End Turn is legal with a nonempty hand; discards hand+play; resets Amber/F
   const before = p.discard.length;
   const r = E.endTurn(s, who);
   assert.ok(r.ok);
-  assert.equal(p.hand.length, 0); assert.equal(p.play.length, 0);
-  assert.equal(p.discard.length, before + 4);
+  assert.equal(p.play.length, 0);
+  assert.equal(p.discard.length, before + 3);
+  assert.deepEqual(keys(p.hand), ['club'], 'kept card still in hand');
   assert.equal(p.amber, 0); assert.equal(p.fang, 0);
   assert.deepEqual(p.allied, {});
   assert.equal(s.turn, who ^ 1);
@@ -133,35 +134,42 @@ test('drawn card playable this turn; empty deck reshuffles discard only; no card
   assert.equal(h.p.play.length, 1, 'play area not reshuffled');
 });
 
-test('market supply count derives solely from cost; bought slot refills immediately', () => {
+test('each player has their own tribe-only market; supply count from cost; bought slot refills; buys go on top of deck', () => {
   const s = E.newGame({ seed: 11, tribe: 'chrono' });
-  const all = s.supply.concat(s.market.filter(Boolean));
-  let expected = 0;
-  for (const k of E.MARKET_KEYS) {
-    const c = E.CARDS[k].cost;
-    const n = c <= 2 ? 3 : c <= 4 ? 2 : 1;
-    expected += n;
-    assert.equal(count(all, k), n, k);
+  for (const p of s.players) {
+    const all = p.supply.concat(p.market.filter(Boolean));
+    let expected = 0;
+    for (const k of E.MARKET_KEYS) {
+      const c = E.CARDS[k].cost;
+      const n = E.CARDS[k].tribe === p.tribe ? (c <= 2 ? 3 : c <= 4 ? 2 : 1) : 0;
+      expected += n;
+      assert.equal(count(all, k), n, p.tribe + ' ' + k);
+    }
+    assert.equal(all.length, expected);
+    assert.equal(count(all, 'shard'), 0, 'shard is a separate unlimited pile');
+    assert.equal(p.market.length, 5);
   }
-  assert.equal(all.length, expected);
-  assert.equal(count(all, 'shard'), 0, 'shard is a separate unlimited pile');
-  assert.equal(s.market.length, 5);
 
   const who = s.turn, p = s.players[who];
   p.amber = 100;
-  const supplyBefore = s.supply.length, top = s.supply[s.supply.length - 1];
-  const bought = s.market[2];
+  const supplyBefore = p.supply.length, top = p.supply[p.supply.length - 1];
+  const bought = p.market[2];
   E.buy(s, who, 2);
-  assert.equal(s.market[2], top);
-  assert.equal(s.supply.length, supplyBefore - 1);
-  assert.ok(p.discard.includes(bought));
-  s.supply = [];
+  assert.equal(p.market[2], top);
+  assert.equal(p.supply.length, supplyBefore - 1);
+  assert.equal(p.deck[p.deck.length - 1], bought);
+  p.supply = [];
   E.buy(s, who, 2);
-  assert.equal(s.market[2], null, 'exhausted slot stays empty');
+  assert.equal(p.market[2], null, 'exhausted slot stays empty');
   assert.ok(!E.buy(s, who, 2).ok);
-  const shards = s.market.length;
+  const shards = p.market.length;
   for (let i = 0; i < 5; i++) assert.ok(E.buy(s, who, 'shard').ok);
-  assert.equal(s.market.length, shards);
+  assert.equal(p.market.length, shards);
+  // next turn you draw what you bought
+  const lastBought = p.deck[p.deck.length - 1];
+  E.endTurn(s, who); 
+  while (s.turn !== who) E.aiStep(s);
+  assert.ok(s.players[who].hand.includes(lastBought) || s.over, 'bought card drawn next turn');
 });
 
 test('Ally fires once per played card per turn only after a same-tribe pair; Wild never participates', () => {
@@ -342,4 +350,65 @@ test('autoplay works when player 0 is human (pending purges resolved by AI heuri
     E.autoplay(s);
     assert.ok(s.over && s.round <= 20);
   }
+});
+
+test('take-back: unplay returns a card to hand and recomputes Amber/Fang/Ally', () => {
+  const { s, who, p } = setup({ hand: ['compy', 'raptor', 'chip', 'club'] });
+  E.playAll(s, who);
+  assert.equal(p.amber, 1);
+  assert.equal(p.fang, 1 + 2 + 2 + 2 + 1, 'both dino allies fired');
+  const raptor = p.play.find(c => c.k === 'raptor');
+  const r = E.unplay(s, who, raptor.id);
+  assert.ok(r.ok, r.error);
+  assert.deepEqual(keys(p.play), ['compy', 'chip', 'club']);
+  assert.ok(p.hand.some(c => c.id === raptor.id));
+  assert.equal(p.fang, 2, 'compy 1 + club 1, no ally without a mate');
+  assert.equal(p.amber, 1);
+  assert.deepEqual(p.allied, {});
+  // replay it: allies fire again
+  E.play(s, who, p.hand.findIndex(c => c.id === raptor.id));
+  assert.equal(p.fang, 8);
+});
+
+test('take-back: buying, drawing and purging lock cards in; failed buys do not', () => {
+  const { s, who, p } = setup({ hand: ['chip', 'club', 'lost'] });
+  E.play(s, who, 0); // chip
+  const chip = p.play[0];
+  assert.ok(E.canUnplay(s, who, chip.id));
+  assert.ok(!E.buy(s, who, 'shard').ok, 'cannot afford');
+  assert.ok(E.canUnplay(s, who, chip.id), 'failed buy keeps take-back');
+  E.play(s, who, p.hand.findIndex(c => c.k === 'lost')); // draws -> locks
+  assert.ok(!E.canUnplay(s, who, chip.id));
+  assert.ok(!E.unplay(s, who, chip.id).ok);
+  const club = p.hand.findIndex(c => c.k === 'club');
+  E.play(s, who, club);
+  const clubCard = p.play[p.play.length - 1];
+  assert.ok(E.canUnplay(s, who, clubCard.id), 'cards after the lock are free again');
+  p.amber = 5;
+  assert.ok(E.buy(s, who, 'shard').ok);
+  assert.ok(!E.canUnplay(s, who, clubCard.id), 'buy locks');
+  E.endTurn(s, who);
+  assert.equal(s.undo, null);
+});
+
+test('kept cards stay in hand and you draw 2 more', () => {
+  const { s, who, p } = setup({ hand: ['raptor', 'compy', 'chip'] });
+  E.play(s, who, 2); // play chip, keep raptor + compy
+  E.endTurn(s, who);
+  while (s.turn !== who && !s.over) E.aiStep(s);
+  if (s.over) return;
+  assert.equal(p.hand.length, 4);
+  assert.ok(p.hand.some(c => c.k === 'raptor') && p.hand.some(c => c.k === 'compy'));
+});
+
+test('turn draw never takes your hand above 7', () => {
+  const { s, who, p } = setup({ hand: ['chip', 'chip', 'chip', 'club', 'club', 'club'] });
+  E.endTurn(s, who);
+  while (s.turn !== who && !s.over) E.aiStep(s);
+  if (s.over) return;
+  assert.equal(p.hand.length, 7, '6 kept + 1 drawn, capped at 7');
+  E.endTurn(s, who);
+  while (s.turn !== who && !s.over) E.aiStep(s);
+  if (s.over) return;
+  assert.equal(p.hand.length, 7, 'full hand draws nothing');
 });

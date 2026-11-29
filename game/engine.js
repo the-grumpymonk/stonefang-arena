@@ -13,8 +13,10 @@
     maxHP: 25,
     starterChips: 6,
     starterClubs: 3,
-    firstTurnDraw: 3,
-    turnDraw: 5,
+    firstTurnDraw: 3,        // the game's very first turn (first-player handicap)
+    openingDraw: 5,          // the second player's first turn
+    turnDraw: 2,             // every later turn: draw 2...
+    handCap: 7,              // ...but the turn draw never takes your hand above 7
     marketSlots: 5,
     shardCost: 2,
     allyMin: 2,
@@ -40,7 +42,7 @@
     chip:    { name: 'Amber Chip', tribe: 'neutral', cost: 0, e: { amber: 1 }, al: null },
     club:    { name: 'Bone Club', tribe: 'neutral', cost: 0, e: { fang: 1 }, al: null },
     hatch:   { name: 'Hatchling', tribe: 'dino', cost: 0, e: { fang: 2 }, al: null },
-    spark:   { name: 'Fire Starter', tribe: 'ember', cost: 0, e: { amber: 3 }, al: null },
+    spark:   { name: 'Fire Starter', tribe: 'ember', cost: 0, e: { amber: 2 }, al: null },
     lost:    { name: 'Lost Traveler', tribe: 'chrono', cost: 0, e: { amber: 1, draw: 1 }, al: null },
     compy:   { name: 'Compy Swarm', tribe: 'dino', cost: 1, e: { fang: 1 }, al: { fang: 2 } },
     raptor:  { name: 'Raptor Pack', tribe: 'dino', cost: 2, e: { fang: 2 }, al: { fang: 2 } },
@@ -50,15 +52,15 @@
     brach:   { name: 'Brachiosaurus', tribe: 'dino', cost: 4, e: { heal: 4, fang: 1 }, al: { draw: 1 } },
     spino:   { name: 'Spinosaurus', tribe: 'dino', cost: 5, e: { fang: 5 }, al: { draw: 1 } },
     rex:     { name: 'Scarred Tyrant', tribe: 'dino', cost: 7, e: { fang: 8 }, al: { fang: 3 } },
-    shaman:  { name: 'Ember Shaman', tribe: 'ember', cost: 2, e: { amber: 3 }, al: { heal: 2 } },
+    shaman:  { name: 'Ember Shaman', tribe: 'ember', cost: 2, e: { amber: 2 }, al: { heal: 2 } },
     painter: { name: 'Cave Painter', tribe: 'ember', cost: 2, e: { amber: 1, draw: 1 }, al: { amber: 1 } },
-    totem:   { name: 'Bone Totem', tribe: 'ember', cost: 3, e: { amber: 3, heal: 2 }, al: { amber: 1 } },
+    totem:   { name: 'Bone Totem', tribe: 'ember', cost: 3, e: { amber: 2, heal: 2 }, al: { amber: 1 } },
     hunter:  { name: 'Bow Hunter', tribe: 'ember', cost: 3, e: { fang: 4 }, al: { amber: 2 } },
     saber:   { name: 'Sabertooth Spirit', tribe: 'ember', cost: 4, e: { fang: 4 }, al: { heal: 3 } },
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', cost: 5, e: { fang: 4, amber: 2 }, al: { fang: 2 } },
     storm:   { name: 'Storm Caller', tribe: 'ember', cost: 5, e: { amber: 3, draw: 1 }, al: { fang: 3 } },
     elder:   { name: 'Elder of Flame', tribe: 'ember', cost: 6, e: { amber: 4, heal: 4 }, al: { fang: 4 } },
-    drifter: { name: 'Rift Drifter', tribe: 'chrono', cost: 2, e: { fang: 2 }, al: { amber: 1 } },
+    drifter: { name: 'Rift Drifter', tribe: 'chrono', cost: 1, e: { fang: 2 }, al: { amber: 1 } },
     seer:    { name: 'Echo Seer', tribe: 'chrono', cost: 3, e: { draw: 1, purge: 1 }, al: { fang: 1 } },
     lancer:  { name: 'Psi Lancer', tribe: 'chrono', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     anchor:  { name: 'Time Anchor', tribe: 'chrono', cost: 4, e: { heal: 3, purge: 1 }, al: { fang: 3 } },
@@ -121,18 +123,23 @@
     var seed = (opts.seed == null ? 1 : Number(opts.seed)) >>> 0;
     var tribe = PLAYABLE_TRIBES.indexOf(opts.tribe) >= 0 ? opts.tribe : 'dino';
     var state = { seed: seed, rng: seed, nextId: 0, round: 1, turn: 0, first: 0, turnCount: 0,
-      over: false, result: null, players: [], supply: [], market: [], pending: null, queue: [], playAllQueue: [],
+      over: false, result: null, players: [], pending: null, queue: [], playAllQueue: [],
       stats: { turns: 0 } };
     var others = PLAYABLE_TRIBES.filter(function (t) { return t !== tribe; });
     var aiTribe = others.indexOf(opts.aiTribe) >= 0 ? opts.aiTribe : others[randInt(state, 2)];
     var first = randInt(state, 2);
     state.players.push(newPlayer(state, 'You', tribe, !!opts.bothAI));
     state.players.push(newPlayer(state, 'Rival', aiTribe, true));
-    MARKET_KEYS.forEach(function (k) {
-      for (var i = 0, n = RULES.supplyCount(CARDS[k].cost); i < n; i++) state.supply.push(mk(state, k));
+    // Each player has their own Trading Grounds, stocked only with their own tribe's cards.
+    state.players.forEach(function (p) {
+      p.supply = []; p.market = [];
+      MARKET_KEYS.forEach(function (k) {
+        if (CARDS[k].tribe !== p.tribe) return;
+        for (var i = 0, n = RULES.supplyCount(CARDS[k].cost); i < n; i++) p.supply.push(mk(state, k));
+      });
+      shuffle(state, p.supply);
+      for (var s = 0; s < RULES.marketSlots; s++) p.market.push(p.supply.pop() || null);
     });
-    shuffle(state, state.supply);
-    for (var s = 0; s < RULES.marketSlots; s++) state.market.push(state.supply.pop() || null);
     state.first = first;
     state.turn = first;
     var ev = [{ t: 'coin', first: first }];
@@ -175,6 +182,7 @@
     state.stats.turns = state.turnCount;
     if (state.turnCount > 1 && who === state.first) state.round++;
     p.amber = 0; p.fang = 0; p.allied = {};
+    state.undo = null;
     ev.push({ t: 'turn', who: who, round: state.round });
     if (state.round >= RULES.meteorRound) {
       var dmg = state.round - (RULES.meteorRound - 1);
@@ -182,7 +190,12 @@
       ev.push({ t: 'damage', who: who, n: dmg, src: 'meteor' });
       if (checkEnd(state, ev)) return;
     }
-    draw(state, who, state.turnCount === 1 ? RULES.firstTurnDraw : RULES.turnDraw, ev);
+    // Opening hands: 3 for the game's first turn, 5 for the other player's first turn.
+    // After that, unplayed cards stay in hand and you draw 2, never past the hand cap of 7.
+    var n = state.turnCount === 1 ? RULES.firstTurnDraw
+      : state.turnCount === 2 ? RULES.openingDraw
+      : Math.min(RULES.turnDraw, RULES.handCap - p.hand.length);
+    draw(state, who, Math.max(0, n), ev);
   }
 
   function effectSteps(who, eff, src, ally) {
@@ -264,8 +277,14 @@
     }
   }
 
+  /* Take-back: cards played since the last "lock" can return to hand. Buying, drawing or purging locks
+   * everything in play (those can't be undone without revealing/unrevealing hidden cards). */
+  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'purged'];
+  function snapPlayer(p) { var o = {}; UNDO_FIELDS.forEach(function (f) { o[f] = JSON.parse(JSON.stringify(p[f])); }); return o; }
   function playInternal(state, who, idx, ev) {
     var p = state.players[who];
+    if (!state.undo) state.undo = { who: who, snap: snapPlayer(p), ids: [] };
+    var n0 = ev.length;
     var c = p.hand.splice(idx, 1)[0];
     p.play.push(c);
     var d = CARDS[c.k];
@@ -285,6 +304,28 @@
     }
     state.queue = state.queue.concat(steps);
     runQueue(state, ev);
+    var locks = ev.slice(n0).some(function (e) { return e.t === 'draw' || e.t === 'pending' || e.t === 'purge' || e.t === 'purgeNone'; });
+    if (locks) state.undo = null; else state.undo.ids.push(c.id);
+  }
+
+  function canUnplay(state, who, cardId) {
+    return !!(state && !state.over && !state.pending && state.turn === who && state.undo && state.undo.who === who && state.undo.ids.indexOf(cardId) >= 0);
+  }
+
+  /** Return a played card to hand: rewind to the last lock, then replay the other unlocked cards in order. */
+  function unplay(state, who, cardId) {
+    var g = guard(state, who); if (g) return fail(g);
+    if (!canUnplay(state, who, cardId)) return fail('that card is locked in');
+    var p = state.players[who], u = state.undo, keep = u.ids.filter(function (id) { return id !== cardId; });
+    UNDO_FIELDS.forEach(function (f) { p[f] = JSON.parse(JSON.stringify(u.snap[f])); });
+    state.undo = { who: who, snap: u.snap, ids: [] };
+    var scratch = [];
+    keep.forEach(function (id) {
+      for (var i = 0; i < p.hand.length; i++) if (p.hand[i].id === id) { playInternal(state, who, i, scratch); break; }
+    });
+    var back = null;
+    for (var j = 0; j < p.hand.length; j++) if (p.hand[j].id === cardId) back = p.hand[j];
+    return ok([{ t: 'unplay', who: who, card: back }]);
   }
 
   function continuePlayAll(state, ev) {
@@ -326,7 +367,7 @@
     return ok(ev);
   }
 
-  /** slot: 0..4 for market, 'shard' (or -1) for Amber Shard. */
+  /** slot: 0..4 for the buyer's own market, 'shard' (or -1) for Amber Shard. Bought cards go on top of the deck. */
   function buy(state, who, slot) {
     var g = guard(state, who); if (g) return fail(g);
     var p = state.players[who], c, ev = [];
@@ -334,17 +375,19 @@
       if (p.amber < RULES.shardCost) return fail('not enough amber');
       c = mk(state, 'shard');
       p.amber -= RULES.shardCost;
-      p.discard.push(c);
+      state.undo = null;
+      p.deck.push(c); // bought cards go on top of your deck: you draw them next turn
       ev.push({ t: 'buy', who: who, card: c, slot: 'shard' });
       return ok(ev);
     }
-    c = state.market[slot];
+    c = p.market[slot];
     if (!c) return fail('empty slot');
     if (p.amber < CARDS[c.k].cost) return fail('not enough amber');
     p.amber -= CARDS[c.k].cost;
-    p.discard.push(c);
-    state.market[slot] = state.supply.pop() || null;
-    ev.push({ t: 'buy', who: who, card: c, slot: slot, refill: state.market[slot] });
+    state.undo = null;
+    p.deck.push(c);
+    p.market[slot] = p.supply.pop() || null;
+    ev.push({ t: 'buy', who: who, card: c, slot: slot, refill: p.market[slot] });
     return ok(ev);
   }
 
@@ -356,8 +399,8 @@
       ev.push({ t: 'damage', who: other(who), n: p.fang, src: 'fang' });
     }
     if (checkEnd(state, ev)) return ok(ev);
-    p.discard = p.discard.concat(p.hand, p.play);
-    p.hand = []; p.play = [];
+    p.discard = p.discard.concat(p.play); // unplayed cards stay in hand
+    p.play = [];
     p.amber = 0; p.fang = 0; p.allied = {};
     state.playAllQueue = []; state.queue = [];
     ev.push({ t: 'endTurn', who: who });
@@ -381,7 +424,7 @@
   /** Returns market slot index, 'shard', or null (nothing to buy). Consumes RNG only on ties. */
   function aiChooseBuy(state, who) {
     var p = state.players[who], best = -Infinity, cands = [];
-    state.market.forEach(function (c, i) {
+    p.market.forEach(function (c, i) {
       if (!c || CARDS[c.k].cost > p.amber) return;
       var s = aiScore(state, who, c.k);
       if (s > best) { best = s; cands = [i]; } else if (s === best) cands.push(i);
@@ -437,7 +480,7 @@
 
   var api = {
     RULES: RULES, CARDS: CARDS, TRIBES: TRIBES, PLAYABLE_TRIBES: PLAYABLE_TRIBES, SIGNATURE: SIGNATURE, MARKET_KEYS: MARKET_KEYS,
-    newGame: newGame, play: play, playAll: playAll, buy: buy, endTurn: endTurn, choosePurge: choosePurge,
+    newGame: newGame, play: play, playAll: playAll, unplay: unplay, canUnplay: canUnplay, buy: buy, endTurn: endTurn, choosePurge: choosePurge,
     purgeOptions: purgeOptions, checkEnd: checkEnd, owned: owned, amberSources: amberSources,
     aiScore: aiScore, aiChooseBuy: aiChooseBuy, aiPurgeChoice: aiPurgeChoice, aiChooseAction: aiChooseAction,
     aiStep: aiStep, autoplay: autoplay, apply: apply,

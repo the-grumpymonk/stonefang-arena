@@ -2,6 +2,20 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
+## 2026-11-28 (later) — Draw 2 (Ric + Claude)
+- **Draw 2 each turn** instead of drawing back up to 5, so holding a card can be a real choice. Opening hands: the first player draws 3 on the game's first turn and the second player draws 5 on theirs. The turn draw never takes a hand above **7** (no discard step needed).
+- Ric: with draw-up-to-5, unusable Amber always gets played and games come down to random draws.
+- **Balance is open.** Sim (500 games per matchup, AI plays every card): Thunderclaw 54% / Emberkin 64% / Chrononauts 32%, median 11 rounds (was 6). Lower HP (18–20) or draw 3 shortened games but didn't close the tribe gap. The AI never holds cards, so the sim doesn't yet measure the strategy this rule is for. *ChatGPT (balance owner) has not reviewed.*
+
+## 2026-11-28 — Ric play-test (Ric + Claude)
+- **Own-tribe Trading Grounds:** each player buys only from a market of their own tribe's cards (+ Amber Shard). Ric: buying the other tribes' cards made no sense.
+- **Bought cards go on top of your deck** (drawn next turn), with a fly-to-deck animation and a clickable deck/discard viewer. Ric: cards "disappearing" into the discard was confusing.
+- **Unplayed cards stay in hand;** each turn you draw back up to 5 *(superseded: Draw 2, above)*. Ric: unplayed cards shouldn't be thrown away.
+- **Take-back:** drag a played card back to hand (or tap it, then Take back). Buying, drawing or purging locks cards in.
+- **Balance v1.2** to fit the above: Fire Starter/Ember Shaman/Bone Totem Amber 3→2, Rift Drifter cost 2→1. 53.3 / 50.4 / 46.4%. *ChatGPT (balance owner) has not reviewed yet.*
+- **UI:** turn guide (Play → Buy → End Turn), drag-to-play, desktop layout scaled to the window, hover explanations, distinct Amber Chip / Bone Club looks, Rival's purchases shown during their turn.
+- Floated, not decided: a board-style redesign where creatures stay in play and attack.
+
 ## 2026-11-22 — autonomous team rounds 2–4
 - **First player: seeded coin flip** (shown on screen); first turn draws 3. ChatGPT (design owner); no dissent.
 - **Code structure:** `game/engine.js` (pure rules, seeded RNG, AI) + `game/ui.js` + `game/index.html`, classic scripts, works from file://; `node --test tests/`. Claude; no dissent.
