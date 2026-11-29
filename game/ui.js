@@ -470,14 +470,68 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   });
 
   /* ================= START ================= */
+  /* Tribe scenes for the start screen: original SVG landscapes (not card art). */
+  var SCENE = {
+    dino: '<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMax slice"><defs>' +
+      '<linearGradient id="sdS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0d06"/><stop offset=".55" stop-color="#b8431a"/><stop offset="1" stop-color="#f0a040"/></linearGradient>' +
+      '<radialGradient id="sdG" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="120" height="150" fill="url(#sdS)"/>' +
+      '<path d="M0 34 Q30 26 52 36 T120 30" stroke="#4a1a0c" stroke-width="9" fill="none" opacity=".55"/>' +
+      '<ellipse cx="62" cy="62" rx="34" ry="22" fill="url(#sdG)"/>' +
+      '<path d="M18 112 L50 62 Q62 54 74 62 L106 112 Z" fill="#2b120a"/><path d="M53 62 Q62 66 71 62 L66 76 Q62 70 58 76 Z" fill="#ff8a2a"/><path d="M60 64 L57 92 M64 64 L69 86" stroke="#ff7a1a" stroke-width="1.6" opacity=".8"/>' +
+      '<path d="M90 32 L82 48 L89 48 L80 64" stroke="#fff3b0" stroke-width="2" fill="none" stroke-linejoin="round"/>' +
+      '<path d="M0 150 V108 Q10 98 18 104 Q26 94 36 102 Q48 92 58 104 Q72 96 82 106 Q96 96 106 104 Q114 100 120 106 V150 Z" fill="#14200c"/>' +
+      '<path d="M12 150 Q14 118 4 100 M12 120 Q2 112 -2 114 M13 128 Q24 116 30 118 M108 150 Q106 120 118 104 M108 122 Q118 114 124 116 M107 130 Q96 120 90 122" stroke="#0a1206" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      // theropod silhouette, roaring
+      '<path d="M30 140 L36 120 Q34 110 40 104 Q50 96 62 98 L74 94 Q80 84 90 82 L100 80 Q106 82 104 86 L96 88 L102 90 Q100 96 92 96 Q86 100 80 104 Q78 112 72 118 L76 140 L70 140 L66 122 Q58 124 50 122 L52 140 L46 140 L44 120 Q36 124 22 126 Q8 128 2 132 Q14 122 30 118 Z" fill="#0a0603"/>' +
+      '<path d="M82 104 L84 110 M78 108 L79 113" stroke="#0a0603" stroke-width="2.2" stroke-linecap="round"/><circle cx="92" cy="85" r="1" fill="#ffb347"/></svg>',
+    ember: '<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMax slice"><defs>' +
+      '<radialGradient id="seG" cx=".5" cy=".82" r=".75"><stop offset="0" stop-color="#ffb347"/><stop offset=".3" stop-color="#c0561c"/><stop offset=".7" stop-color="#4a1d0c"/><stop offset="1" stop-color="#1a0b05"/></radialGradient>' +
+      '<radialGradient id="seF" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#ffa030"/><stop offset="1" stop-color="#e04a10"/></radialGradient></defs>' +
+      '<rect width="120" height="150" fill="url(#seG)"/>' +
+      '<path d="M0 0 H120 V150 H108 Q112 92 98 60 Q84 30 60 28 Q36 30 22 60 Q8 92 12 150 H0 Z" fill="#140904"/>' +
+      '<path d="M0 0 H120 V20 Q90 10 60 14 Q30 10 0 22 Z" fill="#0c0603"/>' +
+      // cave paintings: mammoth, handprints, hunters
+      '<g fill="none" stroke="#e8a35a" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M38 58 Q42 46 56 48 Q66 48 68 58 L68 70 M44 70 L44 60 M62 70 L62 62 M38 58 Q32 62 34 72 M68 58 Q74 60 72 66"/><path d="M78 64 L82 52 M80 58 L86 56 M82 52 L86 66 M88 62 L94 50 M90 56 L96 58"/></g>' +
+      '<g fill="#c9622a" opacity=".75"><path d="M26 80 q-1-7 1-8 q2 1 1 6 q1-8 3-8 q2 1 0 8 q2-6 4-5 q1 2-2 8 q3-3 4-2 q0 3-4 7 q-3 3-7 1 q-2-3 0-7z"/><path d="M92 82 q-1-6 1-7 q2 1 1 5 q1-7 3-7 q2 1 0 7 q2-5 4-4 q1 2-2 7 q3-3 4-2 q0 3-4 6 q-3 3-6 1 q-2-3-1-6z"/></g>' +
+      '<path d="M18 150 Q30 128 60 126 Q90 128 102 150 Z" fill="#2a1408"/>' +
+      '<path d="M48 134 L72 128 M50 128 L70 134" stroke="#3a1e0c" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M60 96 Q50 112 52 124 Q56 132 60 132 Q66 132 68 124 Q70 112 60 96 Z" fill="url(#seF)"/><path d="M60 110 Q56 120 58 126 Q60 129 62 126 Q64 120 60 110 Z" fill="#fff6c8"/>' +
+      // figure with spear by the fire
+      '<path d="M86 132 L88 114 Q86 108 90 104 Q94 102 96 106 Q98 112 96 116 L98 132 L94 132 L92 120 L90 132 Z M90 100 a3.5 3.5 0 1 1 0.1 0" fill="#0c0603"/><path d="M84 92 L100 136" stroke="#0c0603" stroke-width="1.6"/></svg>',
+    chrono: '<svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMax slice"><defs>' +
+      '<linearGradient id="scS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05061a"/><stop offset=".6" stop-color="#1b1450"/><stop offset="1" stop-color="#3a1f6e"/></linearGradient>' +
+      '<radialGradient id="scP" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#9ff6ff"/><stop offset=".6" stop-color="#6a5cff" stop-opacity=".6"/><stop offset="1" stop-color="#6a5cff" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="scR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef0ff"/><stop offset=".5" stop-color="#e59cff"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>' +
+      '<rect width="120" height="150" fill="url(#scS)"/>' +
+      '<g fill="#fff">' + [[8,10,.7],[22,30,.5],[40,8,.9],[96,14,.6],[110,40,.8],[70,20,.5],[14,58,.6],[104,70,.5],[30,84,.4],[88,96,.5],[54,4,.4],[116,8,.4]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + q[2] + '"/>'; }).join('') + '</g>' +
+      '<circle cx="60" cy="62" r="30" fill="url(#scP)"/>' +
+      '<g fill="none" stroke="url(#scR)" stroke-width="1.6"><ellipse cx="60" cy="62" rx="40" ry="11" transform="rotate(-18 60 62)"/><ellipse cx="60" cy="62" rx="34" ry="9" transform="rotate(28 60 62)" opacity=".75"/><ellipse cx="60" cy="62" rx="22" ry="22" opacity=".5" stroke-dasharray="3 4"/></g>' +
+      '<g stroke="#9ff6ff" stroke-width="1" opacity=".6"><path d="M60 40 V46 M60 78 V84 M38 62 H44 M76 62 H82"/></g>' +
+      '<path d="M0 150 V124 Q20 114 40 120 Q52 108 70 112 Q90 104 120 118 V150 Z" fill="#0b0920"/>' +
+      '<path d="M46 116 L72 108 L80 116 L44 122 Z" fill="#161236"/>' +
+      // lone traveler looking at the rift
+      '<path d="M60 112 L61 100 Q59 94 62 90 Q66 88 67 92 Q69 98 67 102 L68 112 L65 112 L64 104 L63 112 Z M64 86 a3 3 0 1 1 0.1 0" fill="#05040f"/><path d="M58 96 Q54 104 56 112" stroke="#05040f" stroke-width="2" fill="none"/></svg>'
+  };
+  var TRIBE_INFO = {
+    dino: { strong: 'Hits hard and early', weak: 'Little Amber' },
+    ember: { strong: 'Amber and healing', weak: 'Slow to hit' },
+    chrono: { strong: 'Draws deep, thins its deck', weak: 'Slow payoff' }
+  };
+
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>Tap cards in your hand to play them, or <b>Play All</b>. <b>Amber</b> buys cards of your tribe from your Trading Grounds. They go on top of your deck, so you draw them next turn. Each buy trades in (burns) an Amber Chip or Bone Club for good.</span></div>' +
-      '<div>' + IC.fang + '<span><b>Fang</b> hits the Rival once, when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
-      '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> get two cards of one tribe into play in a turn to unlock each one\'s bonus once.</span></div>' +
-      '<div>' + IC.purge + '<span><b>Purge:</b> remove an Amber Chip or Bone Club from your hand, deck or discard forever.</span></div>' +
-      '<div><span style="font-size:18px;width:20px;text-align:center">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> strikes whoever starts a turn — harder every round. A coin flip decides who goes first.</span></div>';
-    $('#picks').innerHTML = E.PLAYABLE_TRIBES.map(function (f) { return '<div class="pick" data-act="pick" data-f="' + f + '">' + cardHTML(SIGK[f]) + '<b>' + T[f].name + '</b><small>' + T[f].tag + '</small></div>'; }).join('');
+      '<div>' + IC.amber + '<span>Play cards from your hand. <b>Amber</b> buys your tribe\'s cards; each buy burns an Amber Chip or Bone Club.</span></div>' +
+      '<div>' + IC.fang + '<span><b>Fang</b> hits the Rival when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
+      '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> two cards of one tribe in play unlock their bonuses.</span></div>' +
+      '<div><span class="met">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> hits whoever starts a turn, harder each round.</span></div>';
+    $('#picks').innerHTML = E.PLAYABLE_TRIBES.map(function (f) {
+      var i = TRIBE_INFO[f];
+      return '<div class="tribe t-' + f + '" data-act="pick" data-f="' + f + '" role="button" tabindex="0">' +
+        '<div class="tscene">' + SCENE[f] + '</div>' +
+        '<div class="tinfo"><b>' + T[f].name + '</b><small>' + T[f].tag + '</small>' +
+        '<div class="sw"><span class="up">▲ ' + i.strong + '</span><span class="dn">▼ ' + i.weak + '</span></div></div></div>';
+    }).join('');
     show('#start');
   }
 
