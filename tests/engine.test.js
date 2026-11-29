@@ -46,7 +46,7 @@ test('AI tribe is uniform over the other two (both occur)', () => {
   assert.deepEqual([...seen].sort(), ['chrono', 'dino']);
 });
 
-test('first player from seeded RNG; first turn draws 3; second player opens with 5; then draw 2', () => {
+test('first player from seeded RNG; first turn draws 3; second player opens with 4; then draw 3', () => {
   const firsts = new Set();
   for (let seed = 1; seed < 40; seed++) {
     const a = E.newGame({ seed, tribe: 'dino' }), b = E.newGame({ seed, tribe: 'dino' });
@@ -58,9 +58,9 @@ test('first player from seeded RNG; first turn draws 3; second player opens with
     assert.equal(a.players[a.first ^ 1].hand.length, 0);
     assert.equal(a.events[0].t, 'coin');
     E.endTurn(a, a.turn);
-    assert.equal(a.players[a.turn].hand.length, 5);
+    assert.equal(a.players[a.turn].hand.length, 4);
     E.endTurn(a, a.turn);
-    assert.equal(a.players[a.turn].hand.length, 5, 'first player kept 3 and draws 2 on its second turn');
+    assert.equal(a.players[a.turn].hand.length, 6, 'first player kept 3 and draws 3 on its second turn');
     assert.equal(a.round, 2);
   }
   assert.deepEqual([...firsts].sort(), [0, 1]);
@@ -85,7 +85,9 @@ test('Amber/Fang start at 0, bought cards go on top of the deck, Fang damages on
     assert.ok(r.ok);
     assert.equal(p.deck[p.deck.length - 1].k, 'shard');
   }
+  if (s.pending) E.choosePurge(s, who, undefined, 'chip'); // trade-in
   assert.ok(!E.buy(s, who, 'shard').ok || p.amber >= 0);
+  if (s.pending) E.choosePurge(s, who, undefined, 'chip');
   E.endTurn(s, who);
   assert.equal(o.hp, 23);
   assert.equal(o.amber, 0); assert.equal(o.fang, 0);
@@ -355,7 +357,7 @@ test('autoplay works when player 0 is human (pending purges resolved by AI heuri
 test('take-back: unplay returns a card to hand and recomputes Amber/Fang/Ally', () => {
   const { s, who, p } = setup({ hand: ['compy', 'raptor', 'chip', 'club'] });
   E.playAll(s, who);
-  assert.equal(p.amber, 1);
+  assert.equal(p.amber, 1 + 1, 'chip + Compy Ally Amber');
   assert.equal(p.fang, 1 + 2 + 2 + 2 + 1, 'both dino allies fired');
   const raptor = p.play.find(c => c.k === 'raptor');
   const r = E.unplay(s, who, raptor.id);
@@ -391,13 +393,13 @@ test('take-back: buying, drawing and purging lock cards in; failed buys do not',
   assert.equal(s.undo, null);
 });
 
-test('kept cards stay in hand and you draw 2 more', () => {
+test('kept cards stay in hand and you draw 3 more', () => {
   const { s, who, p } = setup({ hand: ['raptor', 'compy', 'chip'] });
   E.play(s, who, 2); // play chip, keep raptor + compy
   E.endTurn(s, who);
   while (s.turn !== who && !s.over) E.aiStep(s);
   if (s.over) return;
-  assert.equal(p.hand.length, 4);
+  assert.equal(p.hand.length, 5);
   assert.ok(p.hand.some(c => c.k === 'raptor') && p.hand.some(c => c.k === 'compy'));
 });
 
@@ -411,4 +413,44 @@ test('turn draw never takes your hand above 7', () => {
   while (s.turn !== who && !s.over) E.aiStep(s);
   if (s.over) return;
   assert.equal(p.hand.length, 7, 'full hand draws nothing');
+});
+
+test('trade-in: every buy burns one Chip or Club for good; the deck size stays the same', () => {
+  const { s, who, p } = setup({ hand: ['chip'] });
+  const size = () => p.deck.length + p.hand.length + p.discard.length + p.play.length;
+  const before = size();
+  p.amber = 2;
+  assert.ok(E.buy(s, who, 'shard').ok);
+  assert.ok(s.pending && s.pending.trade, 'human gets a trade-in choice');
+  assert.ok(!E.endTurn(s, who).ok, 'blocked until chosen');
+  const r = E.choosePurge(s, who, undefined, 'club');
+  assert.ok(r.ok, r.error);
+  assert.ok(r.events.some(e => e.t === 'purge' && e.trade));
+  assert.equal(s.pending, null);
+  assert.equal(size(), before, 'shard in, club out');
+  assert.equal(p.purged.length, 1);
+  assert.equal(p.purged[0].k, 'club');
+});
+
+test('trade-in: only one kind left is burned without asking; none left just adds the card', () => {
+  const { s, who, p } = setup({ hand: [] });
+  for (const z of ['deck', 'hand', 'discard']) p[z] = p[z].filter(c => c.k !== 'club');
+  p.amber = 2;
+  E.buy(s, who, 'shard');
+  assert.equal(s.pending, null, 'only Chips left: no choice');
+  assert.equal(p.purged[p.purged.length - 1].k, 'chip');
+  for (const z of ['deck', 'hand', 'discard']) p[z] = p[z].filter(c => c.k !== 'chip');
+  const n = p.deck.length;
+  p.amber = 2;
+  E.buy(s, who, 'shard');
+  assert.equal(s.pending, null);
+  assert.equal(p.deck.length, n + 1, 'no starters left: the deck grows');
+});
+
+test('trade-in: the AI chooses on its own', () => {
+  const { s, who, p } = setup({ bothAI: true });
+  p.amber = 2;
+  E.buy(s, who, 'shard');
+  assert.equal(s.pending, null);
+  assert.equal(p.purged.length, 1);
 });

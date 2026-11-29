@@ -94,8 +94,10 @@ test('human play/buy/purge/end through click handlers without errors', () => {
     click(target('x', {}, 'playAll'));
     S.players[0].amber = 9;
     click(target('mk', { i: '0' }));
-    click(target('buy', { i: '0' }));
-    click(target('buy', { i: '-1' }));
+    const pick = () => { if (S.pending && S.pending.trade) { assert.ok(els['#purge']._cls.has('show'), 'trade-in picker shown'); click(target('purge', { zone: 'discard', kind: E.purgeOptions(S, 0)[0].kind })); } };
+    click(target('buy', { i: '0' })); pick();
+    click(target('buy', { i: '-1' })); pick();
+    if (S.pending) { const o = E.purgeOptions(S, 0)[0]; E.choosePurge(S, 0, o.zone, o.kind); }
     click(target('x', {}, 'endTurn'));
     assert.equal(S.turn, 1, 'turn passed to AI');
     // during AI turn, human actions are rejected

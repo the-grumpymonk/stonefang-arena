@@ -2,7 +2,12 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
-## 2026-11-28 (later) — Draw 2 (Ric + Claude)
+## 2026-11-29 — Trade-ins and Draw 3 (Ric + Claude)
+- **Every buy trades in:** it burns one Amber Chip or Bone Club for good (Amber Shards too). You choose Chip or Club, and the card comes from your discard first, then deck, then hand. If only one kind is left it's automatic; with none left the buy just adds the card. The AI uses the Purge heuristic. Ric: with Draw 2 a growing deck made buying a penalty; burning starters is good *as long as other cards make Amber*.
+- **Draw 3 each turn,** hand cap 7. Openers: 3 for the first player, 4 for the second. Supersedes Draw 2.
+- **Balance v1.3:** Compy Swarm Ally gains Amber 1 (Thunderclaw needs some Amber to replace burned Chips). Cave Painter Ally gains Fang 1. 1000 games per matchup: Thunderclaw 50.9% / Emberkin 49.3% / Chrononauts 49.9%, median 7 rounds. The AI still plays every card. *ChatGPT (balance owner) has not reviewed.*
+
+## 2026-11-28 (later) — Draw 2 (Ric + Claude) *(superseded by 2026-11-29)*
 - **Draw 2 each turn** instead of drawing back up to 5, so holding a card can be a real choice. Opening hands: the first player draws 3 on the game's first turn and the second player draws 5 on theirs. The turn draw never takes a hand above **7** (no discard step needed).
 - Ric: with draw-up-to-5, unusable Amber always gets played and games come down to random draws.
 - **Balance is open.** Sim (500 games per matchup, AI plays every card): Thunderclaw 54% / Emberkin 64% / Chrononauts 32%, median 11 rounds (was 6). Lower HP (18–20) or draw 3 shortened games but didn't close the tribe gap. The AI never holds cards, so the sim doesn't yet measure the strategy this rule is for. *ChatGPT (balance owner) has not reviewed.*

@@ -239,6 +239,21 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     if (!pd || pd.who !== 0 || S.over) { hide('#purge'); return; }
     var ZN = { hand: 'Hand', deck: 'Deck', discard: 'Discard' };
     var opts = E.purgeOptions(S, 0);
+    $('#purgeTitle').textContent = pd.trade ? 'Trade-in' : 'Purge 1';
+    $('#purgeSub').innerHTML = pd.trade
+      ? 'Every buy burns one starter card for good. Keep Amber to buy more, or keep Fang to hit harder.'
+      : 'Choose an Amber Chip or Bone Club to remove from the game forever.<br>Cards in play can\'t be purged.';
+    if (pd.trade) {
+      // trade-ins pick only the kind; it comes from your discard first, then deck, then hand
+      var byKind = {};
+      ['discard', 'deck', 'hand'].forEach(function (z) { opts.forEach(function (o) {
+        if (o.zone !== z) return;
+        if (!byKind[o.kind]) byKind[o.kind] = { zone: z, kind: o.kind, count: 0 };
+      }); });
+      opts.forEach(function (o) { byKind[o.kind].count += o.count; });
+      opts = Object.keys(byKind).map(function (k) { return byKind[k]; });
+      ZN = { hand: 'Burn', deck: 'Burn', discard: 'Burn' };
+    }
     $('#purgeOpts').innerHTML = opts.map(function (o) {
       return '<div class="pick" data-act="purge" data-zone="' + o.zone + '" data-kind="' + o.kind + '">' + cardHTML(o.kind) + '<b>' + ZN[o.zone] + '</b><small>' + C[o.kind].name + ' ×' + o.count + '</small></div>';
     }).join('');
@@ -260,6 +275,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
       else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
       else if (e.t === 'fang') later(d, function () { pop('#poolF'); });
       else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + ' is on top of your deck. You\'ll draw it next turn.'); } else toast('Rival bought ' + C[e.card.k].name); }
+      else if (e.t === 'purge' && e.trade) toast((e.who === 0 ? 'You traded in ' : 'Rival traded in ') + 'a ' + C[e.card.k].name);
       else if (e.t === 'purge') toast((e.who === 0 ? 'You purged ' : 'Rival purged ') + 'a ' + C[e.card.k].name + ' from ' + e.zone);
       else if (e.t === 'purgeNone') toast('Purge: no Amber Chip or Bone Club to remove');
       else if (e.t === 'reshuffle' && e.who === 0) toast('Discard shuffled into a new deck');
@@ -318,7 +334,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     var p = S.players[who], mine = who === 0;
     $('#sheetCard').innerHTML = '';
     $('#sheetDesc').innerHTML = '<div class="pilelist"><h4>' + (mine ? 'Your' : 'Rival\'s') + ' deck · ' + p.deck.length + '</h4>' + tally(p.deck) +
-      '<div class="note">' + (mine ? 'Shuffled, except cards you just bought, which sit on top. You draw 2 each turn (hand max 7).' : 'Shuffled.') + '</div>' +
+      '<div class="note">' + (mine ? 'Shuffled, except cards you just bought, which sit on top. Every buy burns an Amber Chip or Bone Club, so your deck stays lean. You draw 3 each turn (hand max 7).' : 'Shuffled.') + '</div>' +
       '<h4>Discard pile · ' + p.discard.length + '</h4>' + tally(p.discard) +
       '<div class="note">Cards you played go here at the end of your turn. When your deck runs out, the discard pile is shuffled into a new deck.</div></div>';
     $('#sheetBtns').innerHTML = '<button class="btn ghost" data-act="close">Close</button>';
@@ -456,7 +472,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   /* ================= START ================= */
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>Tap cards in your hand to play them, or <b>Play All</b>. <b>Amber</b> buys cards of your tribe from your Trading Grounds. They go on top of your deck, so you draw them next turn.</span></div>' +
+      '<div>' + IC.amber + '<span>Tap cards in your hand to play them, or <b>Play All</b>. <b>Amber</b> buys cards of your tribe from your Trading Grounds. They go on top of your deck, so you draw them next turn. Each buy trades in (burns) an Amber Chip or Bone Club for good.</span></div>' +
       '<div>' + IC.fang + '<span><b>Fang</b> hits the Rival once, when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> get two cards of one tribe into play in a turn to unlock each one\'s bonus once.</span></div>' +
       '<div>' + IC.purge + '<span><b>Purge:</b> remove an Amber Chip or Bone Club from your hand, deck or discard forever.</span></div>' +

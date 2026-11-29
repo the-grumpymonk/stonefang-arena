@@ -14,9 +14,10 @@
     starterChips: 6,
     starterClubs: 3,
     firstTurnDraw: 3,        // the game's very first turn (first-player handicap)
-    openingDraw: 5,          // the second player's first turn
-    turnDraw: 2,             // every later turn: draw 2...
+    openingDraw: 4,          // the second player's first turn
+    turnDraw: 3,             // every later turn: draw 3...
     handCap: 7,              // ...but the turn draw never takes your hand above 7
+    tradeIn: true,           // every buy burns one Amber Chip or Bone Club for good (while any remain)
     marketSlots: 5,
     shardCost: 2,
     allyMin: 2,
@@ -44,7 +45,7 @@
     hatch:   { name: 'Hatchling', tribe: 'dino', cost: 0, e: { fang: 2 }, al: null },
     spark:   { name: 'Fire Starter', tribe: 'ember', cost: 0, e: { amber: 2 }, al: null },
     lost:    { name: 'Lost Traveler', tribe: 'chrono', cost: 0, e: { amber: 1, draw: 1 }, al: null },
-    compy:   { name: 'Compy Swarm', tribe: 'dino', cost: 1, e: { fang: 1 }, al: { fang: 2 } },
+    compy:   { name: 'Compy Swarm', tribe: 'dino', cost: 1, e: { fang: 1 }, al: { fang: 2, amber: 1 } },
     raptor:  { name: 'Raptor Pack', tribe: 'dino', cost: 2, e: { fang: 2 }, al: { fang: 2 } },
     ptera:   { name: 'Pteranodon', tribe: 'dino', cost: 2, e: { fang: 1, draw: 1 }, al: { amber: 1 } },
     dilo:    { name: 'Dilophosaur', tribe: 'dino', cost: 3, e: { fang: 2, draw: 1 }, al: { fang: 2 } },
@@ -53,7 +54,7 @@
     spino:   { name: 'Spinosaurus', tribe: 'dino', cost: 5, e: { fang: 5 }, al: { draw: 1 } },
     rex:     { name: 'Scarred Tyrant', tribe: 'dino', cost: 7, e: { fang: 8 }, al: { fang: 3 } },
     shaman:  { name: 'Ember Shaman', tribe: 'ember', cost: 2, e: { amber: 2 }, al: { heal: 2 } },
-    painter: { name: 'Cave Painter', tribe: 'ember', cost: 2, e: { amber: 1, draw: 1 }, al: { amber: 1 } },
+    painter: { name: 'Cave Painter', tribe: 'ember', cost: 2, e: { amber: 1, draw: 1 }, al: { amber: 1, fang: 1 } },
     totem:   { name: 'Bone Totem', tribe: 'ember', cost: 3, e: { amber: 2, heal: 2 }, al: { amber: 1 } },
     hunter:  { name: 'Bow Hunter', tribe: 'ember', cost: 3, e: { fang: 4 }, al: { amber: 2 } },
     saber:   { name: 'Sabertooth Spirit', tribe: 'ember', cost: 4, e: { fang: 4 }, al: { heal: 3 } },
@@ -236,14 +237,21 @@
     return null;
   }
 
-  function doPurge(state, who, zone, kind, ev) {
+  /** Trade-ins pick only the kind; take it from discard first, then deck, then hand. */
+  function tradeZone(opts, kind) {
+    var zones = ['discard', 'deck', 'hand'];
+    for (var z = 0; z < zones.length; z++) for (var i = 0; i < opts.length; i++) if (opts[i].kind === kind && opts[i].zone === zones[z]) return { zone: zones[z], kind: kind };
+    return null;
+  }
+
+  function doPurge(state, who, zone, kind, ev, trade) {
     var p = state.players[who], pile = p[zone];
     var idx = -1;
     for (var i = 0; i < pile.length; i++) if (pile[i].k === kind) { idx = i; break; }
     if (idx < 0) return false;
     var c = pile.splice(idx, 1)[0];
     p.purged.push(c);
-    ev.push({ t: 'purge', who: who, zone: zone, card: c });
+    ev.push({ t: 'purge', who: who, zone: zone, card: c, trade: !!trade });
     return true;
   }
 
@@ -262,13 +270,15 @@
         for (var k = 0; k < s.n; k++) {
           var opts = purgeOptions(state, s.who);
           if (!opts.length) { ev.push({ t: 'purgeNone', who: s.who }); continue; }
-          if (p.ai) {
-            var ch = aiPurgeChoice(state, s.who);
-            doPurge(state, s.who, ch.zone, ch.kind, ev);
+          var kinds = opts.map(function (o) { return o.kind; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
+          if (p.ai || (s.trade && kinds.length === 1)) {
+            // the AI always chooses itself; a trade-in with only one kind left needs no choice
+            var ch = p.ai ? aiPurgeChoice(state, s.who) : tradeZone(opts, kinds[0]);
+            doPurge(state, s.who, ch.zone, ch.kind, ev, s.trade);
           } else {
             // remaining purges of this step go back to the front of the queue
             if (s.n - k - 1 > 0) state.queue.unshift({ who: s.who, kind: 'purge', n: s.n - k - 1, src: s.src, ally: s.ally });
-            state.pending = { type: 'purge', who: s.who, options: opts };
+            state.pending = { type: 'purge', who: s.who, options: opts, trade: !!s.trade };
             ev.push({ t: 'pending', who: s.who, type: 'purge' });
             return;
           }
@@ -358,13 +368,22 @@
     if (!state || state.over) return fail('game over');
     var pd = state.pending;
     if (!pd || pd.type !== 'purge' || pd.who !== who) return fail('no purge pending');
-    if (RULES.purgeZones.indexOf(zone) < 0 || RULES.purgeKinds.indexOf(kind) < 0) return fail('ineligible');
+    if (RULES.purgeKinds.indexOf(kind) < 0) return fail('ineligible');
     var ev = [];
-    if (!doPurge(state, who, zone, kind, ev)) return fail('ineligible');
+    if (pd.trade) { var tz = tradeZone(purgeOptions(state, who), kind); if (!tz) return fail('ineligible'); zone = tz.zone; }
+    if (RULES.purgeZones.indexOf(zone) < 0) return fail('ineligible');
+    if (!doPurge(state, who, zone, kind, ev, pd.trade)) return fail('ineligible');
     state.pending = null;
     runQueue(state, ev);
     continuePlayAll(state, ev);
     return ok(ev);
+  }
+
+  /** Trade-in: a buy burns one Amber Chip or Bone Club for good. No starters left: the buy just adds the card. */
+  function tradeIn(state, who, card, ev) {
+    if (!RULES.tradeIn || !purgeOptions(state, who).length) return;
+    state.queue.push({ who: who, kind: 'purge', n: 1, src: card, trade: true });
+    runQueue(state, ev);
   }
 
   /** slot: 0..4 for the buyer's own market, 'shard' (or -1) for Amber Shard. Bought cards go on top of the deck. */
@@ -378,6 +397,7 @@
       state.undo = null;
       p.deck.push(c); // bought cards go on top of your deck: you draw them next turn
       ev.push({ t: 'buy', who: who, card: c, slot: 'shard' });
+      tradeIn(state, who, c, ev);
       return ok(ev);
     }
     c = p.market[slot];
@@ -388,6 +408,7 @@
     p.deck.push(c);
     p.market[slot] = p.supply.pop() || null;
     ev.push({ t: 'buy', who: who, card: c, slot: slot, refill: p.market[slot] });
+    tradeIn(state, who, c, ev);
     return ok(ev);
   }
 
