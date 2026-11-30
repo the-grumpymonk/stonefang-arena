@@ -4,13 +4,13 @@ A prehistoric deck-builder for mobile and desktop browsers: **Thunderclaw** dino
 
 ## Play
 Open `game/index.html` in a browser — no server, no install, works offline from `file://`.
-On the Legion: `chromium ~/primordial/game/index.html`
+Play online: https://the-grumpymonk.github.io/stonefang-arena/
 
 1. Pick a tribe. A coin flip decides who goes first.
-2. Tap cards in your hand (or **Play All**) to gain **Amber** and **Fang**.
-3. Spend Amber in the **Trading Grounds** (tap a card, then Buy). Bought cards go to your discard.
-4. **End Turn**: your Fang hits the Rival. Two cards of the same tribe in play unlock each one's **Ally** bonus.
-5. **Purge** lets you remove an Amber Chip or Bone Club forever (you pick which, from hand, deck or discard).
+2. Tap cards in your hand (or **Play All**) to gain **Amber** and **Strike**.
+3. Spend Amber in the **Trading Grounds** (tap a card, then Buy).
+4. **End Turn**: your Strike hits the Rival. Two cards of the same tribe in play unlock each one's **Ally** bonus.
+5. Amber Chips and Bone Clubs are single use: they burn up when played. You buy **one** card a turn, and it jumps straight into play. Chrononauts can **Rewind** a card from their discard back into their hand.
 6. From round 8 a **meteor** hits whoever starts a turn, harder each round. First to 0 HP is extinct.
 
 URL options for testing: `?seed=N` (repeatable game), `?autoplay=1&tribe=ember` (AI plays both sides to the end).

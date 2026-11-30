@@ -17,17 +17,17 @@ neutral:"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAs
   for (var sk in SC) document.documentElement.style.setProperty('--sc-' + sk, 'url("data:image/svg+xml,' + encodeURIComponent(SC[sk]) + '")');
 
   var SIG = {
-dino:'<svg viewBox="0 0 24 24"><path d="M5 3Q10 12 6 21M11 2Q16 12 12 22M17 3Q22 12 18 21" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round"/></svg>',
-ember:'<svg viewBox="0 0 24 24"><path d="M12 1.5c1.2 4.2 6.5 6.3 6.5 12.3a6.5 6.5 0 0 1-13 0c0-3.2 2-5.4 3.3-7.2 0 3 1.2 4.4 2.3 4.4 0-3.3-1.3-6.4.9-9.5z" fill="currentColor"/></svg>',
-chrono:'<svg viewBox="0 0 24 24"><path d="M6 2.5h12M6 21.5h12M7.5 2.5c0 6 9 7.5 9 9.5s-9 3.5-9 9.5M16.5 2.5c0 6-9 7.5-9 9.5s9 3.5 9 9.5" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>',
-neutral:'<svg viewBox="0 0 24 24"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>'
+dino:'<svg viewBox="0 0 24 24"><path d="M4.6 2.6c3.4 4.6 3.6 11 .6 18.4 7-6.2 7.6-13-.6-18.4zM10.6 1.8c3.6 5 3.8 12.2.6 20.2 7.4-6.8 8-14.2-.6-20.2zM16.6 2.6c3.4 4.6 3.6 11 .6 18.4 7-6.2 7.6-13-.6-18.4z" fill="currentColor"/></svg>',
+ember:'<svg viewBox="0 0 24 24"><path d="M12 1.2c1.4 4.4 7.2 6.6 7.2 13a7.2 7.2 0 0 1-14.4 0c0-3.4 2.1-5.8 3.6-7.7.1 3.2 1.3 4.7 2.5 4.7 0-3.6-1.4-6.9 1.1-10z" fill="currentColor"/><path d="M12 12.2c.6 2 3.2 3 3.2 5.6a3.2 3.2 0 0 1-6.4 0c0-1.6 1-2.6 1.7-3.4.1 1.3.6 1.9 1.1 1.9 0-1.5-.5-2.8.4-4.1z" fill="#1a0b05" opacity=".55"/></svg>',
+chrono:'<svg viewBox="0 0 24 24"><path d="M6.4 2.6h11.2M6.4 21.4h11.2M7.8 2.6c0 5.8 8.4 7.4 8.4 9.4s-8.4 3.6-8.4 9.4M16.2 2.6c0 5.8-8.4 7.4-8.4 9.4s8.4 3.6 8.4 9.4" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/><ellipse cx="12" cy="12" rx="10.6" ry="3.6" transform="rotate(-24 12 12)" stroke="currentColor" fill="none" stroke-width="1.3" opacity=".8"/><path d="M10 18.6h4l-2-2.4z" fill="currentColor"/></svg>',
+neutral:'<svg viewBox="0 0 24 24"><polygon points="12,1.8 21,7 21,17 12,22.2 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/><polygon points="12,7 16.4,9.5 16.4,14.5 12,17 7.6,14.5 7.6,9.5" fill="currentColor" opacity=".35"/></svg>'
   };
   var IC = {
-amber:'<svg viewBox="0 0 24 24"><polygon points="12,1.5 21.5,7 21.5,17 12,22.5 2.5,17 2.5,7" fill="#f5b72f" stroke="#6a3c00" stroke-width="1.6"/><polygon points="12,5 17.5,8.2 12,11.4 6.5,8.2" fill="#fff3b0" opacity=".85"/><polygon points="12,11.4 17.5,8.2 17.5,15 12,18.5" fill="#c97a0a" opacity=".6"/></svg>',
-fang:'<svg viewBox="0 0 24 24"><path d="M3.5 3h17c-.6 7.2-3.8 12.8-8.5 19.5C7.3 15.8 4.1 10.2 3.5 3z" fill="#f4eedf" stroke="#7a130b" stroke-width="1.6"/><path d="M3.5 3.5h17" stroke="#d6352a" stroke-width="3.5"/><path d="M9 7c.5 4 1.5 7 3 10" stroke="#c9bfa8" stroke-width="1.3" fill="none"/></svg>',
-heal:'<svg viewBox="0 0 24 24"><path d="M12 21.5s-8.5-5.2-8.5-11.4A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.5 2.9c0 6.2-8.5 11.4-8.5 11.4z" fill="#5fd068" stroke="#164a1b" stroke-width="1.6"/><path d="M7.5 9.5a2.2 2.2 0 0 1 2.5-1.6" stroke="#d6ffd9" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
-draw:'<svg viewBox="0 0 24 24"><rect x="8" y="2.5" width="12" height="16" rx="2" fill="#2c3e74" stroke="#9ec5ff" stroke-width="1.4" transform="rotate(12 14 10.5)"/><rect x="4" y="5" width="12" height="16.5" rx="2" fill="#4f86f0" stroke="#e5efff" stroke-width="1.5"/><path d="M10 9.5v7.5M6.2 13.2h7.6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
-purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" stroke="#c38bff" stroke-width="1.6"/><path d="M12 5.5a6.5 6.5 0 1 1-6.5 6.5a4.3 4.3 0 1 1 4.3 4.3a2.1 2.1 0 1 1-2.1-2.1" fill="none" stroke="#efdcff" stroke-width="1.9" stroke-linecap="round"/></svg>'
+amber:'<svg viewBox="0 0 24 24"><polygon points="12.00,0.66 22.18,6.59 22.18,17.41 12.00,23.34 1.82,17.41 1.82,6.59" fill="#4a2600"/><polygon points="12.00,1.30 21.60,6.90 16.80,9.45 12.00,6.65" fill="#ffe9a3"/><polygon points="21.60,6.90 21.60,17.10 16.80,14.55 16.80,9.45" fill="#f9c445"/><polygon points="21.60,17.10 12.00,22.70 12.00,17.35 16.80,14.55" fill="#d9860f"/><polygon points="12.00,22.70 2.40,17.10 7.20,14.55 12.00,17.35" fill="#a65a00"/><polygon points="2.40,17.10 2.40,6.90 7.20,9.45 7.20,14.55" fill="#c46f05"/><polygon points="2.40,6.90 12.00,1.30 12.00,6.65 7.20,9.45" fill="#f2a92a"/><polygon points="12.00,6.65 16.80,9.45 16.80,14.55 12.00,17.35 7.20,14.55 7.20,9.45" fill="#ffd257"/><polygon points="7.20,9.45 12.00,6.65 12.00,9.20 9.60,10.60" fill="#fff4c9" opacity=".9"/><path d="M17.6 3.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" fill="#fff"/></svg>',
+fang:'<svg viewBox="0 0 24 24"><polygon points="12.00,0.20 13.92,6.10 17.96,3.79 17.02,8.36 24.12,8.06 18.20,12.00 22.10,15.28 17.02,15.64 19.21,21.93 13.92,17.90 12.00,23.09 10.08,17.90 4.37,22.50 6.98,15.64 2.12,15.21 5.80,12.00 0.78,8.35 6.98,8.36 5.41,2.93 10.08,6.10" fill="#3d0603"/><polygon points="12.00,1.60 13.61,7.05 17.26,4.76 16.21,8.94 22.68,8.53 17.20,12.00 20.90,14.89 16.21,15.06 18.36,20.75 13.61,16.95 12.00,21.78 10.39,16.95 5.28,21.26 7.79,15.06 3.30,14.83 6.80,12.00 2.11,8.79 7.79,8.94 6.19,4.01 10.39,7.05" fill="#e5322a"/><polygon points="14.22,5.15 14.29,8.84 17.01,8.36 15.71,10.79 19.78,12.00 15.71,13.21 17.24,15.81 14.29,15.16 14.31,19.12 12.00,15.90 9.91,18.44 9.71,15.16 5.59,16.66 8.29,13.21 5.66,12.00 8.29,10.79 6.18,7.77 9.71,8.84 9.89,5.49 12.00,8.10" fill="#ff8a2a"/><polygon points="12.00,7.60 12.92,9.78 15.11,8.89 14.22,11.08 16.40,12.00 14.22,12.92 15.11,15.11 12.92,14.22 12.00,16.40 11.08,14.22 8.89,15.11 9.78,12.92 7.60,12.00 9.78,11.08 8.89,8.89 11.08,9.78" fill="#ffe27a"/><circle cx="12" cy="12" r="1.5" fill="#fff8e0"/></svg>',
+heal:'<svg viewBox="0 0 24 24"><path d="M12 21.6C6.2 17.6 2.2 13.9 2.2 9.3A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.8 2.7c0 4.6-4 8.3-9.8 12.3z" fill="#0d3a16" transform="translate(12 12) scale(1.09) translate(-12 -12.3)"/><path d="M12 21.6C6.2 17.6 2.2 13.9 2.2 9.3A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.8 2.7c0 4.6-4 8.3-9.8 12.3z" fill="#33b552"/><path d="M12 21.6C6.2 17.6 2.2 13.9 2.2 9.3c0-1 .3-1.9.7-2.7C4.6 13 9 17 12 19.2z" fill="#1f8a3a"/><path d="M5.2 6.4a3.3 3.3 0 0 1 4.3-.3" stroke="#c9f7d2" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 8.6v8.2M12 12.4l-2.6-2M12 14.6l2.7-2.1" stroke="#c9f7d2" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
+draw:'<svg viewBox="0 0 24 24"><g transform="rotate(14 15 12)"><rect x="8.2" y="2.4" width="11.2" height="15.6" rx="1.8" fill="#0b1a3d"/><rect x="9" y="3.2" width="9.6" height="14" rx="1.3" fill="#24479a"/></g><rect x="3.4" y="5.2" width="11.6" height="16.4" rx="1.9" fill="#0b1a3d"/><rect x="4.3" y="6.1" width="9.8" height="14.6" rx="1.3" fill="#4b8cf5"/><rect x="4.3" y="6.1" width="9.8" height="3.4" rx="1.3" fill="#7fb0ff"/><path d="M9.2 10.6v6.8M5.8 14h6.8" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>',
+rewind:'<svg viewBox="0 0 24 24"><g transform="translate(24 0) scale(-1 1)"><circle cx="12" cy="12" r="10.6" fill="#24103f"/><circle cx="12" cy="12" r="9.2" fill="#5b2fa6"/><path d="M17.3 8.4A6.4 6.4 0 1 0 18.1 13" stroke="#f2e6ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M19.6 5.4l-.4 4.6-4.5-.9z" fill="#f2e6ff"/><path d="M12 8.6V12l2.4 1.6" stroke="#c9a8ff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>'
   };
   // Finished art: card key -> file in game/art/. Add one line per new painting; others use the SVG scene.
   var ART = {
@@ -43,10 +43,10 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   var ORDER = R.effectOrder;
   var WORD = {
     amber: function (n) { return 'gain <b>' + n + ' Amber</b>'; },
-    fang: function (n) { return 'add <b>' + n + ' Fang</b> (hits the rival at End Turn)'; },
+    fang: function (n) { return 'add <b>' + n + ' Strike</b> (hits the Rival at End Turn)'; },
     heal: function (n) { return 'heal <b>' + n + '</b>'; },
     draw: function (n) { return 'draw <b>' + n + '</b> card' + (n > 1 ? 's' : ''); },
-    purge: function (n) { return '<b>purge ' + n + '</b>'; }
+    rewind: function (n) { return '<b>rewind ' + n + '</b>'; }
   };
 
   // Starter cards get their own big icon and colour so they're easy to tell apart at a glance.
@@ -76,7 +76,8 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     var d = C[k];
     var h = cap(ORDER.filter(function (x) { return d.e[x]; }).map(function (x) { return WORD[x](d.e[x]); }).join(', ')) + '.';
     if (d.al) h += '<div class="al">' + SIG[d.tribe].replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' <b>Ally</b> — once 2+ ' + T[d.tribe].name + ' cards are in your play area this turn: ' + ORDER.filter(function (x) { return d.al[x]; }).map(function (x) { return WORD[x](d.al[x]); }).join(', ') + '.</div>';
-    if (d.e.purge || (d.al && d.al.purge)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Purge: choose an Amber Chip or Bone Club from your hand, deck or discard and remove it from the game.</div>';
+    if (d.e.rewind || (d.al && d.al.rewind)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Rewind: choose a card from your discard pile and take it back into your hand.</div>';
+    if (R.singleUse.indexOf(k) >= 0) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Single use: burns up for good at the end of the turn you play it.</div>';
     return h;
   }
 
@@ -177,16 +178,16 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     } else {
       $('#mkLbl').textContent = 'Your Trading Grounds · ' + T[m0.tribe].name;
       m0.market.forEach(function (x, i) {
-        h += x ? cardHTML(x.k, { attr: 'data-act="mk" data-i="' + i + '"', cls: freshCls(x) + (mine ? (C[x.k].cost > m0.amber ? ' cant' : (m0.hand.length ? '' : ' can')) : '') }) : '<div class="slot"></div>';
+        h += x ? cardHTML(x.k, { attr: 'data-act="mk" data-i="' + i + '"', cls: freshCls(x) + (mine ? (C[x.k].cost > m0.amber || !E.canBuy(S, 0) ? ' cant' : (m0.hand.length ? '' : ' can')) : '') }) : '<div class="slot"></div>';
       });
-      h += cardHTML('shard', { attr: 'data-act="mk" data-i="-1"', badge: '∞', cls: mine ? (R.shardCost > m0.amber ? 'cant' : (m0.hand.length ? '' : 'can')) : '' });
+      h += cardHTML('shard', { attr: 'data-act="mk" data-i="-1"', badge: '∞', cls: mine ? (R.shardCost > m0.amber || !E.canBuy(S, 0) ? 'cant' : (m0.hand.length ? '' : 'can')) : '' });
     }
     $('#row').innerHTML = h;
     $('#fieldLbl').textContent = S.turn === 1 ? 'Rival plays' : 'Your play';
     $('#play').innerHTML = c.play.length ? c.play.map(function (x, i) {
       return cardHTML(x.k, { attr: 'data-act="pl" data-i="' + i + '"', cls: freshCls(x) + (c.allied[x.id] ? ' lit' : '') + (mine && E.canUnplay(S, 0, x.id) ? ' takeable' : '') });
     }).join('') : '<div class="empty">' + (S.turn === 1 ? 'The Rival is thinking…' : 'Tap cards in your hand to play them') + '</div>';
-    $('#pools').innerHTML = '<div class="pool" id="poolA">' + IC.amber + '<b>' + c.amber + '</b><small>Amber</small></div><div class="pool" id="poolF">' + IC.fang + '<b>' + c.fang + '</b><small>Fang</small></div>';
+    $('#pools').innerHTML = '<div class="pool" id="poolA">' + IC.amber + '<b>' + c.amber + '</b><small>Amber</small></div><div class="pool" id="poolF">' + IC.fang + '<b>' + c.fang + '</b><small>Strike</small></div>';
     var m = $('#meteor'), MR = R.meteorRound;
     if (S.round >= MR) { m.className = 'meteor live'; m.textContent = '☄️ Round ' + S.round + ' · Meteor −' + (S.round - MR + 1) + ' at turn start'; }
     else { m.className = 'meteor'; m.textContent = 'Round ' + S.round + ' · ☄️ in ' + (MR - S.round); }
@@ -231,8 +232,8 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     var m0 = me(), step = 0, t;
     if (S.over) t = '';
     else if (!mine) t = S.turn === 1 ? 'The <b>Rival</b> is taking their turn. Their cards appear in the middle.' : '';
-    else if (n) { step = 1; t = recap + 'Drag cards up to play them (or tap, or <b>Play All</b>). <b>Amber</b> buys cards, <b>Fang</b> attacks. Drag a card back down to undo.'; }
-    else if (m0.amber >= cheapest()) { step = 2; t = 'Spend your <b>' + m0.amber + ' Amber</b>: tap a glowing <b>BUY</b> card. It goes on top of your deck for next turn.'; }
+    else if (n) { step = 1; t = recap + 'Drag cards up to play them (or tap, or <b>Play All</b>). <b>Amber</b> buys a card, <b>Strike</b> hits the Rival. Drag a card back down to undo.'; }
+    else if (E.canBuy(S, 0) && m0.amber >= cheapest()) { step = 2; t = 'Spend your <b>' + m0.amber + ' Amber</b> on <b>one</b> card: tap a glowing card to buy it. It jumps straight into play.'; }
     else { step = 3; t = (m0.fang ? 'Press <b>End Turn</b> to hit the Rival for <b>' + m0.fang + '</b>.' : 'Nothing left to do. Press <b>End Turn</b>.') + (m0.amber ? ' Leftover Amber is lost.' : '') + (n ? ' Unplayed cards stay in your hand.' : ''); }
     $('#coachT').innerHTML = t;
     $('#coach').classList.toggle('rival', !mine);
@@ -244,25 +245,11 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   function renderPurge() {
     var pd = S.pending;
     if (!pd || pd.who !== 0 || S.over) { hide('#purge'); return; }
-    var ZN = { hand: 'Hand', deck: 'Deck', discard: 'Discard' };
-    var opts = E.purgeOptions(S, 0);
-    $('#purgeTitle').textContent = pd.trade ? 'Trade-in' : 'Purge 1';
-    $('#purgeSub').innerHTML = pd.trade
-      ? 'Every buy burns one starter card for good. Keep Amber to buy more, or keep Fang to hit harder.'
-      : 'Choose an Amber Chip or Bone Club to remove from the game forever.<br>Cards in play can\'t be purged.';
-    if (pd.trade) {
-      // trade-ins pick only the kind; it comes from your discard first, then deck, then hand
-      var byKind = {};
-      ['discard', 'deck', 'hand'].forEach(function (z) { opts.forEach(function (o) {
-        if (o.zone !== z) return;
-        if (!byKind[o.kind]) byKind[o.kind] = { zone: z, kind: o.kind, count: 0 };
-      }); });
-      opts.forEach(function (o) { byKind[o.kind].count += o.count; });
-      opts = Object.keys(byKind).map(function (k) { return byKind[k]; });
-      ZN = { hand: 'Burn', deck: 'Burn', discard: 'Burn' };
-    }
-    $('#purgeOpts').innerHTML = opts.map(function (o) {
-      return '<div class="pick" data-act="purge" data-zone="' + o.zone + '" data-kind="' + o.kind + '">' + cardHTML(o.kind) + '<b>' + ZN[o.zone] + '</b><small>' + C[o.kind].name + ' ×' + o.count + '</small></div>';
+    $('#purgeTitle').textContent = 'Rewind';
+    $('#purgeSub').innerHTML = 'Choose a card from your discard pile to take back into your hand.';
+    var seenK = {};
+    $('#purgeOpts').innerHTML = E.rewindOptions(S, 0).filter(function (c) { if (seenK[c.k]) return false; seenK[c.k] = 1; return true; }).map(function (c) {
+      return '<div class="pick" data-act="rewind" data-id="' + c.id + '">' + cardHTML(c.k) + '<small>' + C[c.k].name + '</small></div>';
     }).join('');
     closeSheet();
     show('#purge');
@@ -281,28 +268,28 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
       else if (e.t === 'ally') { later(d, function () { floatTxt('#play', 'ALLY!', 'ally'); }); delay += 120; }
       else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
       else if (e.t === 'fang') later(d, function () { pop('#poolF'); });
-      else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + ' is on top of your deck. You\'ll draw it next turn.'); } else toast('Rival bought ' + C[e.card.k].name); }
-      else if (e.t === 'purge' && e.trade) toast((e.who === 0 ? 'You traded in ' : 'Rival traded in ') + 'a ' + C[e.card.k].name);
-      else if (e.t === 'purge') toast((e.who === 0 ? 'You purged ' : 'Rival purged ') + 'a ' + C[e.card.k].name + ' from ' + e.zone);
-      else if (e.t === 'purgeNone') toast('Purge: no Amber Chip or Bone Club to remove');
+      else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + ' joins the fight!'); } else toast('Rival bought ' + C[e.card.k].name); }
+      else if (e.t === 'rewind') toast((e.who === 0 ? 'You rewound ' : 'Rival rewound ') + C[e.card.k].name + ' into ' + (e.who === 0 ? 'your' : 'their') + ' hand');
+      else if (e.t === 'rewindNone') toast('Rewind: the discard pile is empty');
+      else if (e.t === 'burn' && e.who === 0) toast(e.cards.length + ' starter card' + (e.cards.length > 1 ? 's' : '') + ' burned up');
       else if (e.t === 'reshuffle' && e.who === 0) toast('Discard shuffled into a new deck');
     });
   }
   function flyToDeck(k) {
     var from = buyFrom; buyFrom = null;
-    var to = $('#deckPile'); if (!from || !to || !to.getBoundingClientRect || !window.requestAnimationFrame) return;
+    var to = $('#play'); if (!from || !to || !to.getBoundingClientRect || !window.requestAnimationFrame) return;
     var t = to.getBoundingClientRect();
     var w = document.createElement('div'); w.className = 'fly';
     w.innerHTML = cardHTML(k, { big: true }); var cd = w.firstChild; if (!cd) return;
     cd.style.fontSize = (from.width / 10) + 'px';
     w.style.left = from.left + 'px'; w.style.top = from.top + 'px';
     document.body.appendChild(w);
-    var sc = Math.max(0.12, t.height * 2 / from.height);
+    var sc = 1;
     requestAnimationFrame(function () { requestAnimationFrame(function () {
-      w.style.transform = 'translate(' + (t.left - from.left) + 'px,' + (t.top - from.top - from.height * sc / 3) + 'px) scale(' + sc + ')';
-      w.style.opacity = '0.2';
+      w.style.transform = 'translate(' + (t.left + t.width / 2 - from.left - from.width / 2) + 'px,' + (t.top + t.height / 2 - from.top - from.height / 2) + 'px) scale(' + sc + ')';
+      w.style.opacity = '0.3';
     }); });
-    setTimeout(function () { w.remove(); pop('#deckPile'); }, 760);
+    setTimeout(function () { w.remove(); }, 760);
   }
   function later(ms, fn) { if (ms) setTimeout(fn, ms); else fn(); }
   function pop(sel) { var el = $(sel); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
@@ -324,8 +311,8 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     $('#sheetDesc').innerHTML = descHTML(k);
     var btns = '<button class="btn ghost" data-act="close">Close</button>';
     if (buyIdx !== null && canAct()) {
-      var can = me().amber >= d.cost;
-      btns += '<button class="btn" data-act="buy" data-i="' + buyIdx + '" ' + (can ? '' : 'disabled') + '>' + (can ? 'Buy · ' + IC.amber + d.cost : 'Need ' + d.cost + ' Amber') + '</button>';
+      var can = me().amber >= d.cost && E.canBuy(S, 0);
+      btns += '<button class="btn" data-act="buy" data-i="' + buyIdx + '" ' + (can ? '' : 'disabled') + '>' + (can ? 'Buy · ' + IC.amber + d.cost : (E.canBuy(S, 0) ? 'Need ' + d.cost + ' Amber' : 'Already bought this turn')) + '</button>';
     }
     if (playId != null && canAct() && E.canUnplay(S, 0, playId)) btns += '<button class="btn" data-act="back" data-id="' + playId + '">Take back</button>';
     $('#sheetBtns').innerHTML = btns; show('#sheet');
@@ -341,9 +328,9 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     var p = S.players[who], mine = who === 0;
     $('#sheetCard').innerHTML = '';
     $('#sheetDesc').innerHTML = '<div class="pilelist"><h4>' + (mine ? 'Your' : 'Rival\'s') + ' deck · ' + p.deck.length + '</h4>' + tally(p.deck) +
-      '<div class="note">' + (mine ? 'Shuffled, except cards you just bought, which sit on top. Every buy burns an Amber Chip or Bone Club, so your deck stays lean. You draw 3 each turn (hand max 7).' : 'Shuffled.') + '</div>' +
+      '<div class="note">' + (mine ? 'Shuffled. Amber Chips and Bone Clubs burn up when used, so your deck turns into the cards you buy. You draw 3 each turn (hand max 7).' : 'Shuffled.') + '</div>' +
       '<h4>Discard pile · ' + p.discard.length + '</h4>' + tally(p.discard) +
-      '<div class="note">Cards you played go here at the end of your turn. When your deck runs out, the discard pile is shuffled into a new deck.</div></div>';
+      '<div class="note">Cards you played (except burned starters) go here at the end of your turn. When your deck runs out, the discard pile is shuffled into a new deck.</div></div>';
     $('#sheetBtns').innerHTML = '<button class="btn ghost" data-act="close">Close</button>';
     show('#sheet');
   }
@@ -379,7 +366,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     if (a === 'mk') return i < 0 ? 'shard' : (S && me().market[i] ? me().market[i].k : null);
     if (a === 'hd') return S && me().hand[i] ? me().hand[i].k : null;
     if (a === 'pl') { var p = S && S.players[S.turn].play[i]; return p ? p.k : null; }
-    if (a === 'purge') return el.dataset.kind;
+    if (a === 'rewind') { var rc = S && S.players[0].discard.filter(function (c) { return c.id === +el.dataset.id; })[0]; return rc ? rc.k : null; }
     if (a === 'pick') return SIGK[el.dataset.f];
     return null;
   }
@@ -466,7 +453,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     if (a === 'pick') startGame(el.dataset.f);
     else if (a === 'again') { hide('#end'); showStart(); }
     else if (a === 'close') closeSheet();
-    else if (a === 'purge') { if (S && S.pending && S.pending.who === 0) { var r = E.choosePurge(S, 0, el.dataset.zone, el.dataset.kind); hide('#purge'); act(r); } }
+    else if (a === 'rewind') { if (S && S.pending && S.pending.who === 0) { var r = E.chooseRewind(S, 0, +el.dataset.id); hide('#purge'); act(r); } }
     else if (!S) return;
     else if (a === 'mk') { var mk = i < 0 ? { k: 'shard' } : me().market[i]; if (mk) openSheet(mk.k, i); }
     else if (a === 'pl') { if (justDragged) return; var pc = S.players[S.turn].play[i]; if (pc) openSheet(pc.k, null, S.turn === 0 ? pc.id : null); }
@@ -528,8 +515,8 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
 
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>Play cards from your hand. <b>Amber</b> buys your tribe\'s cards; each buy burns an Amber Chip or Bone Club.</span></div>' +
-      '<div>' + IC.fang + '<span><b>Fang</b> hits the Rival when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
+      '<div>' + IC.amber + '<span>Play cards from your hand. Spend <b>Amber</b> on <b>one</b> card a turn; it jumps straight into play. Amber Chips and Bone Clubs burn up when used.</span></div>' +
+      '<div>' + IC.fang + '<span><b>Strike</b> hits the Rival when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> two cards of one tribe in play unlock their bonuses.</span></div>' +
       '<div><span class="met">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> hits whoever starts a turn, harder each round.</span></div>';
     $('#picks').innerHTML = E.PLAYABLE_TRIBES.map(function (f) {

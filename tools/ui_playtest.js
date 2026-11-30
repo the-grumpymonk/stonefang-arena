@@ -28,7 +28,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     imgs:[...document.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0)}})()`);
   if(st.end||st.over){await sleep(4000);log.push(JSON.stringify(await ev(`({end:document.querySelector("#end").classList.contains("show"),t:document.querySelector("#endT").textContent,s:document.querySelector("#endS").textContent})`)));log.push('END '+JSON.stringify(st));break}
   if(st.coin){await ev(`document.querySelector('#coin').click()`);continue}
-  if(st.purge){await ev(`document.querySelector('#purgeOpts [data-act=purge]').click()`);log.push('purge r'+st.round);continue}
+  if(st.purge){await ev(`document.querySelector('#purgeOpts [data-act=rewind]').click()`);log.push('purge r'+st.round);continue}
   if(st.turn!==0)continue;
   if(!shotMid&&st.round>=4){await shot(out+'-mid.png');shotMid=true;log.push('mid '+JSON.stringify(st))}
   if(st.hand>0&&st.pa){await ev(`document.querySelector('#playAll').click()`);continue}

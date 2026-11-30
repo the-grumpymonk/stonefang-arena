@@ -9,22 +9,21 @@
   'use strict';
 
   var RULES = {
-    startHP: 25,
-    maxHP: 25,
-    starterChips: 6,
-    starterClubs: 3,
+    startHP: 38,
+    maxHP: 38,
+    starterChips: 8,
+    starterClubs: 4,
     firstTurnDraw: 3,        // the game's very first turn (first-player handicap)
     openingDraw: 4,          // the second player's first turn
     turnDraw: 3,             // every later turn: draw 3...
     handCap: 7,              // ...but the turn draw never takes your hand above 7
-    tradeIn: true,           // every buy burns one Amber Chip or Bone Club for good (while any remain)
+    buysPerTurn: 1,          // one buy per turn; the bought card goes straight into play
+    singleUse: ['chip', 'club'], // starters burn for good at end of the turn they're played
     marketSlots: 5,
     shardCost: 2,
     allyMin: 2,
     meteorRound: 8,          // meteor damage = round - (meteorRound - 1)
-    effectOrder: ['amber', 'fang', 'heal', 'draw', 'purge'],
-    purgeKinds: ['chip', 'club'],
-    purgeZones: ['hand', 'deck', 'discard'],
+    effectOrder: ['amber', 'fang', 'heal', 'draw', 'rewind'],
     supplyCount: function (cost) { return cost <= 2 ? 3 : cost <= 4 ? 2 : 1; },
     ai: { costMul: 2, ownTribe: 4, perOwned: 0.5, fangBonus: 3, fangRivalHP: 10, healBonus: 3, healSelfHP: 12, drawPurgeBonus: 2, amberSourcesForChipPurge: 8 }
   };
@@ -32,7 +31,7 @@
   var TRIBES = {
     dino: { name: 'Thunderclaw', tag: 'Overwhelm them with raw Fang' },
     ember: { name: 'Emberkin', tag: 'Kindle Amber, heal, outlast' },
-    chrono: { name: 'Chrononauts', tag: 'Draw deep, purge the weak' },
+    chrono: { name: 'Chrononauts', tag: 'Draw deep, rewind time' },
     neutral: { name: 'Wild', tag: '' }
   };
   var PLAYABLE_TRIBES = ['dino', 'ember', 'chrono'];
@@ -42,7 +41,7 @@
   var CARDS = {
     chip:    { name: 'Amber Chip', tribe: 'neutral', cost: 0, e: { amber: 1 }, al: null },
     club:    { name: 'Bone Club', tribe: 'neutral', cost: 0, e: { fang: 1 }, al: null },
-    hatch:   { name: 'Hatchling', tribe: 'dino', cost: 0, e: { fang: 2 }, al: null },
+    hatch:   { name: 'Hatchling', tribe: 'dino', cost: 0, e: { fang: 1 }, al: null },
     spark:   { name: 'Fire Starter', tribe: 'ember', cost: 0, e: { amber: 2 }, al: null },
     lost:    { name: 'Lost Traveler', tribe: 'chrono', cost: 0, e: { amber: 1, draw: 1 }, al: null },
     compy:   { name: 'Compy Swarm', tribe: 'dino', cost: 1, e: { fang: 1 }, al: { fang: 2, amber: 1 } },
@@ -57,15 +56,15 @@
     painter: { name: 'Cave Painter', tribe: 'ember', cost: 2, e: { amber: 1, draw: 1 }, al: { amber: 1, fang: 1 } },
     totem:   { name: 'Bone Totem', tribe: 'ember', cost: 3, e: { amber: 2, heal: 2 }, al: { amber: 1 } },
     hunter:  { name: 'Bow Hunter', tribe: 'ember', cost: 3, e: { fang: 4 }, al: { amber: 2 } },
-    saber:   { name: 'Sabertooth Spirit', tribe: 'ember', cost: 4, e: { fang: 4 }, al: { heal: 3 } },
+    saber:   { name: 'Sabertooth Spirit', tribe: 'ember', cost: 4, e: { fang: 4 }, al: { heal: 2 } },
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', cost: 5, e: { fang: 4, amber: 2 }, al: { fang: 2 } },
     storm:   { name: 'Storm Caller', tribe: 'ember', cost: 5, e: { amber: 3, draw: 1 }, al: { fang: 3 } },
     elder:   { name: 'Elder of Flame', tribe: 'ember', cost: 6, e: { amber: 4, heal: 4 }, al: { fang: 4 } },
-    drifter: { name: 'Rift Drifter', tribe: 'chrono', cost: 1, e: { fang: 2 }, al: { amber: 1 } },
-    seer:    { name: 'Echo Seer', tribe: 'chrono', cost: 3, e: { draw: 1, purge: 1 }, al: { fang: 1 } },
+    drifter: { name: 'Rift Drifter', tribe: 'chrono', cost: 1, e: { fang: 3 }, al: { amber: 1 } },
+    seer:    { name: 'Echo Seer', tribe: 'chrono', cost: 3, e: { draw: 1, rewind: 1 }, al: { fang: 1 } },
     lancer:  { name: 'Psi Lancer', tribe: 'chrono', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
-    anchor:  { name: 'Time Anchor', tribe: 'chrono', cost: 4, e: { heal: 3, purge: 1 }, al: { fang: 3 } },
-    weaver:  { name: 'Paradox Weaver', tribe: 'chrono', cost: 4, e: { amber: 2, draw: 1 }, al: { purge: 1 } },
+    anchor:  { name: 'Time Anchor', tribe: 'chrono', cost: 4, e: { heal: 3, rewind: 1 }, al: { fang: 3 } },
+    weaver:  { name: 'Paradox Weaver', tribe: 'chrono', cost: 4, e: { amber: 2, draw: 1 }, al: { rewind: 1 } },
     rift:    { name: 'Rift Opener', tribe: 'chrono', cost: 5, e: { amber: 3, draw: 1 }, al: { amber: 2 } },
     oracle:  { name: 'Hourglass Oracle', tribe: 'chrono', cost: 5, e: { fang: 4, draw: 1 }, al: { heal: 3 } },
     sage:    { name: 'Chrono Sage', tribe: 'chrono', cost: 6, e: { draw: 2, fang: 3 }, al: { amber: 3 } },
@@ -115,7 +114,7 @@
     deck.push(mk(state, SIGNATURE[tribe]));
     shuffle(state, deck);
     return { name: name, tribe: tribe, ai: ai, hp: RULES.startHP, deck: deck, hand: [], discard: [], play: [],
-      amber: 0, fang: 0, allied: {}, purged: [] };
+      amber: 0, fang: 0, allied: {}, burned: [], bought: 0 };
   }
 
   /** opts: {seed, tribe, aiTribe?, bothAI?} */
@@ -182,7 +181,7 @@
     state.turnCount++;
     state.stats.turns = state.turnCount;
     if (state.turnCount > 1 && who === state.first) state.round++;
-    p.amber = 0; p.fang = 0; p.allied = {};
+    p.amber = 0; p.fang = 0; p.allied = {}; p.bought = 0;
     state.undo = null;
     ev.push({ t: 'turn', who: who, round: state.round });
     if (state.round >= RULES.meteorRound) {
@@ -208,51 +207,29 @@
     return steps;
   }
 
-  function purgeOptions(state, who) {
-    var p = state.players[who], out = [];
-    RULES.purgeZones.forEach(function (zone) {
-      RULES.purgeKinds.forEach(function (kind) {
-        var n = p[zone].filter(function (c) { return c.k === kind; }).length;
-        if (n) out.push({ zone: zone, kind: kind, count: n });
-      });
-    });
-    return out;
-  }
-
   function amberSources(p) {
     return owned(p).filter(function (c) { return CARDS[c.k].e.amber > 0; }).length;
   }
 
-  /** AI Purge heuristic (design.md): chip while >= 8 Amber sources owned, else club; fall back to the other. */
-  function aiPurgeChoice(state, who) {
-    var p = state.players[who], opts = purgeOptions(state, who);
-    if (!opts.length) return null;
-    var pref = amberSources(p) >= RULES.ai.amberSourcesForChipPurge ? ['chip', 'club'] : ['club', 'chip'];
-    var zonePref = ['discard', 'deck', 'hand'];
-    for (var a = 0; a < pref.length; a++) {
-      for (var z = 0; z < zonePref.length; z++) {
-        for (var i = 0; i < opts.length; i++) if (opts[i].kind === pref[a] && opts[i].zone === zonePref[z]) return { zone: opts[i].zone, kind: opts[i].kind };
-      }
+  /** Rewind: cards in your discard you could take back into your hand. */
+  function rewindOptions(state, who) { return state.players[who].discard.slice(); }
+
+  /** AI Rewind: the priciest card in its discard (ties: the most recently discarded). */
+  function aiRewindChoice(state, who) {
+    var d = state.players[who].discard, best = null;
+    for (var i = d.length - 1; i >= 0; i--) if (!best || CARDS[d[i].k].cost > CARDS[best.k].cost) best = d[i];
+    return best;
+  }
+
+  function doRewind(state, who, cardId, ev) {
+    var p = state.players[who];
+    for (var i = 0; i < p.discard.length; i++) if (p.discard[i].id === cardId) {
+      var c = p.discard.splice(i, 1)[0];
+      p.hand.push(c);
+      ev.push({ t: 'rewind', who: who, card: c });
+      return true;
     }
-    return null;
-  }
-
-  /** Trade-ins pick only the kind; take it from discard first, then deck, then hand. */
-  function tradeZone(opts, kind) {
-    var zones = ['discard', 'deck', 'hand'];
-    for (var z = 0; z < zones.length; z++) for (var i = 0; i < opts.length; i++) if (opts[i].kind === kind && opts[i].zone === zones[z]) return { zone: zones[z], kind: kind };
-    return null;
-  }
-
-  function doPurge(state, who, zone, kind, ev, trade) {
-    var p = state.players[who], pile = p[zone];
-    var idx = -1;
-    for (var i = 0; i < pile.length; i++) if (pile[i].k === kind) { idx = i; break; }
-    if (idx < 0) return false;
-    var c = pile.splice(idx, 1)[0];
-    p.purged.push(c);
-    ev.push({ t: 'purge', who: who, zone: zone, card: c, trade: !!trade });
-    return true;
+    return false;
   }
 
   function runQueue(state, ev) {
@@ -266,22 +243,15 @@
         ev.push({ t: 'heal', who: s.who, n: p.hp - before, want: s.n });
       }
       else if (s.kind === 'draw') draw(state, s.who, s.n, ev);
-      else if (s.kind === 'purge') {
+      else if (s.kind === 'rewind') {
         for (var k = 0; k < s.n; k++) {
-          var opts = purgeOptions(state, s.who);
-          if (!opts.length) { ev.push({ t: 'purgeNone', who: s.who }); continue; }
-          var kinds = opts.map(function (o) { return o.kind; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
-          if (p.ai || (s.trade && kinds.length === 1)) {
-            // the AI always chooses itself; a trade-in with only one kind left needs no choice
-            var ch = p.ai ? aiPurgeChoice(state, s.who) : tradeZone(opts, kinds[0]);
-            doPurge(state, s.who, ch.zone, ch.kind, ev, s.trade);
-          } else {
-            // remaining purges of this step go back to the front of the queue
-            if (s.n - k - 1 > 0) state.queue.unshift({ who: s.who, kind: 'purge', n: s.n - k - 1, src: s.src, ally: s.ally });
-            state.pending = { type: 'purge', who: s.who, options: opts, trade: !!s.trade };
-            ev.push({ t: 'pending', who: s.who, type: 'purge' });
-            return;
-          }
+          if (!p.discard.length) { ev.push({ t: 'rewindNone', who: s.who }); continue; }
+          if (p.ai) { doRewind(state, s.who, aiRewindChoice(state, s.who).id, ev); continue; }
+          // the human chooses; any remaining rewinds of this step go back to the front of the queue
+          if (s.n - k - 1 > 0) state.queue.unshift({ who: s.who, kind: 'rewind', n: s.n - k - 1, src: s.src, ally: s.ally });
+          state.pending = { type: 'rewind', who: s.who };
+          ev.push({ t: 'pending', who: s.who, type: 'rewind' });
+          return;
         }
       }
     }
@@ -289,7 +259,7 @@
 
   /* Take-back: cards played since the last "lock" can return to hand. Buying, drawing or purging locks
    * everything in play (those can't be undone without revealing/unrevealing hidden cards). */
-  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'purged'];
+  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned'];
   function snapPlayer(p) { var o = {}; UNDO_FIELDS.forEach(function (f) { o[f] = JSON.parse(JSON.stringify(p[f])); }); return o; }
   function playInternal(state, who, idx, ev) {
     var p = state.players[who];
@@ -314,7 +284,7 @@
     }
     state.queue = state.queue.concat(steps);
     runQueue(state, ev);
-    var locks = ev.slice(n0).some(function (e) { return e.t === 'draw' || e.t === 'pending' || e.t === 'purge' || e.t === 'purgeNone'; });
+    var locks = ev.slice(n0).some(function (e) { return e.t === 'draw' || e.t === 'pending' || e.t === 'rewind' || e.t === 'rewindNone'; });
     if (locks) state.undo = null; else state.undo.ids.push(c.id);
   }
 
@@ -364,51 +334,44 @@
     return ok(ev);
   }
 
-  function choosePurge(state, who, zone, kind) {
+  function chooseRewind(state, who, cardId) {
     if (!state || state.over) return fail('game over');
     var pd = state.pending;
-    if (!pd || pd.type !== 'purge' || pd.who !== who) return fail('no purge pending');
-    if (RULES.purgeKinds.indexOf(kind) < 0) return fail('ineligible');
+    if (!pd || pd.type !== 'rewind' || pd.who !== who) return fail('no rewind pending');
     var ev = [];
-    if (pd.trade) { var tz = tradeZone(purgeOptions(state, who), kind); if (!tz) return fail('ineligible'); zone = tz.zone; }
-    if (RULES.purgeZones.indexOf(zone) < 0) return fail('ineligible');
-    if (!doPurge(state, who, zone, kind, ev, pd.trade)) return fail('ineligible');
+    if (!doRewind(state, who, cardId, ev)) return fail('not in your discard');
     state.pending = null;
     runQueue(state, ev);
     continuePlayAll(state, ev);
     return ok(ev);
   }
 
-  /** Trade-in: a buy burns one Amber Chip or Bone Club for good. No starters left: the buy just adds the card. */
-  function tradeIn(state, who, card, ev) {
-    if (!RULES.tradeIn || !purgeOptions(state, who).length) return;
-    state.queue.push({ who: who, kind: 'purge', n: 1, src: card, trade: true });
-    runQueue(state, ev);
-  }
+  function canBuy(state, who) { var p = state && state.players[who]; return !!p && p.bought < RULES.buysPerTurn; }
 
-  /** slot: 0..4 for the buyer's own market, 'shard' (or -1) for Amber Shard. Bought cards go on top of the deck. */
+  /** slot: 0..4 for the buyer's own market, 'shard' (or -1) for Amber Shard.
+   *  One buy per turn; the bought card goes straight into play and resolves (it can't be taken back). */
   function buy(state, who, slot) {
     var g = guard(state, who); if (g) return fail(g);
-    var p = state.players[who], c, ev = [];
+    var p = state.players[who], c, ev = [], refill;
+    if (!canBuy(state, who)) return fail('one buy per turn');
     if (slot === 'shard' || slot === -1) {
       if (p.amber < RULES.shardCost) return fail('not enough amber');
-      c = mk(state, 'shard');
+      c = mk(state, 'shard'); slot = 'shard';
       p.amber -= RULES.shardCost;
-      state.undo = null;
-      p.deck.push(c); // bought cards go on top of your deck: you draw them next turn
-      ev.push({ t: 'buy', who: who, card: c, slot: 'shard' });
-      tradeIn(state, who, c, ev);
-      return ok(ev);
+    } else {
+      c = p.market[slot];
+      if (!c) return fail('empty slot');
+      if (p.amber < CARDS[c.k].cost) return fail('not enough amber');
+      p.amber -= CARDS[c.k].cost;
+      p.market[slot] = refill = p.supply.pop() || null;
     }
-    c = p.market[slot];
-    if (!c) return fail('empty slot');
-    if (p.amber < CARDS[c.k].cost) return fail('not enough amber');
-    p.amber -= CARDS[c.k].cost;
+    p.bought++;
     state.undo = null;
-    p.deck.push(c);
-    p.market[slot] = p.supply.pop() || null;
-    ev.push({ t: 'buy', who: who, card: c, slot: slot, refill: p.market[slot] });
-    tradeIn(state, who, c, ev);
+    ev.push({ t: 'buy', who: who, card: c, slot: slot, refill: refill });
+    p.hand.push(c);
+    playInternal(state, who, p.hand.length - 1, ev);
+    state.undo = null; // a bought card locks everything in play
+    continuePlayAll(state, ev);
     return ok(ev);
   }
 
@@ -420,8 +383,12 @@
       ev.push({ t: 'damage', who: other(who), n: p.fang, src: 'fang' });
     }
     if (checkEnd(state, ev)) return ok(ev);
-    p.discard = p.discard.concat(p.play); // unplayed cards stay in hand
+    // played starters burn for good; everything else goes to the discard. Unplayed cards stay in hand.
+    var burn = p.play.filter(function (c) { return RULES.singleUse.indexOf(c.k) >= 0; });
+    p.burned = p.burned.concat(burn);
+    p.discard = p.discard.concat(p.play.filter(function (c) { return RULES.singleUse.indexOf(c.k) < 0; }));
     p.play = [];
+    if (burn.length) ev.push({ t: 'burn', who: who, cards: burn });
     p.amber = 0; p.fang = 0; p.allied = {};
     state.playAllQueue = []; state.queue = [];
     ev.push({ t: 'endTurn', who: who });
@@ -438,7 +405,7 @@
     s += A.perOwned * owned(p).filter(function (c) { return CARDS[c.k].tribe === d.tribe; }).length;
     if (hasEffect(key, 'fang') && o.hp <= A.fangRivalHP) s += A.fangBonus;
     if (hasEffect(key, 'heal') && p.hp <= A.healSelfHP) s += A.healBonus;
-    if ((hasEffect(key, 'draw') || hasEffect(key, 'purge')) && state.round < RULES.meteorRound) s += A.drawPurgeBonus;
+    if ((hasEffect(key, 'draw') || hasEffect(key, 'rewind')) && state.round < RULES.meteorRound) s += A.drawPurgeBonus;
     return s;
   }
 
@@ -459,12 +426,12 @@
   function aiChooseAction(state) {
     if (state.over) return null;
     if (state.pending) {
-      var ch = aiPurgeChoice(state, state.pending.who);
-      return { type: 'purge', who: state.pending.who, zone: ch.zone, kind: ch.kind };
+      var ch = aiRewindChoice(state, state.pending.who);
+      return { type: 'rewind', who: state.pending.who, card: ch.id };
     }
     var who = state.turn, p = state.players[who];
     if (p.hand.length) return { type: 'play', who: who, index: 0 };
-    var b = aiChooseBuy(state, who);
+    var b = canBuy(state, who) ? aiChooseBuy(state, who) : null;
     if (b !== null) return { type: 'buy', who: who, slot: b };
     return { type: 'end', who: who };
   }
@@ -475,7 +442,7 @@
     if (a.type === 'playAll') return playAll(state, a.who);
     if (a.type === 'buy') return buy(state, a.who, a.slot);
     if (a.type === 'end') return endTurn(state, a.who);
-    if (a.type === 'purge') return choosePurge(state, a.who, a.zone, a.kind);
+    if (a.type === 'rewind') return chooseRewind(state, a.who, a.card);
     return fail('unknown action');
   }
 
@@ -501,9 +468,9 @@
 
   var api = {
     RULES: RULES, CARDS: CARDS, TRIBES: TRIBES, PLAYABLE_TRIBES: PLAYABLE_TRIBES, SIGNATURE: SIGNATURE, MARKET_KEYS: MARKET_KEYS,
-    newGame: newGame, play: play, playAll: playAll, unplay: unplay, canUnplay: canUnplay, buy: buy, endTurn: endTurn, choosePurge: choosePurge,
-    purgeOptions: purgeOptions, checkEnd: checkEnd, owned: owned, amberSources: amberSources,
-    aiScore: aiScore, aiChooseBuy: aiChooseBuy, aiPurgeChoice: aiPurgeChoice, aiChooseAction: aiChooseAction,
+    newGame: newGame, play: play, playAll: playAll, unplay: unplay, canUnplay: canUnplay, buy: buy, canBuy: canBuy, endTurn: endTurn, chooseRewind: chooseRewind,
+    rewindOptions: rewindOptions, checkEnd: checkEnd, owned: owned, amberSources: amberSources,
+    aiScore: aiScore, aiChooseBuy: aiChooseBuy, aiRewindChoice: aiRewindChoice, aiChooseAction: aiChooseAction,
     aiStep: aiStep, autoplay: autoplay, apply: apply,
     rand: rand, shuffle: shuffle, mulberry32Step: mulberry32Step, makeCard: mk, card: card
   };

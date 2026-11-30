@@ -72,38 +72,42 @@ test('?seed=N is honored, autoplay completes and shows the game-over screen', ()
   assert.match(els['#endT'].textContent, /Victory|Extinction|Draw/);
 });
 
-test('human play/buy/purge/end through click handlers without errors', () => {
+test('human play/buy/rewind/end through click handlers without errors', () => {
   const { window, els, click } = load('?seed=99');
   const H = window.__stonefang;
+  let rewound = 0, bought = 0;
   for (let seed = 1; seed <= 30; seed++) {
     H.start('chrono', seed);
     const S = H.state, E = H.engine;
     if (S.turn === 1) { E.endTurn(S, 1); }
-    // force a purge choice: give the human an Echo Seer
+    // force a Rewind choice: give the human an Echo Seer and something in the discard
     S.players[0].hand.unshift(E.makeCard(S, 'seer'));
+    S.players[0].discard.push(E.makeCard(S, 'lancer'));
     click(target('hd', { i: '0' }));
     if (S.pending) {
-      assert.ok(els['#purge']._cls.has('show'), 'purge picker shown');
-      // guarded: Play All / End Turn do nothing while pending
+      assert.ok(els['#purge']._cls.has('show'), 'rewind picker shown');
       click(target('x', {}, 'endTurn'));
-      assert.equal(S.turn, 0);
-      const o = E.purgeOptions(S, 0)[0];
-      click(target('purge', { zone: o.zone, kind: o.kind }));
+      assert.equal(S.turn, 0, 'End Turn blocked while choosing');
+      click(target('rewind', { id: String(S.players[0].discard[0].id) }));
       assert.equal(S.pending, null);
+      rewound++;
     }
     click(target('x', {}, 'playAll'));
+    if (S.pending) click(target('rewind', { id: String(S.players[0].discard[0].id) }));
     S.players[0].amber = 9;
     click(target('mk', { i: '0' }));
-    const pick = () => { if (S.pending && S.pending.trade) { assert.ok(els['#purge']._cls.has('show'), 'trade-in picker shown'); click(target('purge', { zone: 'discard', kind: E.purgeOptions(S, 0)[0].kind })); } };
-    click(target('buy', { i: '0' })); pick();
-    click(target('buy', { i: '-1' })); pick();
-    if (S.pending) { const o = E.purgeOptions(S, 0)[0]; E.choosePurge(S, 0, o.zone, o.kind); }
+    click(target('buy', { i: '0' }));
+    if (S.pending) click(target('rewind', { id: String(S.players[0].discard[0].id) }));
+    if (S.players[0].bought) bought++;
+    const amberLeft = S.players[0].amber;
+    click(target('buy', { i: '-1' }));
+    assert.equal(S.players[0].amber, amberLeft, 'second buy in a turn is refused');
     click(target('x', {}, 'endTurn'));
     assert.equal(S.turn, 1, 'turn passed to AI');
-    // during AI turn, human actions are rejected
     const before = JSON.stringify(S.players[0]);
     click(target('buy', { i: '-1' }));
     click(target('hd', { i: '0' }));
     assert.equal(JSON.stringify(S.players[0]), before);
   }
+  assert.ok(rewound > 20 && bought > 20, 'rewind ' + rewound + ' buys ' + bought);
 });

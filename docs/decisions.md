@@ -2,7 +2,16 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
-## 2026-11-29 — Trade-ins and Draw 3 (Ric + Claude)
+## 2026-11-29 (evening) — Single-use starters, one buy into play, Rewind, Strike (Ric + Claude)
+- **Amber Chips and Bone Clubs are single use:** they burn at the end of the turn they're played. Start with 8 Chips + 4 Clubs. Ric: trade-ins didn't make sense.
+- **One buy per turn; the bought card goes straight into play.** One buy stops self-paying loops (an Amber card refunding its own cost).
+- **Trade-ins removed.** Amber Shards stay reusable.
+- **Chrononauts: Purge → Rewind** (take a card from your discard into your hand). Purge lost its point once starters burn themselves.
+- **"Fang" → "Strike"** on screen: Fang only fit Thunderclaw. The internal field name stays `fang`.
+- **Balance v1.4:** HP 38, Hatchling Strike 1, Rift Drifter Strike 3, Sabertooth Ally Heal 2. 48.8 / 52.5 / 48.7%, median 7 rounds. *ChatGPT (balance owner) has not reviewed.*
+- **Look:** painted tribe frames, new SVG icons (gem, impact burst, heart, cards, rewind clock, tribe sigils), Barlow Condensed lettering.
+
+## 2026-11-29 — Trade-ins and Draw 3 (Ric + Claude) *(superseded the same evening)*
 - **Every buy trades in:** it burns one Amber Chip or Bone Club for good (Amber Shards too). You choose Chip or Club, and the card comes from your discard first, then deck, then hand. If only one kind is left it's automatic; with none left the buy just adds the card. The AI uses the Purge heuristic. Ric: with Draw 2 a growing deck made buying a penalty; burning starters is good *as long as other cards make Amber*.
 - **Draw 3 each turn,** hand cap 7. Openers: 3 for the first player, 4 for the second. Supersedes Draw 2.
 - **Balance v1.3:** Compy Swarm Ally gains Amber 1 (Thunderclaw needs some Amber to replace burned Chips). Cave Painter Ally gains Fang 1. 1000 games per matchup: Thunderclaw 50.9% / Emberkin 49.3% / Chrononauts 49.9%, median 7 rounds. The AI still plays every card. *ChatGPT (balance owner) has not reviewed.*
