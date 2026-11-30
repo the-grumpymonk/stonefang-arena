@@ -17,18 +17,20 @@ neutral:"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAs
   for (var sk in SC) document.documentElement.style.setProperty('--sc-' + sk, 'url("data:image/svg+xml,' + encodeURIComponent(SC[sk]) + '")');
 
   var SIG = {
-dino:'<svg viewBox="0 0 24 24"><path d="M4.6 2.6c3.4 4.6 3.6 11 .6 18.4 7-6.2 7.6-13-.6-18.4zM10.6 1.8c3.6 5 3.8 12.2.6 20.2 7.4-6.8 8-14.2-.6-20.2zM16.6 2.6c3.4 4.6 3.6 11 .6 18.4 7-6.2 7.6-13-.6-18.4z" fill="currentColor"/></svg>',
-ember:'<svg viewBox="0 0 24 24"><path d="M12 1.2c1.4 4.4 7.2 6.6 7.2 13a7.2 7.2 0 0 1-14.4 0c0-3.4 2.1-5.8 3.6-7.7.1 3.2 1.3 4.7 2.5 4.7 0-3.6-1.4-6.9 1.1-10z" fill="currentColor"/><path d="M12 12.2c.6 2 3.2 3 3.2 5.6a3.2 3.2 0 0 1-6.4 0c0-1.6 1-2.6 1.7-3.4.1 1.3.6 1.9 1.1 1.9 0-1.5-.5-2.8.4-4.1z" fill="#1a0b05" opacity=".55"/></svg>',
-chrono:'<svg viewBox="0 0 24 24"><path d="M6.4 2.6h11.2M6.4 21.4h11.2M7.8 2.6c0 5.8 8.4 7.4 8.4 9.4s-8.4 3.6-8.4 9.4M16.2 2.6c0 5.8-8.4 7.4-8.4 9.4s8.4 3.6 8.4 9.4" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/><ellipse cx="12" cy="12" rx="10.6" ry="3.6" transform="rotate(-24 12 12)" stroke="currentColor" fill="none" stroke-width="1.3" opacity=".8"/><path d="M10 18.6h4l-2-2.4z" fill="currentColor"/></svg>',
-neutral:'<svg viewBox="0 0 24 24"><polygon points="12,1.8 21,7 21,17 12,22.2 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2.2"/><polygon points="12,7 16.4,9.5 16.4,14.5 12,17 7.6,14.5 7.6,9.5" fill="currentColor" opacity=".35"/></svg>'
+dino:'<svg viewBox="0 0 24 24"><path d="M4.6 2.6c3.4 4.6 3.6 11 .6 18.4 7-6.2 7.6-13-.6-18.4zM10.6 1.8c3.6 5 3.8 12.2.6 20.2 7.4-6.8 8-14.2-.6-20.2zM16.6 2.6c3.4 4.6 3.6 11 .6 18.4 7-6.2 7.6-13-.6-18.4z" fill="currentColor" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
+ember:'<svg viewBox="0 0 24 24"><path d="M12 1.6c1.4 4.4 7 6.6 7 12.8a7 7 0 0 1-14 0c0-3.3 2-5.7 3.5-7.5.1 3.1 1.3 4.6 2.4 4.6 0-3.5-1.4-6.8 1.1-9.9z" fill="currentColor" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
+chrono:'<svg viewBox="0 0 24 24"><g stroke-linecap="round" fill="none"><path d="M6.4 2.8h11.2M6.4 21.2h11.2M7.8 2.8c0 5.8 8.4 7.4 8.4 9.2s-8.4 3.4-8.4 9.2M16.2 2.8c0 5.8-8.4 7.4-8.4 9.2s8.4 3.4 8.4 9.2" stroke="#000" stroke-width="4"/><path d="M6.4 2.8h11.2M6.4 21.2h11.2M7.8 2.8c0 5.8 8.4 7.4 8.4 9.2s-8.4 3.4-8.4 9.2M16.2 2.8c0 5.8-8.4 7.4-8.4 9.2s8.4 3.4 8.4 9.2" stroke="currentColor" stroke-width="2"/></g></svg>',
+neutral:'<svg viewBox="0 0 24 24"><polygon points="12,2.4 20.6,7.2 20.6,16.8 12,21.6 3.4,16.8 3.4,7.2" fill="currentColor" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><polygon points="12,7.4 16,9.7 16,14.3 12,16.6 8,14.3 8,9.7" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
   };
+
   var IC = {
-amber:'<svg viewBox="0 0 24 24"><polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75" fill="#c08a3e"/><polygon points="12,6.5 16.8,9.25 16.8,14.75 12,17.5 7.2,14.75 7.2,9.25" fill="#9a6a2c"/></svg>',
-fang:'<svg viewBox="0 0 24 24"><polygon points="12,1.5 14.2,8 20.5,5.2 17.2,11 23,13.6 16.4,15 18.3,21.5 12,17.4 5.7,21.5 7.6,15 1,13.6 6.8,11 3.5,5.2 9.8,8" fill="#b0583e"/><polygon points="12,8.2 13.4,11.4 16.3,12.3 13.5,13.5 12,16 10.5,13.5 7.7,12.3 10.6,11.4" fill="#8a3f2b"/></svg>',
-heal:'<svg viewBox="0 0 24 24"><path d="M12 21.2C6.3 17.3 2.5 13.7 2.5 9.3A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 9.5 2.7c0 4.4-3.8 8-9.5 11.9z" fill="#6f965a"/><path d="M10.6 9.6h2.8v2.6H16v2.8h-2.6v2.6h-2.8v-2.6H8v-2.8h2.6z" fill="#4f7040"/></svg>',
-draw:'<svg viewBox="0 0 24 24"><rect x="9" y="2.6" width="11" height="15.4" rx="1.6" transform="rotate(14 14.5 10.3)" fill="#4a6688"/><rect x="3.6" y="5.6" width="11.4" height="16" rx="1.6" fill="#6a88ad"/><path d="M9.3 10.2l1.6 3.4-1.6 3.4-1.6-3.4z" fill="#4a6688"/></svg>',
-rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A6.6 6.6 0 1 0 6.9 7.6L9.4 10H2.6V3.2l2.2 2.2A9.4 9.4 0 0 1 12 2.5z" fill="#8a74a6"/><path d="M10.7 7.2h2.4v4.4l3 2-1.3 2-4.1-2.7z" fill="#6a5686"/></svg>'
+amber:'<svg viewBox="0 0 24 24"><polygon points="12,2.2 20.6,7.1 20.6,16.9 12,21.8 3.4,16.9 3.4,7.1" fill="#d39a45" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><polygon points="12,7.2 16.2,9.6 16.2,14.4 12,16.8 7.8,14.4 7.8,9.6" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+fang:'<svg viewBox="0 0 24 24"><polygon points="12,2 14,8.2 20,5.6 16.9,11 22.4,13.5 16.2,14.8 18,21 12,17.2 6,21 7.8,14.8 1.6,13.5 7.1,11 4,5.6 10,8.2" fill="#c9603f" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
+heal:'<svg viewBox="0 0 24 24"><path d="M12 20.6C6.6 16.9 3 13.4 3 9.3A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.3c0 4.1-3.6 7.6-9 11.3z" fill="#7aa864" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 10.4v5M9.5 12.9h5" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+draw:'<svg viewBox="0 0 24 24"><rect x="9.4" y="3" width="10.4" height="14.6" rx="1.6" transform="rotate(14 14.6 10.3)" fill="#7393bd" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><rect x="4" y="6" width="10.6" height="15" rx="1.6" fill="#7393bd" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
+rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.2 0 1 0 7.4 7.8l2.3 2.3H3.2V3.6l2.1 2.1A9 9 0 0 1 12 3z" fill="#9a84b8" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 8.4V12l2.6 1.7" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
   };
+
   // Finished art: card key -> file in game/art/. Add one line per new painting; others use the SVG scene.
   var ART = {
     rex: 'scarred-tyrant',
@@ -380,7 +382,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
       if (e.t === 'damage') { later(d, function () { floatTxt(barSel(e.who), (e.src === 'meteor' ? '☄-' : '-') + e.n, 'dmg'); }); delay += 120;
         if (e.src === 'meteor') toast('☄️ A meteor strikes ' + (e.who === 0 ? 'you' : 'the Rival') + ' for ' + e.n); }
       else if (e.t === 'heal' && e.n > 0) { later(d, function () { floatTxt(barSel(e.who), '+' + e.n, 'heal'); }); delay += 80; }
-      else if (e.t === 'ally') { later(d, function () { floatTxt('#play', 'ALLY!', 'ally'); }); delay += 120; }
+      else if (e.t === 'ally') { later(d, function () { floatTxt(e.who === 1 ? '#oppPlay' : '#play', 'ALLY!', 'ally'); }); delay += 120; }
       else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
       else if (e.t === 'fang') later(d, function () { pop('#poolF'); });
       else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + ' bought, it\'s in your hand'); } else toast('Rival bought ' + C[e.card.k].name); }
