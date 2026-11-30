@@ -5,6 +5,7 @@ Run from repo root: python3 tools/build_frames.py"""
 from pathlib import Path
 from PIL import Image
 OUT_W = 640
+FRAME_WIDTHS = [140, 180, 240, 320, 480]
 for p in sorted(Path('art/raw').glob('frame-*.png')):
     im = Image.open(p).convert('RGBA'); W, H = im.size; px = im.load()
     xs, ys = [], []
@@ -20,6 +21,9 @@ for p in sorted(Path('art/raw').glob('frame-*.png')):
             px[x, y] = (r, max(r, b), b, alpha)
     out = Path('game/art') / (p.stem + '.webp')
     im.resize((OUT_W, round(H * OUT_W / W)), Image.LANCZOS).save(out, 'WEBP', quality=88, method=6)
+    # smaller copies: the game loads the one closest to the drawn size (see FRAME_W in game/ui.js)
+    for w in FRAME_WIDTHS:
+        im.resize((w, round(H * w / W)), Image.LANCZOS).save(Path('game/art') / f'{p.stem}-{w}.webp', 'WEBP', quality=88, method=6)
     x0, y0, x1, y1 = min(xs), min(ys), max(xs) + 1, max(ys) + 1
     print(f'{p.name} -> {out} {out.stat().st_size // 1024} KB; window left {100*x0/W:.2f}% top {100*y0/H:.2f}% '
           f'width {100*(x1-x0)/W:.2f}% height {100*(y1-y0)/H:.2f}%')

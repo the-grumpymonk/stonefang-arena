@@ -134,7 +134,7 @@ html.desk .float.ally{font-size:calc(22px * var(--z))}
 html.desk .pile{font-size:12px}
 .pile .stk{position:relative;width:5.6em;height:7.8em}
 .pile .cb{position:absolute;left:0;top:0;width:5.6em;height:7.8em;border-radius:.55em;background:radial-gradient(circle at 50% 40%,#5a3a1a,#2a1708 70%);border:.12em solid #8a5e1a;box-shadow:0 .08em .15em rgba(0,0,0,.6)}
-.pile .cb.top{border-color:#d6a548;display:grid;place-items:center;background:url(art/card-back-sm.webp) center/cover}
+.pile .cb.top{border-color:#d6a548;display:grid;place-items:center;background:url(art/card-back-120.webp) center/cover}
 .pile .cb.top svg{display:none}
 .pile .cb.top svg{width:2.6em;height:2.6em;opacity:.9}
 .pile .face{position:absolute;left:0;top:0;font-size:.56em}
@@ -171,7 +171,7 @@ html.desk #oppPlay{font-size:8.6px;min-height:calc(8.6px*15.6)}
 html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z) - 605px) / 15.6)}
 #hand .card.sel{transform:translateY(-1.8em);filter:drop-shadow(0 0 .5em rgba(255,213,114,.9)) drop-shadow(0 .3em .4em rgba(0,0,0,.6));cursor:pointer}
 #hand .card.sel.locked{cursor:default}
-.flyb{position:fixed;z-index:76;pointer-events:none;border-radius:6px;background:url(art/card-back-sm.webp) center/cover #2a1708;border:2px solid #d6a548;box-shadow:0 4px 10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.flyb{position:fixed;z-index:76;pointer-events:none;border-radius:6px;background:url(art/card-back-120.webp) center/cover #2a1708;border:2px solid #d6a548;box-shadow:0 4px 10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.4,0,.2,1)}
 #deckPile.riffle .stk{animation:riffle .5s}
 @keyframes riffle{20%{transform:rotate(-7deg) translateX(-3px)}45%{transform:rotate(6deg) translateX(3px)}70%{transform:rotate(-3deg)}}
 .card.cant{opacity:.62;filter:grayscale(.35) drop-shadow(0 .25em .35em rgba(0,0,0,.55))}
@@ -341,15 +341,15 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 <body>
 <div id="app">
   <header id="opp" class="bar"></header>
-  <div id="oppRow"><div class="pile" id="oppDeck" data-act="piles" data-who="1"></div><section id="oppPlay"></section><div class="pile" id="oppDisc" data-act="piles" data-who="1"></div></div>
+  <div id="oppRow"><div class="pile" id="oppDeck" data-act="piles" data-who="1"></div><section id="oppPlay" data-ctx="opp"></section><div class="pile" id="oppDisc" data-act="piles" data-who="1"></div></div>
   <section id="field">
     <div class="lbl"><b id="fieldLbl" style="font-weight:700"></b><span class="meteor" id="meteor"></span></div>
-    <div class="playrow" id="play"></div>
+    <div class="playrow" id="play" data-ctx="play"></div>
     <div class="pools" id="pools"></div>
   </section>
   <section id="me" class="bar"></section>
   <div id="coach"><div class="steps"><span id="st1">① Buy</span><span id="st2">② Action</span><span id="st3">③ Attack</span></div><div id="coachT"></div></div>
-  <div id="handRow"><div class="pile" id="deckPile" data-act="piles" data-who="0"></div><section id="hand"></section><div class="pile" id="discPile" data-act="piles" data-who="0"></div></div>
+  <div id="handRow"><div class="pile" id="deckPile" data-act="piles" data-who="0"></div><section id="hand" data-ctx="hand"></section><div class="pile" id="discPile" data-ctx="pile" data-act="piles" data-who="0"></div></div>
   <footer><button class="btn ghost" id="endTurn" disabled>End Turn</button></footer>
 </div>
 
@@ -370,11 +370,11 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 <div class="ov-wrap" id="purge"><div class="panel">
   <div class="ptitle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" stroke="#c38bff" stroke-width="1.6"/><path d="M12 5.5a6.5 6.5 0 1 1-6.5 6.5a4.3 4.3 0 1 1 4.3 4.3a2.1 2.1 0 1 1-2.1-2.1" fill="none" stroke="#efdcff" stroke-width="1.9" stroke-linecap="round"/></svg><span id="purgeTitle">Purge 1</span></div>
   <div class="psub" id="purgeSub">Choose an Amber Chip or Bone Club to remove from the game forever.<br>Cards in play can't be purged.</div>
-  <div class="picks" id="purgeOpts"></div>
+  <div class="picks" id="purgeOpts" data-ctx="pick"></div>
 </div></div>
 
 <div class="ov-wrap" id="sheet"><div class="panel">
-  <div class="big" id="sheetCard"></div>
+  <div class="big" id="sheetCard" data-ctx="sheet"></div>
   <div class="desc" id="sheetDesc"></div>
   <div class="sheetbtns" id="sheetBtns"></div>
 </div></div>

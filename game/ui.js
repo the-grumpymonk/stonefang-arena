@@ -31,19 +31,19 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
   };
   // Finished art: card key -> file in game/art/. Add one line per new painting; others use the SVG scene.
   var ART = {
-    rex: 'scarred-tyrant.webp',
-    raptor: 'raptor-pack.webp',
-    saber: 'sabertooth-spirit.webp',
-    oracle: 'hourglass-oracle.webp',
-    hatch: 'hatchling.webp',
-    spark: 'fire-starter.webp',
-    lost: 'lost-traveler.webp',
-    brach: 'brachiosaurus.webp',
-    trike: 'triceratops.webp',
-    ptera: 'pteranodon.webp',
-    chip: 'amber-chip.webp',
-    club: 'bone-club.webp',
-    shard: 'amber-chip.webp'
+    rex: 'scarred-tyrant',
+    raptor: 'raptor-pack',
+    saber: 'sabertooth-spirit',
+    oracle: 'hourglass-oracle',
+    hatch: 'hatchling',
+    spark: 'fire-starter',
+    lost: 'lost-traveler',
+    brach: 'brachiosaurus',
+    trike: 'triceratops',
+    ptera: 'pteranodon',
+    chip: 'amber-chip',
+    club: 'bone-club',
+    shard: 'amber-chip'
   };
   var HUE = { compy:-15, raptor:-25, ptera:15, dilo:-35, trike:10, brach:25, spino:-10, rex:-45, painter:-10, totem:10, hunter:-15, saber:15, mammoth:-20, storm:20, elder:-5, drifter:20, seer:-20, lancer:40, anchor:-35, weaver:25, rift:-15, oracle:10, sage:-40 };
   var ORDER = R.effectOrder;
@@ -60,16 +60,36 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
   var STARTER = { chip: { icon: IC.amber, cls: 'k-chip' }, club: { icon: BONE, cls: 'k-club' }, shard: { icon: IC.amber + IC.amber, cls: 'k-shard' } };
   function chips(e) { return ORDER.filter(function (k) { return e[k]; }).map(function (k) { return '<span class="chip">' + IC[k] + '<b>' + e[k] + '</b></span>'; }).join(''); }
   // Painted frames (art/raw/frame-<tribe>.png -> tools/build_frames.py). Cards of these tribes use the frame overlay.
-  var FRAME = { dino: 'frame-thunderclaw.webp', ember: 'frame-emberkin.webp', chrono: 'frame-chrononauts.webp', neutral: 'frame-neutral.webp' };
+  var FRAME = { dino: 'frame-thunderclaw', ember: 'frame-emberkin', chrono: 'frame-chrononauts', neutral: 'frame-neutral' };
+  // Pictures come in several widths (tools/build_art.py, tools/build_frames.py). We load the one closest to the drawn size:
+  // Chrome's GPU drawing shrinks images by skipping pixels, which makes them look grainy.
+  var CTX = null; // which screen area cardHTML is drawing for (picks the picture size)
+  var ART_W = [120, 160, 200, 240, 320, 400, 540], FRAME_W = [140, 180, 240, 320, 480, 640], artHint = {};
+  function artSrc(name, list, need) {
+    var w = list[list.length - 1];
+    for (var i = 0; i < list.length; i++) if (list[i] >= need) { w = list[i]; break; }
+    return 'art/' + name + (w === list[list.length - 1] ? '' : '-' + w) + '.webp';
+  }
+  // After drawing: swap every picture to the width it is actually shown at, and remember it per area for next time.
+  function fitArt() {
+    if (!document.querySelectorAll) return;
+    var dpr = window.devicePixelRatio || 1;
+    [].forEach.call(document.querySelectorAll('img[data-art]'), function (img) {
+      var r = img.getBoundingClientRect(); if (!r.width) return;
+      var fr = img.dataset.k === 'f', need = r.width * dpr, src = artSrc(img.dataset.art, fr ? FRAME_W : ART_W, need);
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      var box = img.closest('[data-ctx]'); if (box) artHint[box.dataset.ctx] = fr ? need : need / 0.89;
+    });
+  }
   function cardHTML(k, o) {
     o = o || {};
     var d = C[k];
-    var st = STARTER[k];
+    var st = STARTER[k], cx = o.ctx || CTX, need = (cx && artHint[cx]) || (o.big ? 420 : 150);
     var art = '<div class="scene" style="filter:hue-rotate(' + (HUE[k] || 0) + 'deg)"></div><div class="ph' + (st ? ' big' : '') + '">' + (st ? st.icon : SIG[d.tribe]) + '</div>' +
-      (ART[k] ? '<img src="art/' + ART[k].replace('.webp', '-sm.webp') + '" srcset="art/' + ART[k].replace('.webp', '-sm.webp') + ' 240w, art/' + ART[k] + ' 540w" sizes="' + (o.big ? '320px' : '120px') + '" alt="" decoding="async" onerror="this.remove()">' : '');
+      (ART[k] ? '<img data-art="' + ART[k] + '" data-k="a" src="' + artSrc(ART[k], ART_W, need * 0.89) + '" alt="" decoding="async" onerror="this.remove()">' : '');
     var fx = FRAME[d.tribe] && (!st || ART[k]);
     return '<div class="card f-' + d.tribe + (fx ? ' fx' : '') + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
-      (fx ? '<img class="fxo" src="art/' + FRAME[d.tribe] + '" alt="" decoding="sync">' : '') +
+      (fx ? '<img class="fxo" data-art="' + FRAME[d.tribe] + '" data-k="f" src="' + artSrc(FRAME[d.tribe], FRAME_W, need) + '" alt="" decoding="sync">' : '') +
       (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
       '<div class="nm"><span>' + d.name + '</span></div>' +
       '<div class="art">' + art + '</div>' +
@@ -212,12 +232,15 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     // The Rival's side of the table: deck, cards in play, discard
     $('#oppDeck').innerHTML = stackHTML(ai.deck, 'deck');
     $('#oppDisc').innerHTML = stackHTML(ai.discard, 'disc');
+    CTX = 'opp';
     $('#oppPlay').innerHTML = ai.play.length ? ai.play.map(function (x, i) {
       return cardHTML(x.k, { attr: 'data-act="op" data-i="' + i + '"', cls: freshCls(x) + (ai.allied[x.id] ? ' lit' : '') });
     }).join('') : '<div class="empty">' + (rivalTurn ? 'The Rival is thinking…' : 'Rival\'s side') + '</div>';
     // Center: your Trading Grounds during your Buy phase (dealt in one by one), otherwise your play area
     $('#fieldLbl').textContent = rivalTurn ? 'Rival\'s turn' : buyView ? 'Your Trading Grounds · ' + T[m0.tribe].name : 'Your play';
     $('#play').classList.toggle('mk', buyView);
+    CTX = buyView ? 'shop' : 'play';
+    $('#play').dataset.ctx = CTX;
     if (buyView) {
       var deal = dealtTurn !== S.turnCount, h = '', di = 0;
       dealtTurn = S.turnCount;
@@ -237,6 +260,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     if (S.round >= MR) { m.className = 'meteor live'; m.textContent = '☄️ Round ' + S.round + ' · Meteor −' + (S.round - MR + 1) + ' at turn start'; }
     else { m.className = 'meteor'; m.textContent = 'Round ' + S.round + ' · ☄️ in ' + (MR - S.round); }
     // Hand: in the Buy phase, played Resources stay in their slot, raised
+    CTX = 'hand';
     var sel = buyView ? m0.play : [], cards = orderedHand(m0.hand.concat(sel)), n = cards.length;
     if (n) {
       var hw = $('#hand').clientWidth, hf = parseFloat(getComputedStyle($('#hand')).fontSize), room = hw && hf ? hw / hf - 1 : 52, ov = n * 10.2 > room ? -((n * 10.2 - room) / (n - 1)) / 2 : 0.1;
@@ -250,9 +274,10 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     et.disabled = !mine;
     et.innerHTML = S.over ? '—' : S.turn === 1 ? 'Rival\'s turn…' : ph === 'attack' ? 'Attack for ' + m0.fang + '!' : (ph === 'buy' ? 'Finish Buying ▸' : 'Next: Attack ▸');
     et.className = 'btn' + (mine && !np ? (ph === 'attack' ? ' red' : '') : ' ghost') + ' endt-btn';
+    CTX = null;
     renderCoach(mine, np);
-    renderPiles();
-    renderPurge();
+    CTX = 'pile'; renderPiles(); CTX = 'pick'; renderPurge(); CTX = null;
+    fitArt();
   }
   // Deck and discard drawn as physical stacks: one sliver per card (max 14), offset upward.
   function stackHTML(cards, kind) {
@@ -428,7 +453,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
 
   /* ================= SHEET / END ================= */
   function openSheet(k, buyIdx, playId) {
-    var d = C[k]; $('#sheetCard').innerHTML = cardHTML(k, { big: true });
+    var d = C[k]; $('#sheetCard').innerHTML = cardHTML(k, { big: true, ctx: 'sheet' });
     $('#sheetDesc').style.setProperty('--accent', getComputedStyle($('#sheetCard .card')).getPropertyValue('--accent'));
     $('#sheetDesc').innerHTML = descHTML(k);
     var btns = '<button class="btn ghost" data-act="close">Close</button>';
@@ -437,7 +462,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
       btns += '<button class="btn" data-act="buy" data-i="' + buyIdx + '" ' + (can ? '' : 'disabled') + '>' + (can ? 'Buy · ' + IC.amber + d.cost : (E.canBuy(S, 0) ? 'Need ' + d.cost + ' Amber' : 'Already bought this turn')) + '</button>';
     }
     if (playId != null && canAct() && E.canUnplay(S, 0, playId)) btns += '<button class="btn" data-act="back" data-id="' + playId + '">Take back</button>';
-    $('#sheetBtns').innerHTML = btns; show('#sheet');
+    $('#sheetBtns').innerHTML = btns; show('#sheet'); fitArt();
   }
   function closeSheet() { hide('#sheet'); }
   function tally(cards) {
@@ -604,11 +629,11 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     $('#picks').innerHTML = E.PLAYABLE_TRIBES.map(function (f) {
       var i = TRIBE_INFO[f];
       return '<div class="tribe t-' + f + '" data-act="pick" data-f="' + f + '" role="button" tabindex="0">' +
-        '<img class="timg" src="art/tribe-' + T[f].name.toLowerCase() + '.webp" alt="">' +
+        '<img class="timg" data-art="tribe-' + T[f].name.toLowerCase() + '" data-k="a" src="art/tribe-' + T[f].name.toLowerCase() + '-320.webp" alt="">' +
         '<div class="tinfo"><b>' + T[f].name + '</b><small>' + T[f].tag + '</small>' +
         '<div class="sw"><span class="up">▲ ' + i.strong + '</span><span class="dn">▼ ' + i.weak + '</span></div></div></div>';
     }).join('');
-    show('#start');
+    show('#start'); fitArt();
   }
 
   /* ================= HEADLESS HOOK ================= */
