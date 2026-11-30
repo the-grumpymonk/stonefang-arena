@@ -88,9 +88,10 @@ test('turn has three phases: Buy (Resource), Action, Attack; cards only play in 
   for (const [k, c] of Object.entries(E.CARDS)) {
     assert.ok(['res', 'act', 'atk'].includes(c.ty), k);
     const kinds = Object.keys(c.e);
-    if (c.ty === 'res') assert.deepEqual(kinds, ['amber'], k);
-    if (c.ty === 'atk') assert.deepEqual(kinds, ['fang'], k);
-    if (c.ty === 'act') assert.ok(kinds.every(x => ['draw', 'heal', 'rewind'].includes(x)), k);
+    if (c.ty === 'res') { assert.deepEqual(kinds, ['amber'], k); assert.equal(c.tribe, 'neutral', k + ': Resources are objects (neutral)'); }
+    if (c.ty === 'atk') assert.ok(kinds.includes('fang') && kinds.every(x => ['fang', 'gather'].includes(x)), k);
+    if (c.ty === 'act') assert.ok(kinds.every(x => ['draw', 'heal', 'rewind', 'gather'].includes(x)), k);
+    if (c.ty !== 'res') assert.ok(!kinds.includes('amber') && !(c.al && c.al.amber), k + ': only Resources make Amber directly');
   }
 });
 
@@ -237,11 +238,15 @@ test('Ally fires once per played card per turn only after a same-tribe pair; Neu
   assert.equal(r3.events.filter(e => e.t === 'ally').length, 0);
   assert.equal(p.fang, 13);
   // Allies carry across phases: a Buy-phase resource pairs with an Attack-phase card
-  const g = setup({ hand: ['ptera', 'raptor'] });
-  E.play(g.s, g.who, 0); E.nextPhase(g.s, g.who);
-  const rr = E.play(g.s, g.who, 0);
+  // Gather: Pteranodon (Strike 1, Gather 1) puts an Amber Chip into the hand; its Ally pairs with Raptor
+  const g = setup({ hand: ['ptera', 'raptor'], phase: 'attack' });
+  const r1 = E.play(g.s, g.who, 0);
+  assert.ok(r1.events.some(e => e.t === 'gather' && e.n === 1));
+  assert.deepEqual(keys(g.p.hand).sort(), ['chip', 'raptor']);
+  assert.equal(g.p.amber, 0, 'gathered Amber is for next turn');
+  const rr = E.play(g.s, g.who, g.p.hand.findIndex(c => c.k === 'raptor'));
   assert.equal(rr.events.filter(e => e.t === 'ally').length, 2);
-  assert.equal(g.p.fang, 2 + 2 + 2);
+  assert.equal(g.p.fang, 1 + 2 + 2 + 2);
 });
 
 test('Rewind: the owner picks a card played this turn back into hand; Rewind cards are not eligible; none = no-op', () => {
@@ -278,8 +283,8 @@ test('AI Rewind takes back the priciest card it can replay now, immediately', ()
   const p = s.players[0];
   s.turn = 0; s.pending = null; s.phase = 'action';
   p.deck = []; p.hand = []; p.discard = [];
-  p.play = ['rift', 'oracle', 'lost'].map(k => E.makeCard(s, k));
-  assert.equal(E.aiRewindChoice(s, 0).k, 'oracle', 'oracle (5, playable now) beats rift (5, Buy phase)');
+  p.play = ['lancer', 'oracle', 'lost'].map(k => E.makeCard(s, k));
+  assert.equal(E.aiRewindChoice(s, 0).k, 'oracle', 'oracle (5, playable now) beats lancer (Attack phase)');
   p.hand = [E.makeCard(s, 'anchor')];
   E.play(s, 0, 0);
   assert.equal(s.pending, null);
@@ -366,7 +371,7 @@ test('autoplay works when player 0 is human (pending rewinds resolved by the AI 
 });
 
 test('when buying ends, played Resources leave play (Chips burn, others discarded) but still count for Ally', () => {
-  const { s, who, p } = setup({ hand: ['chip', 'ptera', 'raptor'] });
+  const { s, who, p } = setup({ hand: ['chip', 'shard', 'raptor'] });
   p.discard = [];
   E.play(s, who, 0); E.play(s, who, 0);
   assert.equal(p.amber, 3);
@@ -374,13 +379,9 @@ test('when buying ends, played Resources leave play (Chips burn, others discarde
   assert.ok(r.ok);
   assert.equal(p.play.length, 0, 'Resources left play');
   assert.deepEqual(keys(p.burned), ['chip']);
-  assert.deepEqual(keys(p.discard), ['ptera']);
+  assert.deepEqual(keys(p.discard), ['shard']);
   const sp = r.events.find(e => e.t === 'spend');
   assert.ok(sp && sp.burned.length === 1 && sp.discarded.length === 1);
-  E.nextPhase(s, who);
-  const r2 = E.play(s, who, p.hand.findIndex(c => c.k === 'raptor'));
-  assert.equal(r2.events.filter(e => e.t === 'ally').length, 2, 'spent Pteranodon still pairs with Raptor');
-  assert.equal(p.fang, 2 + 2 + 2);
   E.endTurn(s, who);
   assert.deepEqual(p.spent, []);
   // Finish Buying without a buy does the same

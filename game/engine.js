@@ -23,7 +23,7 @@
     shardCost: 2,
     allyMin: 2,
     meteorRound: 8,          // meteor damage = round - (meteorRound - 1)
-    effectOrder: ['amber', 'fang', 'heal', 'draw', 'rewind'],
+    effectOrder: ['amber', 'fang', 'heal', 'draw', 'gather', 'rewind'],
     supplyCount: function (cost) { return cost <= 2 ? 3 : cost <= 4 ? 2 : 1; },
     ai: { costMul: 2, ownTribe: 4, perOwned: 0.5, fangBonus: 3, fangRivalHP: 10, healBonus: 3, healSelfHP: 12, drawPurgeBonus: 2, amberSourcesForChipPurge: 8 }
   };
@@ -38,35 +38,37 @@
   var SIGNATURE = { dino: 'hatch', ember: 'spark', chrono: 'lost' };
 
   // ty = card type, played in its phase: res (Buy phase), act (Action phase), atk (Attack phase).
-  // sub = Attack label: character or spell. e = base effect (matches the type), al = Ally bonus (any effect).
+  // sub = Attack label: character or spell. e = base effect, al = Ally bonus (any effect).
+  // Only Resources (objects: Amber Chip, Amber Shard) make Amber directly. Other cards Gather: they put Amber Chips
+  // into your hand for next turn's Buy phase.
   var CARDS = {
     chip:    { name: 'Amber Chip', tribe: 'neutral', ty: 'res', cost: 0, e: { amber: 1 }, al: null },
     club:    { name: 'Bone Club', tribe: 'neutral', ty: 'atk', cost: 0, e: { fang: 1 }, al: null },
     hatch:   { name: 'Hatchling', tribe: 'dino', ty: 'atk', sub: 'character', cost: 0, e: { fang: 2 }, al: null },
-    spark:   { name: 'Fire Starter', tribe: 'ember', ty: 'res', cost: 0, e: { amber: 1 }, al: null },
+    spark:   { name: 'Fire Starter', tribe: 'ember', ty: 'act', cost: 0, e: { gather: 1 }, al: null },
     lost:    { name: 'Lost Traveler', tribe: 'chrono', ty: 'act', cost: 0, e: { heal: 2, draw: 1 }, al: null },
     compy:   { name: 'Compy Swarm', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1 }, al: { fang: 2 } },
     raptor:  { name: 'Raptor Pack', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { fang: 2 } },
-    ptera:   { name: 'Pteranodon', tribe: 'dino', ty: 'res', cost: 1, e: { amber: 2 }, al: { fang: 2 } },
+    ptera:   { name: 'Pteranodon', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1, gather: 1 }, al: { fang: 2 } },
     dilo:    { name: 'Dilophosaur', tribe: 'dino', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     trike:   { name: 'Triceratops', tribe: 'dino', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 2 } },
     brach:   { name: 'Brachiosaurus', tribe: 'dino', ty: 'act', cost: 4, e: { heal: 3, draw: 1 }, al: { fang: 2 } },
     spino:   { name: 'Spinosaurus', tribe: 'dino', ty: 'atk', sub: 'character', cost: 5, e: { fang: 5 }, al: { draw: 1 } },
     rex:     { name: 'Scarred Tyrant', tribe: 'dino', ty: 'atk', sub: 'character', cost: 7, e: { fang: 8 }, al: { fang: 3 } },
-    shaman:  { name: 'Ember Shaman', tribe: 'ember', ty: 'res', cost: 2, e: { amber: 2 }, al: { heal: 2 } },
+    shaman:  { name: 'Ember Shaman', tribe: 'ember', ty: 'act', cost: 2, e: { heal: 1, gather: 1 }, al: { heal: 2 } },
     painter: { name: 'Cave Painter', tribe: 'ember', ty: 'act', cost: 2, e: { draw: 2 }, al: { fang: 1 } },
-    totem:   { name: 'Bone Totem', tribe: 'ember', ty: 'res', cost: 3, e: { amber: 2 }, al: { amber: 1, heal: 1 } },
-    hunter:  { name: 'Bow Hunter', tribe: 'ember', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 1 } },
+    totem:   { name: 'Bone Totem', tribe: 'ember', ty: 'act', cost: 3, e: { gather: 2 }, al: { heal: 2 } },
+    hunter:  { name: 'Bow Hunter', tribe: 'ember', ty: 'atk', sub: 'character', cost: 3, e: { fang: 4 }, al: { heal: 1 } },
     saber:   { name: 'Sabertooth Spirit', tribe: 'ember', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 4 }, al: { heal: 2 } },
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', ty: 'atk', sub: 'character', cost: 5, e: { fang: 5 }, al: { fang: 2 } },
     storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { heal: 2, draw: 1 }, al: { fang: 3 } },
-    elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'res', cost: 6, e: { amber: 4 }, al: { heal: 4 } },
+    elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'act', cost: 6, e: { heal: 3, gather: 3 }, al: { fang: 4 } },
     drifter: { name: 'Rift Drifter', tribe: 'chrono', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { draw: 1 } },
     seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { fang: 1 } },
-    lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 4 }, al: { draw: 1 } },
+    lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     anchor:  { name: 'Time Anchor', tribe: 'chrono', ty: 'act', cost: 4, e: { heal: 3, rewind: 1 }, al: { fang: 3 } },
     weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'act', cost: 4, e: { draw: 2 }, al: { rewind: 1 } },
-    rift:    { name: 'Rift Opener', tribe: 'chrono', ty: 'res', cost: 5, e: { amber: 3 }, al: { amber: 2 } },
+    rift:    { name: 'Rift Opener', tribe: 'chrono', ty: 'act', cost: 5, e: { draw: 1, gather: 2 }, al: { gather: 1 } },
     oracle:  { name: 'Hourglass Oracle', tribe: 'chrono', ty: 'act', cost: 5, e: { heal: 2, draw: 2 }, al: { fang: 3 } },
     sage:    { name: 'Chrono Sage', tribe: 'chrono', ty: 'act', cost: 6, e: { draw: 3 }, al: { fang: 4 } },
     shard:   { name: 'Amber Shard', tribe: 'neutral', ty: 'res', cost: 2, e: { amber: 2 }, al: null }
@@ -256,6 +258,11 @@
         ev.push({ t: 'heal', who: s.who, n: p.hp - before, want: s.n });
       }
       else if (s.kind === 'draw') draw(state, s.who, s.n, ev);
+      else if (s.kind === 'gather') {
+        var got = [];
+        for (var g = 0; g < s.n; g++) { var gc = mk(state, 'chip'); p.hand.push(gc); got.push(gc); }
+        ev.push({ t: 'gather', who: s.who, n: s.n, cards: got });
+      }
       else if (s.kind === 'rewind') {
         for (var k = 0; k < s.n; k++) {
           if (!rewindOptions(state, s.who).length) { ev.push({ t: 'rewindNone', who: s.who }); continue; }
@@ -297,7 +304,7 @@
     }
     state.queue = state.queue.concat(steps);
     runQueue(state, ev);
-    var locks = ev.slice(n0).some(function (e) { return e.t === 'draw' || e.t === 'pending' || e.t === 'rewind' || e.t === 'rewindNone'; });
+    var locks = ev.slice(n0).some(function (e) { return e.t === 'draw' || e.t === 'gather' || e.t === 'pending' || e.t === 'rewind' || e.t === 'rewindNone'; });
     if (locks) state.undo = null; else state.undo.ids.push(c.id);
   }
 
@@ -455,7 +462,7 @@
     s += A.perOwned * owned(p).filter(function (c) { return CARDS[c.k].tribe === d.tribe; }).length;
     if (hasEffect(key, 'fang') && o.hp <= A.fangRivalHP) s += A.fangBonus;
     if (hasEffect(key, 'heal') && p.hp <= A.healSelfHP) s += A.healBonus;
-    if ((hasEffect(key, 'draw') || hasEffect(key, 'rewind')) && state.round < RULES.meteorRound) s += A.drawPurgeBonus;
+    if ((hasEffect(key, 'draw') || hasEffect(key, 'rewind') || hasEffect(key, 'gather')) && state.round < RULES.meteorRound) s += A.drawPurgeBonus;
     return s;
   }
 

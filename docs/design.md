@@ -2,14 +2,14 @@
 
 Authoritative implementation specification. Stonefang Arena is a 5–7 minute, single-player deck-builder versus an AI. `RULES` in `game/engine.js` implements these values; all randomness uses the game's seeded RNG.
 
-## Next: Resources and Gathering (agreed 2026-11-29, not built yet)
+## Resources and Gathering (built 2026-11-29, Balance v1.6)
 
 - **Resource cards are objects only:** Amber Chips (starters) and Amber Shards (the only Resource in the shop). Tribe shops sell only Characters, Spells and Actions.
 - **Gather N** is a new effect on some Characters and Actions: put N **Amber Chips** into your hand. They're played in next turn's Buy phase and burn when used, like starter Chips.
 - Only Resource cards give Amber directly. Any other card that made Amber (base or Ally) Gathers instead.
 - Gathered Chips **count toward the hand cap of 7**, so they cost you draws next turn.
 - Gathering is a tribe trait: Emberkin gathers most, Thunderclaw least.
-- Next step: rework the card list to fit (no card-by-card work until then), then rebalance.
+- Built in v1.6: every tribe Resource became a Gather card (see the table).
 
 ## Setup
 
@@ -71,43 +71,43 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 ## Tribe identities
 
-- **Thunderclaw: all-out attack.** 6 Attack cards, 1 Action (Brachiosaurus), 1 Resource (Pteranodon). Weakness: little Amber or healing.
+- **Thunderclaw: all-out attack.** 7 Attack cards (Pteranodon Gathers 1), 1 Action (Brachiosaurus). Weakness: little Amber or healing.
 - **Emberkin: a blend.** 3 Resource, 2 Action, 3 Attack cards; the best economy and steady healing. Weakness: no big hitters.
 - **Chrononauts: actions that bend time.** 5 Action cards (draw, heal, Rewind) whose Ally bonuses add Strike; 2 Attack cards; 1 Resource. Weakness: few Attack cards.
 
 ## Card table
 
-Card numbers reflect Balance v1.5. “—” means no Ally bonus.
+Card numbers reflect Balance v1.6. “—” means no Ally bonus.
 
 | Card (internal id) | Tribe | Type | Cost | Base effect | Ally bonus |
 |---|---|---|---:|---|---|
 | Amber Chip (`chip`) | neutral | Resource | 0 | Amber 1 | — |
 | Bone Club (`club`) | neutral | Attack | 0 | Strike 1 | — |
 | Hatchling (`hatch`) | dino | Character | 0 | Strike 2 | — |
-| Fire Starter (`spark`) | ember | Resource | 0 | Amber 1 | — |
+| Fire Starter (`spark`) | ember | Action | 0 | Gather 1 | — |
 | Lost Traveler (`lost`) | chrono | Action | 0 | Heal 2, Draw 1 | — |
 | Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 | Strike 2 |
 | Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 2 |
-| Pteranodon (`ptera`) | dino | Resource | 1 | Amber 2 | Strike 2 |
+| Pteranodon (`ptera`) | dino | Character | 1 | Strike 1, Gather 1 | Strike 2 |
 | Dilophosaur (`dilo`) | dino | Character | 3 | Strike 3 | Draw 1 |
 | Triceratops (`trike`) | dino | Character | 3 | Strike 3 | Heal 2 |
 | Brachiosaurus (`brach`) | dino | Action | 4 | Heal 3, Draw 1 | Strike 2 |
 | Spinosaurus (`spino`) | dino | Character | 5 | Strike 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | Character | 7 | Strike 8 | Strike 3 |
-| Ember Shaman (`shaman`) | ember | Resource | 2 | Amber 2 | Heal 2 |
+| Ember Shaman (`shaman`) | ember | Action | 2 | Heal 1, Gather 1 | Heal 2 |
 | Cave Painter (`painter`) | ember | Action | 2 | Draw 2 | Strike 1 |
-| Bone Totem (`totem`) | ember | Resource | 3 | Amber 2 | Amber 1, Heal 1 |
-| Bow Hunter (`hunter`) | ember | Character | 3 | Strike 3 | Heal 1 |
+| Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Heal 2 |
+| Bow Hunter (`hunter`) | ember | Character | 3 | Strike 4 | Heal 1 |
 | Sabertooth Spirit (`saber`) | ember | Spell | 4 | Strike 4 | Heal 2 |
 | Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 5 | Strike 2 |
 | Storm Caller (`storm`) | ember | Action | 5 | Heal 2, Draw 1 | Strike 3 |
-| Elder of Flame (`elder`) | ember | Resource | 6 | Amber 4 | Heal 4 |
+| Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Strike 4 |
 | Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 2 | Draw 1 |
 | Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Strike 1 |
-| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 4 | Draw 1 |
+| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 3 | Draw 1 |
 | Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Strike 3 |
 | Paradox Weaver (`weaver`) | chrono | Action | 4 | Draw 2 | Rewind 1 |
-| Rift Opener (`rift`) | chrono | Resource | 5 | Amber 3 | Amber 2 |
+| Rift Opener (`rift`) | chrono | Action | 5 | Draw 1, Gather 2 | Gather 1 |
 | Hourglass Oracle (`oracle`) | chrono | Action | 5 | Heal 2, Draw 2 | Strike 3 |
 | Chrono Sage (`sage`) | chrono | Action | 6 | Draw 3 | Strike 4 |
 | Amber Shard (`shard`, unlimited) | neutral | Resource | 2 | Amber 2 | — |
@@ -121,6 +121,11 @@ Card numbers reflect Balance v1.5. “—” means no Ally bonus.
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+
+## Balance v1.6 (Gather)
+
+- Only Amber Chips and Amber Shards are Resources. Pteranodon, Fire Starter, Ember Shaman, Bone Totem, Elder of Flame and Rift Opener now Gather Amber Chips into the hand (see the table).
+- Retuned: Psi Lancer Strike 4 → 3, Bow Hunter Strike 3 → 4. 1000 games: Thunderclaw 50.7%, Emberkin 50.5%, Chrononauts 48.8%, median 8 rounds.
 
 ## Balance v1.5 (phases, card types, 4-slot market, shuffle every turn)
 

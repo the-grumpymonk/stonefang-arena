@@ -81,3 +81,10 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - **Art: GrokBot generates painterly art from `docs/card-art-prompts.md`.** Raw art is saved to `art/raw/<card-name>-art.png`, at 3:2 landscape with no text and no frame.
 - **The game draws the card frames and text in code.** Art goes in the art window only, so stats can change without regenerating images. Mockups with baked-in text, like `art/cards/scarred-tyrant-card.png`, are reference only.
 - **Tyrant King is renamed Scarred Tyrant** to match the first finished art. Its stats stay the same: cost 7, Fang 8, Ally +3 Fang.
+
+## 2026-11-29: Gather built; lore text; no-cost frames
+
+- Tribe Resources became Gather cards (Characters or Actions that put Amber Chips into your hand). Balance v1.6.
+- Card text box: type at the top, effect icons, then a line of lore. Rules live in the tap/hover popups.
+- Icons: one flat colour each with a black outline.
+- Cost-0 cards use the `frame-<tribe>-nocost` frames.

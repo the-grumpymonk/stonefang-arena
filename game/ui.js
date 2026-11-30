@@ -28,6 +28,7 @@ amber:'<svg viewBox="0 0 24 24"><polygon points="12,2.2 20.6,7.1 20.6,16.9 12,21
 fang:'<svg viewBox="0 0 24 24"><polygon points="12,2 14,8.2 20,5.6 16.9,11 22.4,13.5 16.2,14.8 18,21 12,17.2 6,21 7.8,14.8 1.6,13.5 7.1,11 4,5.6 10,8.2" fill="#c9603f" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
 heal:'<svg viewBox="0 0 24 24"><path d="M12 20.6C6.6 16.9 3 13.4 3 9.3A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.3c0 4.1-3.6 7.6-9 11.3z" fill="#7aa864" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 10.4v5M9.5 12.9h5" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
 draw:'<svg viewBox="0 0 24 24"><rect x="9.4" y="3" width="10.4" height="14.6" rx="1.6" transform="rotate(14 14.6 10.3)" fill="#7393bd" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><rect x="4" y="6" width="10.6" height="15" rx="1.6" fill="#7393bd" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
+gather:'<svg viewBox="0 0 24 24"><path d="M8.6 8.2 6.8 3.6h10.4l-1.8 4.6c2.9 1.6 5 4.6 5 8.2 0 3.3-2.6 5-8.4 5s-8.4-1.7-8.4-5c0-3.6 2.1-6.6 5-8.2z" fill="#c99a52" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M8.6 8.2h6.8M12 12.4l2.4 1.4v2.8L12 18l-2.4-1.4v-2.8z" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
 rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.2 0 1 0 7.4 7.8l2.3 2.3H3.2V3.6l2.1 2.1A9 9 0 0 1 12 3z" fill="#9a84b8" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 8.4V12l2.6 1.7" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
   };
 
@@ -46,7 +47,17 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     ptera: 'pteranodon',
     chip: 'amber-chip',
     club: 'bone-club',
-    shard: 'amber-chip'
+    shard: 'amber-chip',
+    compy: 'compy-swarm',
+    dilo: 'dilophosaur',
+    spino: 'spinosaurus',
+    painter: 'cave-painter',
+    totem: 'bone-totem',
+    hunter: 'bow-hunter',
+    mammoth: 'mammoth-rider',
+    storm: 'storm-caller',
+    elder: 'elder-of-flame',
+    drifter: 'rift-drifter'
   };
   var HUE = { compy:-15, raptor:-25, ptera:15, dilo:-35, trike:10, brach:25, spino:-10, rex:-45, painter:-10, totem:10, hunter:-15, saber:15, mammoth:-20, storm:20, elder:-5, drifter:20, seer:-20, lancer:40, anchor:-35, weaver:25, rift:-15, oracle:10, sage:-40 };
   var ORDER = R.effectOrder;
@@ -55,6 +66,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     fang: function (n) { return 'add <b>' + n + ' Strike</b> (hits the Rival when you attack)'; },
     heal: function (n) { return 'heal <b>' + n + '</b>'; },
     draw: function (n) { return 'draw <b>' + n + '</b> card' + (n > 1 ? 's' : ''); },
+    gather: function (n) { return '<b>gather ' + n + '</b> Amber Chip' + (n > 1 ? 's' : '') + ' into your hand'; },
     rewind: function (n) { return '<b>rewind ' + n + '</b>'; }
   };
 
@@ -92,7 +104,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       (ART[k] ? '<img data-art="' + ART[k] + '" data-k="a" src="' + artSrc(ART[k], ART_W, need * 0.89) + '" alt="" decoding="async" onerror="this.remove()">' : '');
     var fx = FRAME[d.tribe] && (!st || ART[k]);
     return '<div class="card f-' + d.tribe + (fx ? ' fx' : '') + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
-      (fx ? '<img class="fxo" data-art="' + FRAME[d.tribe] + '" data-k="f" src="' + artSrc(FRAME[d.tribe], FRAME_W, need) + '" alt="" decoding="sync">' : '') +
+      (fx ? '<img class="fxo" data-art="' + frameName(d) + '" data-k="f" src="' + artSrc(frameName(d), FRAME_W, need) + '" alt="" decoding="sync">' : '') +
       (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
       '<div class="nm"><span' + (d.name.length > 12 ? ' style="font-size:' + (0.92 * Math.max(0.68, 12 / d.name.length)).toFixed(2) + 'em"' : '') + '>' + d.name + '</span></div>' +
       '<div class="art">' + art + '</div>' +
@@ -133,6 +145,8 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     oracle: 'For her, the sand falls up.',
     sage: 'Has already read the last page.'
   };
+  // Cost-0 cards use the frame without a cost circle.
+  function frameName(d) { return FRAME[d.tribe] + (d.cost ? '' : '-nocost'); }
   function ruleText(k) { return LORE[k] || ''; }
   function typeName(k) { var d = C[k]; return d.sub ? cap(d.sub) : E.TYPE_NAME[d.ty]; }
   var PHASE_NAME = { buy: 'Buy', action: 'Action', attack: 'Attack' }, TYPE_PHASE = { res: 'Buy', act: 'Action', atk: 'Attack' };
@@ -143,6 +157,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       cap(ORDER.filter(function (x) { return d.e[x]; }).map(function (x) { return WORD[x](d.e[x]); }).join(', ')) + '.';
     if (d.al) h += '<div class="al">' + SIG[d.tribe].replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' <b>Ally</b> — once 2+ ' + T[d.tribe].name + ' cards are in your play area this turn: ' + ORDER.filter(function (x) { return d.al[x]; }).map(function (x) { return WORD[x](d.al[x]); }).join(', ') + '.</div>';
     if (d.e.rewind || (d.al && d.al.rewind)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Rewind: take a card you played this turn back into your hand, so you can play it again (not cards that Rewind).</div>';
+    if (d.e.gather || (d.al && d.al.gather)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Gather: the Amber Chips go into your hand. Play them in your next Buy phase.</div>';
     if (R.singleUse.indexOf(k) >= 0) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Single use: burns up for good once it is used.</div>';
     if (k === 'shard') h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Unlimited: always in stock, and kept in your deck.</div>';
     if (LORE[k]) h += '<div style="color:#c9b48f;font-size:12px;font-style:italic;margin-top:6px">“' + LORE[k] + '”</div>';
@@ -351,7 +366,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       else if (E.canBuy(S, 0) && m0.amber >= cheapest()) t = 'Spend your <b>' + m0.amber + ' Amber</b>: tap a glowing card to buy it. It goes to your hand.';
       else t = recap + 'Nothing to buy. Press <b>Finish Buying</b> to move on.';
     }
-    else if (ph === 'action') t = n ? 'Play <b>Action</b> cards: draw, heal, rewind. Then go to <b>Attack</b>.' : 'No Action cards left. Go to <b>Attack</b>.';
+    else if (ph === 'action') t = n ? 'Play <b>Action</b> cards: draw, heal, gather Amber, rewind. Then go to <b>Attack</b>.' : 'No Action cards left. Go to <b>Attack</b>.';
     else t = n ? 'Play <b>Characters</b> and <b>Spells</b> to build <b>Strike</b>, then press <b>Attack</b> to hit the Rival.' : (m0.fang ? 'Press <b>Attack for ' + m0.fang + '!</b> to hit the Rival.' : 'No Strike this turn. Press <b>Attack for 0!</b> to end your turn.') + ' Unplayed cards stay in your hand.';
     $('#coachT').innerHTML = t;
     $('#coach').classList.toggle('rival', !mine);
@@ -392,6 +407,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       else if (e.t === 'shuffle' && e.who === 0) pendingShuffle += e.n; // shown at the start of your next turn
       else if (e.t === 'turn' && e.who === 0 && pendingShuffle) { var pn = pendingShuffle; pendingShuffle = 0; later(delay, function () { shuffleFx(pn, '#discPile'); }); delay += 750; }
       else if (e.t === 'spend' && e.who === 0) spendFx(e);
+      else if (e.t === 'gather' && e.who === 0) toast('Gathered ' + e.n + ' Amber Chip' + (e.n > 1 ? 's' : '') + ' for next turn');
       else if (e.t === 'reshuffle' && e.who === 0) { var dd = delay; later(dd, function () { shuffleFx(e.n, e.t === 'shuffle' ? '#field' : '#discPile'); }); delay += 750; }
       else if (e.t === 'draw' && e.who === 0 && e.n > 0) { drawFx(e.n, delay); delay += 260 + e.n * 110; }
     });
@@ -661,7 +677,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
 
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>Each turn: <b>Buy</b> (Resources make Amber, buy one card), <b>Action</b> (draw, heal, rewind), <b>Attack</b>. Amber Chips and Bone Clubs burn up when used.</span></div>' +
+      '<div>' + IC.amber + '<span>Each turn: <b>Buy</b> (Amber Chips and Shards make Amber, buy one card), <b>Action</b> (draw, heal, gather, rewind), <b>Attack</b>. Gathered Chips arrive in your hand for next turn.</span></div>' +
       '<div>' + IC.fang + '<span><b>Strike</b> hits the Rival when you <b>Attack</b> at the end of your turn. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> two cards of one tribe in play unlock their bonuses.</span></div>' +
       '<div><span class="met">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> hits whoever starts a turn, harder each round.</span></div>';
