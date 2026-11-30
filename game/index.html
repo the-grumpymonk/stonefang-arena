@@ -42,7 +42,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 #market .scroll{display:flex;gap:6px;overflow-x:auto;padding:2px 4px 6px;scrollbar-width:none;font-size:calc(min(10.5px,(100vw - 40px)/35))}
 #market .scroll::-webkit-scrollbar{display:none}
 #field{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:14px;background:radial-gradient(ellipse at 50% 120%,rgba(245,183,47,.08),transparent 70%),rgba(0,0,0,.25);border:1px dashed rgba(255,255,255,.07);padding:7px 6px 6px}
-.playrow{flex:1;display:flex;align-items:center;justify-content:center;font-size:calc(min(7.6px,(100vw - 40px)/46));padding:0 1.6em;min-height:90px}
+.playrow{flex:1;display:flex;align-items:center;justify-content:safe center;font-size:calc(min(7.6px,(100vw - 40px)/46));padding:0 1.6em;min-height:90px}
 .playrow .card{margin-left:-2.6em}
 .playrow .card:first-child{margin-left:0}
 .playrow .empty{font-size:12px;color:#6b5c4c;font-style:italic}
@@ -168,7 +168,7 @@ html.desk #oppPlay{font-size:8.6px;min-height:calc(8.6px*15.6)}
 #play.mk .card,#play.mk .card:first-child{margin:0 .3em}
 #play.mk{min-width:0;padding:0 .4em}
 #play.mk .slot{width:10em;height:15em;margin:0 .3em;border-radius:.8em;border:1px dashed rgba(255,255,255,.12)}
-html.desk #play.mk{font-size:13px}
+html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z) - 605px) / 15.6)}
 #hand .card.sel{transform:translateY(-1.8em);filter:drop-shadow(0 0 .5em rgba(255,213,114,.9)) drop-shadow(0 .3em .4em rgba(0,0,0,.6));cursor:pointer}
 #hand .card.sel.locked{cursor:default}
 .flyb{position:fixed;z-index:76;pointer-events:none;border-radius:6px;background:url(art/card-back-sm.webp) center/cover #2a1708;border:2px solid #d6a548;box-shadow:0 4px 10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.4,0,.2,1)}
