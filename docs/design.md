@@ -1,56 +1,62 @@
-# Stonefang Arena — *Primordial* v1 Rules
+# Stonefang Arena — *Primordial* v2 Rules
 
-Authoritative implementation specification. Stonefang Arena is a 5–7 minute, single-player deck-builder versus an AI. `RULES` in `game/engine.js` implements these values; all randomness uses the game's seeded RNG.
-
-## Resources and Gathering (built 2026-11-29, Balance v1.6)
-
-- **Resource cards are objects only:** Amber Chips (starters) and Amber Shards (the only Resource in the shop). Tribe shops sell only Characters, Spells and Actions.
-- **Gather N** is a new effect on some Characters and Actions: put N **Amber Chips** into your hand. They're played in next turn's Buy phase and burn when used, like starter Chips.
-- Only Resource cards give Amber directly. Any other card that made Amber (base or Ally) Gathers instead.
-- Gathered Chips **count toward the hand cap of 7**, so they cost you draws next turn.
-- Gathering is a tribe trait: Emberkin gathers most, Thunderclaw least.
-- Built in v1.6: every tribe Resource became a Gather card (see the table).
+Authoritative implementation specification. Stonefang Arena is a short single-player deck-builder versus an AI. `RULES` in `game/engine.js` implements these values; all randomness uses the game's seeded RNG.
 
 ## Setup
 
 - Each player begins at **38 HP** (and can never heal above 38).
 - The human chooses Thunderclaw, Emberkin, or Chrononauts. The AI's tribe is chosen uniformly from the other two by seeded RNG.
-- Each player's starting deck is **8 Amber Chips, 4 Bone Clubs**, and that tribe's signature card: Hatchling, Fire Starter, or Lost Traveler. Shuffle each 13-card deck with seeded RNG.
-- A **seeded coin flip** chooses the first player. The first player draws **3** on that first turn; the second player draws **4** on their first turn; every later turn draws **3**, never taking a hand above **7**.
-- Each player has their **own Trading Grounds** of **4 slots**, built only from their own tribe's market cards: every cost 1–2 card has 3 copies, every cost 3–4 card has 2, and every cost 5+ card has 1. Amber Shards are a separate unlimited pile open to both.
+- **No starting deck.** Each player starts with an empty deck and hand and **5 Amber** in their bowl. Every card is bought.
+- A **seeded coin flip** chooses the first player.
+- Each player has their **own Trading Grounds** of **4 slots**, built only from their own tribe's market cards: every cost 1–2 card has 3 copies, every cost 3–4 card has 2, and every cost 5+ card has 1. A 5th slot always offers the tribe's **signature card** (unlimited, cost 1).
+
+## The Amber bowl
+
+- Amber is not a card. It's gems in your **bowl**, which holds at most **10**; any extra spills and is lost.
+- Unspent Amber **carries over** between turns, so you can save up for a pricier card.
+- **+1 Amber** at the start of each of your turns, from your second turn on.
+- **Gather N** adds N Amber to your bowl right away.
 
 ## Card types
 
-- **Resource** cards make Amber. They are played in the **Buy** phase.
-- **Action** cards draw, heal and rewind. They are played in the **Action** phase.
-- **Attack** cards add Strike. They are played in the **Attack** phase, and are labeled **Character** or **Spell** (labels only for now; Bone Club is just "Attack").
-- A card's base effect always matches its type. Ally bonuses can be any effect.
-- **Single use:** Amber Chips and Bone Clubs burn up for good at the end of the turn they are played.
+- **Action** cards draw, heal, gather and rewind. They are played in the **Action** phase.
+- **Attack** cards add Strike (some also Gather). They are played in the **Attack** phase, and are labeled **Character** or **Spell** (labels only).
+- Ally bonuses can be any effect.
+
+## Tribe rules (play limits)
+
+Each tribe may play only so many cards per turn. Unplayed cards stay in hand for later turns. A card returned by Rewind replays without using a play; a taken-back card gives its play back.
+
+| Tribe | Actions per turn | Attacks per turn |
+|---|---:|---:|
+| Thunderclaw | 1 | 2 |
+| Emberkin | 2 | 2 |
+| Chrononauts | 3 | 3 |
 
 ## Terms and card resolution
 
-- **Amber** is turn-only buying power. **Strike** is turn-only damage; it hits at End Turn. (The internal Strike field is called `fang`.)
+- **Strike** is turn-only damage; it hits at End Turn. (The internal Strike field is called `fang`; the bowl is `amber`.)
 - **Draw N:** move up to N cards from deck to hand. If the deck is empty, shuffle the discard into a new deck first. If both are empty, draw fewer.
 - **Heal N:** add up to N HP, capped at 38.
-- **Rewind N:** choose a card you played this turn and take it back into your hand, so you can play it again. Cards that have Rewind themselves (base or Ally) are not eligible, so it cannot loop. No eligible card: nothing happens.
-- When a card is played, resolve its base effects in the order Amber, Strike, Heal, Draw, Rewind, then any newly enabled Ally effects in that order.
+- **Rewind N:** choose a card you played this turn and take it back into your hand, so you can play it again (free of the play limit). Cards that have Rewind themselves are not eligible. No eligible card: nothing happens.
+- When a card is played, resolve its base effects in the order Strike, Heal, Draw, Gather, Rewind, then any newly enabled Ally effects in that order.
 
 ## Turn sequence
 
 1. Round and meteor: a round is one turn by each player. From round 8, the active player takes meteor damage of `round − 7` before drawing.
-2. Draw 3, but stop at a hand of 7 (kept cards count).
-3. **① Buy phase:** play Resource cards for Amber, then buy **one** card (market or Amber Shard). The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). When the Buy phase ends, played Resources leave play: Amber Chips burn, others go to the discard. They still count toward Ally for the rest of the turn.
-4. **② Action phase:** play Action cards. Skipped automatically if you have no Action cards.
-5. **③ Attack phase:** play Attack cards (Characters and Spells).
-6. **End Turn** (legal in any phase): your total Strike hits the Rival. Played Amber Chips and Bone Clubs burn; other played cards go to the discard; then the **whole discard pile is shuffled back into the deck**. Unplayed cards stay in hand. Amber, Strike, Ally markers and the buy reset.
+2. Amber income (+1, from your second turn), then draw 3, but stop at a hand of 7 (kept cards count).
+3. **① Buy phase:** buy **one** card (market or signature) with Amber from your bowl, or save. The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). No cards are played in this phase.
+4. **② Action phase:** play Action cards, up to your tribe's limit. Skipped automatically if you can't play any. When it ends, played Action cards go to the discard (they still count toward Ally this turn).
+5. **③ Attack phase:** play Attack cards, up to your tribe's limit.
+6. **End Turn** ("Attack for N!"): your total Strike hits the Rival. Played cards go to the discard; then the **whole discard pile is shuffled back into the deck**. Unplayed cards stay in hand. Amber stays in the bowl; Strike, Ally markers, plays and the buy reset.
 
 ## Ally
 
-- A non-Neutral card's Ally bonus fires once there are at least two cards of its tribe in your play area this turn, at most once per card per turn. Cards stay in play across phases, so a Buy-phase Resource can pair with an Attack-phase card.
+- A card's Ally bonus fires once there are at least two cards of its tribe in your play area this turn (including Actions cleared at the end of the Action phase), at most once per card per turn.
 
 ## Take-back
 
-- Within a phase you may return a played card to your hand; its effects are recomputed. Changing phase, buying, drawing or rewinding locks every card in play. In the Buy phase, played Resources stay shown in your hand, raised; tap one to take it back.
+- Within a phase you may return a played card to your hand; its effects are recomputed. Changing phase, buying, drawing, gathering or rewinding locks every card in play.
 
 ## End conditions
 
@@ -58,34 +64,29 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 ## Enforced rules (testable)
 
-- [x] HP 38; healing capped at 38; starting deck 8 Chips, 4 Clubs, 1 signature.
-- [x] Seeded first player; draws 3 / 4 / then 3 up to a hand of 7.
-- [x] Three phases; a card can only be played in its type's phase; Action phase skipped with no Action cards.
-- [x] One buy per turn, Buy phase only; the bought card goes to hand and ends the Buy phase.
-- [x] Played Chips and Clubs burn; every End Turn shuffles the discard back into the deck.
-- [x] End Turn legal in any phase; unplayed cards stay in hand.
-- [x] Own-tribe market of 4; supply count from cost; bought slot refills.
-- [x] Ally once per card per turn after a same-tribe pair; Neutral never participates.
+- [x] HP 38; no starting deck; 5 Amber to start.
+- [x] Bowl: +1 from the second turn, carries over, capped at 10; Gather adds right away.
+- [x] Nothing is played in Buy; Actions only in Action, Attacks only in Attack; an empty Action phase is skipped.
+- [x] One buy per turn; the bought card goes to hand; the signature card is always in stock.
+- [x] Per-tribe play limits; Rewind replays are free; take-back returns the play.
+- [x] Played Actions clear to the discard when the Action phase ends and still count for Ally.
+- [x] Every End Turn shuffles the discard back into the deck; unplayed cards stay in hand.
 - [x] Rewind takes a card played this turn (not a Rewind card) back to hand; none eligible is a no-op.
 - [x] Meteor from round 8 at 1, +1 per round; simultaneous 0 HP is a draw.
 
 ## Tribe identities
 
-- **Thunderclaw: all-out attack.** 7 Attack cards (Pteranodon Gathers 1), 1 Action (Brachiosaurus). Weakness: little Amber or healing.
-- **Emberkin: a blend.** 3 Resource, 2 Action, 3 Attack cards; the best economy and steady healing. Weakness: no big hitters.
-- **Chrononauts: actions that bend time.** 5 Action cards (draw, heal, Rewind) whose Ally bonuses add Strike; 2 Attack cards; 1 Resource. Weakness: few Attack cards.
+- **Thunderclaw: all-out attack.** Huge hitters for little Amber, but plays the fewest cards a turn (1 Action, 2 Attacks).
+- **Emberkin: a bit of everything.** Gather, healing and solid attacks (2 Actions, 2 Attacks). No huge hitters.
+- **Chrononauts: actions that bend time.** Plays the most cards a turn (3 Actions, 3 Attacks), with Draw, Rewind and Ally Strike. Mostly small attacks.
 
 ## Card table
 
-Card numbers reflect Balance v1.6. “—” means no Ally bonus.
+Card numbers reflect Balance v2. “—” means no Ally bonus.
 
 | Card (internal id) | Tribe | Type | Cost | Base effect | Ally bonus |
 |---|---|---|---:|---|---|
-| Amber Chip (`chip`) | neutral | Resource | 0 | Amber 1 | — |
-| Bone Club (`club`) | neutral | Attack | 0 | Strike 1 | — |
-| Hatchling (`hatch`) | dino | Character | 0 | Strike 2 | — |
-| Fire Starter (`spark`) | ember | Action | 0 | Gather 1 | — |
-| Lost Traveler (`lost`) | chrono | Action | 0 | Heal 2, Draw 1 | — |
+| Hatchling (`hatch`) · signature | dino | Character | 1 | Strike 2 | — |
 | Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 | Strike 2 |
 | Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 2 |
 | Pteranodon (`ptera`) | dino | Character | 1 | Strike 1, Gather 1 | Strike 2 |
@@ -94,40 +95,48 @@ Card numbers reflect Balance v1.6. “—” means no Ally bonus.
 | Brachiosaurus (`brach`) | dino | Action | 4 | Heal 3, Draw 1 | Strike 2 |
 | Spinosaurus (`spino`) | dino | Character | 5 | Strike 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | Character | 7 | Strike 8 | Strike 3 |
+| Fire Starter (`spark`) · signature | ember | Action | 1 | Gather 1 | — |
 | Ember Shaman (`shaman`) | ember | Action | 2 | Heal 1, Gather 1 | Heal 2 |
 | Cave Painter (`painter`) | ember | Action | 2 | Draw 2 | Strike 1 |
 | Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Heal 2 |
 | Bow Hunter (`hunter`) | ember | Character | 3 | Strike 4 | Heal 1 |
-| Sabertooth Spirit (`saber`) | ember | Spell | 4 | Strike 4 | Heal 2 |
-| Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 5 | Strike 2 |
+| Sabertooth Spirit (`saber`) | ember | Spell | 4 | Strike 3 | Heal 2 |
+| Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 4 | Strike 2 |
 | Storm Caller (`storm`) | ember | Action | 5 | Heal 2, Draw 1 | Strike 3 |
 | Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Strike 4 |
-| Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 2 | Draw 1 |
+| Lost Traveler (`lost`) · signature | chrono | Action | 1 | Heal 2, Draw 1 | — |
+| Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 3 | Draw 1 |
 | Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Strike 1 |
-| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 3 | Draw 1 |
+| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 5 | Draw 1 |
 | Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Strike 3 |
 | Paradox Weaver (`weaver`) | chrono | Action | 4 | Draw 2 | Rewind 1 |
 | Rift Opener (`rift`) | chrono | Action | 5 | Draw 1, Gather 2 | Gather 1 |
 | Hourglass Oracle (`oracle`) | chrono | Action | 5 | Heal 2, Draw 2 | Strike 3 |
 | Chrono Sage (`sage`) | chrono | Action | 6 | Draw 3 | Strike 4 |
-| Amber Shard (`shard`, unlimited) | neutral | Resource | 2 | Amber 2 | — |
 
 ## AI opponent
 
-- The AI plays every card it can in each phase, left to right. In the Buy phase it then makes its one buy; then it moves to the next phase, and ends its turn after the Attack phase. Its Rewind takes the priciest eligible card it can replay in the current phase (otherwise the priciest eligible card).
-- For each affordable market card, score: `cost × 2`, +4 for its own tribe, +0.5 per owned card of that tribe, +3 for Strike when the rival has 10 HP or less, +3 for Heal when the AI has 12 HP or less, and +2 for Draw or Rewind before round 8. Buy the highest score; seeded RNG breaks ties.
-- Buy an Amber Shard only when no market card is affordable and it has at least 2 Amber. Then End Turn.
+- Each phase, the AI plays its best playable card (cost, Strike, Gather, Draw, Rewind, Ally potential) until it hits its limit, then moves on; it ends its turn after the Attack phase. Its Rewind takes the priciest eligible card it can replay in the current phase.
+- Buying: for each market card and the signature card, score `cost × 2`, +4 own tribe, +0.5 per owned card of that tribe, +3 Strike when the rival is at 10 HP or less, +3 Heal when the AI is at 12 HP or less, +2 Draw/Rewind/Gather before round 8. It buys the best affordable card, but **saves** when the best card in the shop is out of reach now, affordable next turn, worth 4+ more, and it already owns 4+ cards.
 
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
 
-## Balance v1.6 (Gather)
+## Balance v2 (Amber bowl, no starting deck, tribe play limits)
+
+- Amber Chip, Bone Club and Amber Shard removed; signature cards cost 1 and are always in stock.
+- Starting Amber 5 (10 let you buy Scarred Tyrant on turn 1; games ended in 5–6 rounds).
+- One shared limit broke Chrononauts (1 Action/turn: 3% wins), so limits are per tribe. Thunderclaw at 3 Attacks won ~68% even with nerfs, so it gets 2.
+- Rift Drifter Strike 2 → 3, Psi Lancer 3 → 5, Mammoth Rider 5 → 4, Sabertooth Spirit 4 → 3.
+- 1000 games per matchup: Thunderclaw 48.7%, Emberkin 49.5%, Chrononauts 51.8%; median 9 rounds.
+
+## Balance v1.6 (Gather) *(superseded)*
 
 - Only Amber Chips and Amber Shards are Resources. Pteranodon, Fire Starter, Ember Shaman, Bone Totem, Elder of Flame and Rift Opener now Gather Amber Chips into the hand (see the table).
 - Retuned: Psi Lancer Strike 4 → 3, Bow Hunter Strike 3 → 4. 1000 games: Thunderclaw 50.7%, Emberkin 50.5%, Chrononauts 48.8%, median 8 rounds.
 
-## Balance v1.5 (phases, card types, 4-slot market, shuffle every turn)
+## Balance v1.5 (phases, card types, 4-slot market, shuffle every turn) *(superseded)*
 
 - Every card got a type (see the table). Pteranodon is now a Resource (cost 1, Amber 2); Raptor Pack cost 1; Hatchling Strike 2; Fire Starter Amber 1; Bow Hunter Strike 3.
 - Then spent Resources leaving play pushed Emberkin to 61%; Storm Caller Draw 2 → 1, Psi Lancer Strike 3 → 4, Pteranodon Ally Strike 1 → 2.

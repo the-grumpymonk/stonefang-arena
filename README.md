@@ -6,11 +6,11 @@ A prehistoric deck-builder for mobile and desktop browsers: **Thunderclaw** dino
 Open `game/index.html` in a browser — no server, no install, works offline from `file://`.
 Play online: https://the-grumpymonk.github.io/stonefang-arena/
 
-1. Pick a tribe. A coin flip decides who goes first.
-2. **Buy:** play Resource cards for **Amber**, then buy one card from your **Trading Grounds**. It goes to your hand.
-3. **Action:** play Action cards to draw, heal or **Rewind** (replay a card).
-4. **Attack:** play Characters and Spells for **Strike**. **End Turn** and your Strike hits the Rival.
-5. Amber Chips and Bone Clubs burn up when used. Your discards shuffle back into your deck every turn. Two cards of the same tribe in play unlock each one's **Ally** bonus.
+1. Pick a tribe. Each tribe has its own rules for how many Actions and Attacks it can play a turn. A coin flip decides who goes first.
+2. You start with **no deck** and **5 Amber** in your bowl (+1 each turn, max 10; unspent Amber carries over).
+3. **Buy:** buy one card from your **Trading Grounds** (or save up). It goes to your hand.
+4. **Action:** play Action cards to draw, heal, **Gather** Amber or **Rewind** (replay a card).
+5. **Attack:** play Characters and Spells for **Strike**, then **Attack** and your Strike hits the Rival. Cards you don't play stay in your hand. Your discards shuffle back into your deck every turn, and two cards of the same tribe in play unlock each one's **Ally** bonus.
 6. From round 8 a **meteor** hits whoever starts a turn, harder each round. First to 0 HP is extinct.
 
 URL options for testing: `?seed=N` (repeatable game), `?autoplay=1&tribe=ember` (AI plays both sides to the end).

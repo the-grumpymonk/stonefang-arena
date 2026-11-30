@@ -81,20 +81,17 @@ test('human buy -> action -> attack -> end through click handlers without errors
     const S = H.state, E = H.engine;
     if (S.turn === 1) { E.endTurn(S, 1); }
     const me = S.players[0];
-    me.hand = [E.makeCard(S, 'chip'), E.makeCard(S, 'chip'), E.makeCard(S, 'seer'), E.makeCard(S, 'lancer'), E.makeCard(S, 'lost')];
-    // Buy phase: an Action card is refused, Resources play
-    click(target('hd', { i: '2' }));
-    assert.equal(me.play.length, 0, 'Action card refused in the Buy phase');
-    click(target('hd', { i: '0' })); click(target('hd', { i: '0' }));
-    assert.equal(me.amber, 2);
-    // a selected resource can be tapped again to take it back
-    click(target('sel', { id: String(me.play[1].id) }));
-    assert.equal(me.amber, 1);
-    click(target('hd', { i: me.hand.findIndex(c => c.k === 'chip') + '' }));
+    me.hand = [E.makeCard(S, 'seer'), E.makeCard(S, 'lancer'), E.makeCard(S, 'lost')];
+    me.amber = 5;
+    assert.match(els['#pools'].innerHTML, /bowl/);
+    // Buy phase: no cards play; buy the signature card from the always-in-stock slot
+    click(target('hd', { i: '0' }));
+    assert.equal(me.play.length, 0, 'nothing is played in the Buy phase');
     click(target('buy', { i: '-1' }));
     if (me.bought) bought++;
+    assert.equal(me.amber, 5 - E.RULES.sigCost);
+    assert.ok(me.hand.some(c => c.k === 'lost' && me.hand.filter(x => x.k === 'lost').length === 2), 'bought card is in hand');
     assert.equal(S.phase, 'action', 'buying ends the Buy phase');
-    assert.ok(!me.play.some(c => E.CARDS[c.k].ty === 'res'), 'spent Resources left play');
     click(target('buy', { i: '-1' }));
     assert.equal(me.bought, 1, 'second buy refused');
     // Action phase: play Lost Traveler, then the Seer rewinds it
@@ -110,6 +107,7 @@ test('human buy -> action -> attack -> end through click handlers without errors
     }
     click(target('x', {}, 'endTurn'));
     assert.equal(S.phase, 'attack');
+    assert.ok(!me.play.some(c => E.CARDS[c.k].ty === 'act'), 'Action cards cleared from play');
     click(target('hd', { i: me.hand.findIndex(c => c.k === 'lancer') + '' }));
     assert.ok(me.fang >= 3);
     click(target('x', {}, 'endTurn'));

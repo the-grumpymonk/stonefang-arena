@@ -88,3 +88,11 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - Card text box: type at the top, effect icons, then a line of lore. Rules live in the tap/hover popups.
 - Icons: one flat colour each with a black outline.
 - Cost-0 cards use the `frame-<tribe>-nocost` frames.
+
+## 2026-11-30: Amber bowl, no starting deck, tribe play limits (Balance v2)
+
+- Problem: late hands filled with Amber cards with nothing to spend them on, and turns were "dump your whole hand".
+- Amber is gems in a bowl, not cards: start with 5, +1 each turn, carries over, max 10. Gather adds to the bowl.
+- No starting deck: every card is bought. One buy per turn, to hand. The signature card is always in stock for 1.
+- Play limits per tribe (the tribe's special rules, shown on the selection screen): Thunderclaw 1 Action / 2 Attacks, Emberkin 2 / 2, Chrononauts 3 / 3. A single shared limit made Chrononauts unwinnable.
+- Action cards clear to the discard when the Action phase ends. The deck only nudges when you draw.

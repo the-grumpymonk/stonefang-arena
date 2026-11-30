@@ -52,6 +52,13 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 .pool b{font:900 20px/1 var(--fd)}
 .pool small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#a8937a}
 .pool.pop{animation:pop .35s}
+.pool.bowl{flex-wrap:wrap;justify-content:center;row-gap:3px;max-width:150px}
+.bowl .gems{flex-basis:100%;display:flex;justify-content:center;gap:2px}
+.bowl .gems i{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:rgba(0,0,0,.5);border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(211,154,69,.25)}
+.bowl .gems i.on{background:#d39a45;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.gemct{display:flex;align-items:center;gap:3px;margin-right:8px;opacity:.9}
+.gemct svg{width:15px;height:15px}
+.gemct b{font:800 15px/1 var(--fd)}
 @keyframes pop{50%{transform:scale(1.18)}}
 .meteor{font-size:10.5px;color:#d9b38c;display:flex;gap:4px;align-items:center}
 .meteor.live{color:#ff8a5c;font-weight:800}
@@ -172,8 +179,8 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 #hand .card.sel{transform:translateY(-1.8em);filter:drop-shadow(0 0 .5em rgba(255,213,114,.9)) drop-shadow(0 .3em .4em rgba(0,0,0,.6));cursor:pointer}
 #hand .card.sel.locked{cursor:default}
 .flyb{position:fixed;z-index:76;pointer-events:none;border-radius:6px;background:url(art/card-back-120.webp) center/cover #2a1708;border:2px solid #d6a548;box-shadow:0 4px 10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.4,0,.2,1)}
-#deckPile.riffle .stk{animation:riffle .5s}
-@keyframes riffle{20%{transform:rotate(-7deg) translateX(-3px)}45%{transform:rotate(6deg) translateX(3px)}70%{transform:rotate(-3deg)}}
+#deckPile.nudge .stk{animation:nudge .22s ease-out}
+@keyframes nudge{50%{transform:translateY(-3px)}}
 .card.cant{opacity:.62;filter:grayscale(.35) drop-shadow(0 .25em .35em rgba(0,0,0,.55))}
 .rim{position:absolute;inset:0;padding:.3em;background:var(--rim)}
 .frame{position:relative;height:100%;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
@@ -313,6 +320,12 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 .tinfo small{font-size:clamp(9px,2.3vw,12px);color:#e6d6bd;line-height:1.3}
 .sw{display:flex;flex-direction:column;gap:1px;margin-top:3px;font-size:clamp(8.5px,2.1vw,11px);line-height:1.25}
 .sw .up{color:#a8e68a}.sw .dn{color:#e8977a}
+.trules{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:6px;padding:4px 6px 5px;border-radius:8px;background:rgba(0,0,0,.4);border:1px solid rgba(232,214,176,.25);font-size:clamp(9px,2.2vw,12px)}
+.trules small{flex-basis:100%;text-align:center;font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:#c9b48f}
+.trules span{display:inline-flex;align-items:center;gap:3px;color:#f1e4c8}
+.trules svg{width:1.25em;height:1.25em}
+.trules i{font:normal 800 1.15em/1 var(--fd);color:#fff}
+@media (max-width:600px){.tribe .sw{display:none}.trules{margin-top:3px;padding:3px 2px;gap:1px 5px}.trules small{display:none}.trules span{font-size:0}.trules i{font-size:13px}.trules svg{width:13px;height:13px}}
 .howto{opacity:.72;max-width:620px;margin:0 auto}
 .howto .rules{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:11.5px;margin-bottom:0}
 .howto .rules div{padding:6px 8px}

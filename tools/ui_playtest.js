@@ -6,7 +6,9 @@ const ud=fs.mkdtempSync(require('os').tmpdir()+'/sf-cdp.');
 const PORT=9300+Math.floor(Math.random()*600);
 const ch=spawn('chromium',['--headless=new','--no-sandbox','--disable-gpu','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-port='+PORT,'--user-data-dir='+ud,'--window-size=430,900','about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-process.on('SIGTERM',()=>{try{ch.kill()}catch{};process.exit(2)});
+const clean=()=>{try{ch.kill()}catch{};try{fs.rmSync(ud,{recursive:true,force:true})}catch{}};
+process.on('exit',clean);
+process.on('SIGTERM',()=>{clean();process.exit(2)});
 (async()=>{
  let tgt;for(let i=0;i<50&&!tgt;i++){await sleep(200);try{tgt=(await (await fetch('http://127.0.0.1:'+PORT+'/json')).json()).find(t=>t.type==='page')}catch{}}
  const ws=new WebSocket(tgt.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
@@ -35,10 +37,10 @@ process.on('SIGTERM',()=>{try{ch.kill()}catch{};process.exit(2)});
   rivalSteps=0;
   if(!shotMid&&st.round>=4){await shot(out+'-mid.png');shotMid=true;log.push('mid '+JSON.stringify(st))}
   if(st.hand>0&&st.pa){await ev(`(()=>{const S=window.__stonefang.state,E=window.__stonefang.engine;const i=S.players[0].hand.findIndex(c=>E.cardPlayable(S,c));document.querySelector('#hand [data-act=hd][data-i="'+i+'"]').click()})()`);continue}
-  // buy: most expensive affordable market card, else shard, else end
+  // buy: most expensive affordable market card, else the signature card, else end
   const b=await ev(`(()=>{const S=window.__stonefang.state,E=window.__stonefang.engine;if(!E.canBuy(S,0))return false;const a=S.players[0].amber;let best=-2,bc=-1;
     S.players[0].market.forEach((m,i)=>{if(m&&E.CARDS[m.k].cost<=a&&E.CARDS[m.k].cost>bc){bc=E.CARDS[m.k].cost;best=i}});
-    if(best<0&&a>=E.RULES.shardCost)best=-1; if(best===-2)return false;
+    if(best<0&&a>=E.RULES.sigCost)best=-1; if(best===-2)return false;
     document.querySelector('[data-act=mk][data-i="'+best+'"]').click();const btn=document.querySelector('#sheetBtns [data-act=buy]');if(!btn||btn.disabled){document.querySelector('[data-act=close]').click();return false}btn.click();return true})()`);
   if(b){continue}
   if(st.et){await ev(`document.querySelector('#endTurn').click()`)}
