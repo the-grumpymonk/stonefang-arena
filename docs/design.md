@@ -30,7 +30,7 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 1. Round and meteor: a round is one turn by each player. From round 8, the active player takes meteor damage of `round − 7` before drawing.
 2. Draw 3, but stop at a hand of 7 (kept cards count).
-3. **① Buy phase:** play Resource cards for Amber, then buy **one** card (market or Amber Shard). The bought card goes to your **hand**, and buying ends the Buy phase. You may also skip buying.
+3. **① Buy phase:** play Resource cards for Amber, then buy **one** card (market or Amber Shard). The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). When the Buy phase ends, played Resources leave play: Amber Chips burn, others go to the discard. They still count toward Ally for the rest of the turn.
 4. **② Action phase:** play Action cards. Skipped automatically if you have no Action cards.
 5. **③ Attack phase:** play Attack cards (Characters and Spells).
 6. **End Turn** (legal in any phase): your total Strike hits the Rival. Played Amber Chips and Bone Clubs burn; other played cards go to the discard; then the **whole discard pile is shuffled back into the deck**. Unplayed cards stay in hand. Amber, Strike, Ally markers and the buy reset.
@@ -79,7 +79,7 @@ Card numbers reflect Balance v1.5. “—” means no Ally bonus.
 | Lost Traveler (`lost`) | chrono | Action | 0 | Heal 2, Draw 1 | — |
 | Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 | Strike 2 |
 | Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 2 |
-| Pteranodon (`ptera`) | dino | Resource | 1 | Amber 2 | Strike 1 |
+| Pteranodon (`ptera`) | dino | Resource | 1 | Amber 2 | Strike 2 |
 | Dilophosaur (`dilo`) | dino | Character | 3 | Strike 3 | Draw 1 |
 | Triceratops (`trike`) | dino | Character | 3 | Strike 3 | Heal 2 |
 | Brachiosaurus (`brach`) | dino | Action | 4 | Heal 3, Draw 1 | Strike 2 |
@@ -91,11 +91,11 @@ Card numbers reflect Balance v1.5. “—” means no Ally bonus.
 | Bow Hunter (`hunter`) | ember | Character | 3 | Strike 3 | Heal 1 |
 | Sabertooth Spirit (`saber`) | ember | Spell | 4 | Strike 4 | Heal 2 |
 | Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 5 | Strike 2 |
-| Storm Caller (`storm`) | ember | Action | 5 | Heal 2, Draw 2 | Strike 3 |
+| Storm Caller (`storm`) | ember | Action | 5 | Heal 2, Draw 1 | Strike 3 |
 | Elder of Flame (`elder`) | ember | Resource | 6 | Amber 4 | Heal 4 |
 | Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 2 | Draw 1 |
 | Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Strike 1 |
-| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 3 | Draw 1 |
+| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 4 | Draw 1 |
 | Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Strike 3 |
 | Paradox Weaver (`weaver`) | chrono | Action | 4 | Draw 2 | Rewind 1 |
 | Rift Opener (`rift`) | chrono | Resource | 5 | Amber 3 | Amber 2 |
@@ -116,7 +116,8 @@ This is original primal-science-fantasy, not a Magic: The Gathering template. Ca
 ## Balance v1.5 (phases, card types, 4-slot market, shuffle every turn)
 
 - Every card got a type (see the table). Pteranodon is now a Resource (cost 1, Amber 2); Raptor Pack cost 1; Hatchling Strike 2; Fire Starter Amber 1; Bow Hunter Strike 3.
-- 1000 games per matchup: Thunderclaw 50.2%, Emberkin 49.8%, Chrononauts 50.0%; median 8 rounds.
+- Then spent Resources leaving play pushed Emberkin to 61%; Storm Caller Draw 2 → 1, Psi Lancer Strike 3 → 4, Pteranodon Ally Strike 1 → 2.
+- 1000 games per matchup: Thunderclaw 51.5%, Emberkin 50.9%, Chrononauts 47.6%; median 8 rounds.
 
 ## Balance v1.4 (single-use starters, one buy into play, Rewind) *(superseded)*
 

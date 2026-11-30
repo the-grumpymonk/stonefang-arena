@@ -149,7 +149,21 @@ html.desk .pile{font-size:12px}
 .card.enter{animation:enter .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes enter{from{transform:translateY(1.5em) scale(.85);opacity:0}}
 .card.enter{animation-fill-mode:backwards}
-#market.gone{display:none}
+#oppRow{display:flex;align-items:center;gap:6px;min-height:0}
+#oppRow .pile{font-size:6.5px}
+html.desk #oppRow .pile{font-size:8.5px}
+#oppPlay{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font-size:calc(min(6.4px,(100vw - 40px)/60));min-height:calc(min(6.4px,(100vw - 40px)/60)*15.4);border-radius:12px;background:rgba(126,240,255,.03);border:1px dashed rgba(126,240,255,.12)}
+html.desk #oppPlay{font-size:8.6px;min-height:calc(8.6px*15.6)}
+#oppPlay .card{margin-left:-2.4em}#oppPlay .card:first-child{margin-left:0}
+#oppPlay .empty{font-size:11px;color:#5d6b70;font-style:italic}
+.card.deal{animation:deal .45s cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes deal{from{transform:translateY(-3em) rotateZ(-6deg) scale(.6);opacity:0}}
+.ghostout{pointer-events:none;z-index:70;display:flex;align-items:center;justify-content:center}
+.ghostout .card.dealout,.ghostout .slot.dealout{animation:dealout .45s ease-in forwards}
+@keyframes dealout{to{transform:translateY(-4em) scale(.7);opacity:0}}
+.fly.burnup{transition:transform .7s ease-in,opacity .7s ease-in,filter .7s;transform:translateY(-1.5em) scale(.85);opacity:0;filter:sepia(1) saturate(4) hue-rotate(-20deg) brightness(1.6)}
+#play .card.flash{filter:drop-shadow(0 0 .7em rgba(126,240,255,.8))}
+#play .flashlbl{position:absolute;margin-top:-17em;font:700 11px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#7ef0ff}
 #play.mk{font-size:calc(min(9.5px,(100vw - 40px)/56))}
 #play.mk .card,#play.mk .card:first-child{margin:0 .3em}
 #play.mk{min-width:0;padding:0 .4em}
@@ -327,7 +341,7 @@ html.desk #play.mk{font-size:13px}
 <body>
 <div id="app">
   <header id="opp" class="bar"></header>
-  <section id="market"><div class="lbl"><b id="mkLbl" style="font-weight:700">Trading Grounds</b> <span id="mkHint">tap a card to see what it does</span></div><div class="scroll" id="row"></div></section>
+  <div id="oppRow"><div class="pile" id="oppDeck" data-act="piles" data-who="1"></div><section id="oppPlay"></section><div class="pile" id="oppDisc" data-act="piles" data-who="1"></div></div>
   <section id="field">
     <div class="lbl"><b id="fieldLbl" style="font-weight:700"></b><span class="meteor" id="meteor"></span></div>
     <div class="playrow" id="play"></div>

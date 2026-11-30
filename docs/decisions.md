@@ -2,6 +2,14 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
+## 2026-11-29 (night) — Table layout (Ric + Claude)
+- **The Rival has their own side of the table:** deck, cards in play and discard pile, above the center.
+- **The shop is dealt into the center** one card at a time during your Buy phase and slides away after. The top Trading Grounds strip is gone.
+- **Spent Resources leave play when buying ends** (Chips burn, others to discard) but still count for Ally.
+- Selected cards keep their place in your hand; your shuffle plays at the start of your next turn; the button always says "Attack for N!".
+- Rebalanced: Storm Caller Draw 1, Psi Lancer Strike 4, Pteranodon Ally Strike 2 → 51.5 / 50.9 / 47.6%.
+- **Open question (Ric):** creatures like Pteranodon shouldn't be Resources. Options under discussion: Resources are objects only, or Amber becomes fixed income per turn.
+
 ## 2026-11-29 (late) — Three phases and card types (Ric + Claude)
 - **Turns have three phases: Buy → Action → Attack.** Cards are typed Resource, Action or Attack (Characters and Spells, labels only for now) and only play in their phase. Ric picked: bought card goes to hand; unplayed cards stay in hand; base effects match the type, Allies can be anything.
 - **Tribe mix:** Thunderclaw attack-heavy, Emberkin a blend, Chrononauts action-heavy.

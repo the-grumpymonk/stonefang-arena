@@ -81,7 +81,7 @@ test('human buy -> action -> attack -> end through click handlers without errors
     const S = H.state, E = H.engine;
     if (S.turn === 1) { E.endTurn(S, 1); }
     const me = S.players[0];
-    me.hand = [E.makeCard(S, 'chip'), E.makeCard(S, 'chip'), E.makeCard(S, 'seer'), E.makeCard(S, 'lancer')];
+    me.hand = [E.makeCard(S, 'chip'), E.makeCard(S, 'chip'), E.makeCard(S, 'seer'), E.makeCard(S, 'lancer'), E.makeCard(S, 'lost')];
     // Buy phase: an Action card is refused, Resources play
     click(target('hd', { i: '2' }));
     assert.equal(me.play.length, 0, 'Action card refused in the Buy phase');
@@ -94,9 +94,11 @@ test('human buy -> action -> attack -> end through click handlers without errors
     click(target('buy', { i: '-1' }));
     if (me.bought) bought++;
     assert.equal(S.phase, 'action', 'buying ends the Buy phase');
+    assert.ok(!me.play.some(c => E.CARDS[c.k].ty === 'res'), 'spent Resources left play');
     click(target('buy', { i: '-1' }));
     assert.equal(me.bought, 1, 'second buy refused');
-    // Action phase: the Seer rewinds a played chip
+    // Action phase: play Lost Traveler, then the Seer rewinds it
+    click(target('hd', { i: me.hand.findIndex(c => c.k === 'lost') + '' }));
     click(target('hd', { i: me.hand.findIndex(c => c.k === 'seer') + '' }));
     if (S.pending) {
       assert.ok(els['#purge']._cls.has('show'), 'rewind picker shown');

@@ -47,7 +47,7 @@
     lost:    { name: 'Lost Traveler', tribe: 'chrono', ty: 'act', cost: 0, e: { heal: 2, draw: 1 }, al: null },
     compy:   { name: 'Compy Swarm', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1 }, al: { fang: 2 } },
     raptor:  { name: 'Raptor Pack', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { fang: 2 } },
-    ptera:   { name: 'Pteranodon', tribe: 'dino', ty: 'res', cost: 1, e: { amber: 2 }, al: { fang: 1 } },
+    ptera:   { name: 'Pteranodon', tribe: 'dino', ty: 'res', cost: 1, e: { amber: 2 }, al: { fang: 2 } },
     dilo:    { name: 'Dilophosaur', tribe: 'dino', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     trike:   { name: 'Triceratops', tribe: 'dino', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 2 } },
     brach:   { name: 'Brachiosaurus', tribe: 'dino', ty: 'act', cost: 4, e: { heal: 3, draw: 1 }, al: { fang: 2 } },
@@ -59,11 +59,11 @@
     hunter:  { name: 'Bow Hunter', tribe: 'ember', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 1 } },
     saber:   { name: 'Sabertooth Spirit', tribe: 'ember', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 4 }, al: { heal: 2 } },
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', ty: 'atk', sub: 'character', cost: 5, e: { fang: 5 }, al: { fang: 2 } },
-    storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { heal: 2, draw: 2 }, al: { fang: 3 } },
+    storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { heal: 2, draw: 1 }, al: { fang: 3 } },
     elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'res', cost: 6, e: { amber: 4 }, al: { heal: 4 } },
     drifter: { name: 'Rift Drifter', tribe: 'chrono', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { draw: 1 } },
     seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { fang: 1 } },
-    lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
+    lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 4 }, al: { draw: 1 } },
     anchor:  { name: 'Time Anchor', tribe: 'chrono', ty: 'act', cost: 4, e: { heal: 3, rewind: 1 }, al: { fang: 3 } },
     weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'act', cost: 4, e: { draw: 2 }, al: { rewind: 1 } },
     rift:    { name: 'Rift Opener', tribe: 'chrono', ty: 'res', cost: 5, e: { amber: 3 }, al: { amber: 2 } },
@@ -122,7 +122,7 @@
     deck.push(mk(state, SIGNATURE[tribe]));
     shuffle(state, deck);
     return { name: name, tribe: tribe, ai: ai, hp: RULES.startHP, deck: deck, hand: [], discard: [], play: [],
-      amber: 0, fang: 0, allied: {}, burned: [], bought: 0 };
+      amber: 0, fang: 0, allied: {}, burned: [], bought: 0, spent: [] };
   }
 
   /** opts: {seed, tribe, aiTribe?, bothAI?} */
@@ -189,7 +189,7 @@
     state.turnCount++;
     state.stats.turns = state.turnCount;
     if (state.turnCount > 1 && who === state.first) state.round++;
-    p.amber = 0; p.fang = 0; p.allied = {}; p.bought = 0;
+    p.amber = 0; p.fang = 0; p.allied = {}; p.bought = 0; p.spent = [];
     state.phase = 'buy';
     state.undo = null;
     ev.push({ t: 'turn', who: who, round: state.round });
@@ -272,7 +272,7 @@
 
   /* Take-back: cards played since the last "lock" can return to hand. Buying, drawing or purging locks
    * everything in play (those can't be undone without revealing/unrevealing hidden cards). */
-  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned'];
+  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned', 'spent'];
   function snapPlayer(p) { var o = {}; UNDO_FIELDS.forEach(function (f) { o[f] = JSON.parse(JSON.stringify(p[f])); }); return o; }
   function playInternal(state, who, idx, ev) {
     var p = state.players[who];
@@ -284,7 +284,7 @@
     ev.push({ t: 'play', who: who, card: c });
     var steps = effectSteps(who, d.e, c, false);
     if (d.tribe !== 'neutral') {
-      var mates = p.play.filter(function (m) { return CARDS[m.k].tribe === d.tribe; });
+      var mates = p.play.concat(p.spent).filter(function (m) { return CARDS[m.k].tribe === d.tribe; }); // spent Resources still count
       if (mates.length >= RULES.allyMin) {
         mates.forEach(function (m) {
           if (CARDS[m.k].al && !p.allied[m.id]) {
@@ -362,10 +362,24 @@
 
   function canBuy(state, who) { var p = state && state.players[who]; return !!p && phaseOf(state) === 'buy' && p.bought < RULES.buysPerTurn; }
 
+  /** Buying is over: played Resources leave play. Amber Chips burn, the rest go to the discard.
+   *  They stay listed in p.spent so they still count toward Ally this turn. */
+  function spendResources(state, who, ev) {
+    var p = state.players[who], res = p.play.filter(function (c) { return CARDS[c.k].ty === 'res'; });
+    if (!res.length) return;
+    var burn = res.filter(function (c) { return RULES.singleUse.indexOf(c.k) >= 0; }), disc = res.filter(function (c) { return RULES.singleUse.indexOf(c.k) < 0; });
+    p.play = p.play.filter(function (c) { return res.indexOf(c) < 0; });
+    p.burned = p.burned.concat(burn);
+    p.discard = p.discard.concat(disc);
+    p.spent = p.spent.concat(res);
+    ev.push({ t: 'spend', who: who, burned: burn, discarded: disc });
+  }
+
   /** Move to the next phase: Buy -> Action -> Attack. An Action phase with no Action cards in hand is skipped. */
   function advance(state, who, ev) {
     var i = PHASES.indexOf(phaseOf(state));
     if (i >= PHASES.length - 1) return false;
+    if (PHASES[i] === 'buy') spendResources(state, who, ev);
     state.phase = PHASES[i + 1];
     state.undo = null; state.playAllQueue = [];
     if (state.phase === 'action' && !state.players[who].hand.some(function (c) { return CARDS[c.k].ty === 'act'; })) state.phase = 'attack';
@@ -425,7 +439,7 @@
       ev.push({ t: 'shuffle', who: who, n: p.discard.length });
       p.discard = [];
     }
-    p.amber = 0; p.fang = 0; p.allied = {};
+    p.amber = 0; p.fang = 0; p.allied = {}; p.spent = [];
     state.playAllQueue = []; state.queue = [];
     ev.push({ t: 'endTurn', who: who });
     state.turn = other(who);

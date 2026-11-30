@@ -241,7 +241,7 @@ test('Ally fires once per played card per turn only after a same-tribe pair; Neu
   E.play(g.s, g.who, 0); E.nextPhase(g.s, g.who);
   const rr = E.play(g.s, g.who, 0);
   assert.equal(rr.events.filter(e => e.t === 'ally').length, 2);
-  assert.equal(g.p.fang, 2 + 2 + 1);
+  assert.equal(g.p.fang, 2 + 2 + 2);
 });
 
 test('Rewind: the owner picks a card played this turn back into hand; Rewind cards are not eligible; none = no-op', () => {
@@ -253,7 +253,7 @@ test('Rewind: the owner picks a card played this turn back into hand; Rewind car
   const r = E.play(s, who, 0); // seer: draw 1, rewind
   assert.ok(r.ok);
   assert.ok(s.pending && s.pending.type === 'rewind');
-  assert.deepEqual(keys(E.rewindOptions(s, who)).sort(), ['chip', 'oracle'], 'the seer itself is not eligible');
+  assert.deepEqual(keys(E.rewindOptions(s, who)), ['oracle'], 'the seer is not eligible; the spent chip left play');
   assert.ok(!E.endTurn(s, who).ok);
   const seer = p.play.find(c => c.k === 'seer');
   assert.ok(!E.chooseRewind(s, who, seer.id).ok);
@@ -365,6 +365,32 @@ test('autoplay works when player 0 is human (pending rewinds resolved by the AI 
   }
 });
 
+test('when buying ends, played Resources leave play (Chips burn, others discarded) but still count for Ally', () => {
+  const { s, who, p } = setup({ hand: ['chip', 'ptera', 'raptor'] });
+  p.discard = [];
+  E.play(s, who, 0); E.play(s, who, 0);
+  assert.equal(p.amber, 3);
+  const r = E.buy(s, who, 'shard');
+  assert.ok(r.ok);
+  assert.equal(p.play.length, 0, 'Resources left play');
+  assert.deepEqual(keys(p.burned), ['chip']);
+  assert.deepEqual(keys(p.discard), ['ptera']);
+  const sp = r.events.find(e => e.t === 'spend');
+  assert.ok(sp && sp.burned.length === 1 && sp.discarded.length === 1);
+  E.nextPhase(s, who);
+  const r2 = E.play(s, who, p.hand.findIndex(c => c.k === 'raptor'));
+  assert.equal(r2.events.filter(e => e.t === 'ally').length, 2, 'spent Pteranodon still pairs with Raptor');
+  assert.equal(p.fang, 2 + 2 + 2);
+  E.endTurn(s, who);
+  assert.deepEqual(p.spent, []);
+  // Finish Buying without a buy does the same
+  const g = setup({ hand: ['chip', 'club'] });
+  E.play(g.s, g.who, 0);
+  E.nextPhase(g.s, g.who);
+  assert.equal(g.p.play.length, 0);
+  assert.equal(count(g.p.burned, 'chip'), 1);
+});
+
 test('take-back: unplay returns a card to hand and recomputes Strike/Ally', () => {
   const { s, who, p } = setup({ hand: ['compy', 'raptor', 'club'], phase: 'attack' });
   E.playAll(s, who);
@@ -390,7 +416,7 @@ test('take-back: buying, changing phase and drawing lock cards in; failed buys d
   E.nextPhase(s, who);
   assert.ok(!E.canUnplay(s, who, chip.id), 'phase change locks');
   E.play(s, who, p.hand.findIndex(c => c.k === 'lost')); // draws -> locks
-  assert.ok(!E.canUnplay(s, who, p.play[1].id));
+  assert.ok(!E.canUnplay(s, who, p.play[0].id));
   E.nextPhase(s, who);
   E.play(s, who, p.hand.findIndex(c => c.k === 'club'));
   const clubCard = p.play[p.play.length - 1];
@@ -400,7 +426,7 @@ test('take-back: buying, changing phase and drawing lock cards in; failed buys d
   const g = setup({ hand: ['chip', 'chip'] });
   E.playAll(g.s, g.who);
   assert.ok(E.buy(g.s, g.who, 'shard').ok);
-  assert.ok(!E.canUnplay(g.s, g.who, g.p.play[0].id), 'buy locks');
+  assert.equal(g.s.undo, null, 'buy locks');
 });
 
 test('kept cards stay in hand and you draw 3 more', () => {
