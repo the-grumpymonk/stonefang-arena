@@ -49,7 +49,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
   var ORDER = R.effectOrder;
   var WORD = {
     amber: function (n) { return 'gain <b>' + n + ' Amber</b>'; },
-    fang: function (n) { return 'add <b>' + n + ' Strike</b> (hits the Rival at End Turn)'; },
+    fang: function (n) { return 'add <b>' + n + ' Strike</b> (hits the Rival when you attack)'; },
     heal: function (n) { return 'heal <b>' + n + '</b>'; },
     draw: function (n) { return 'draw <b>' + n + '</b> card' + (n > 1 ? 's' : ''); },
     rewind: function (n) { return '<b>rewind ' + n + '</b>'; }
@@ -225,7 +225,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     } else $('#hand').innerHTML = '<div class="wait">' + (S.turn === 1 ? 'Waiting for the Rival…' : 'Hand empty') + '</div>';
     var et = $('#endTurn'), ph = S.phase, np = playableN();
     et.disabled = !mine;
-    et.innerHTML = S.over ? '—' : S.turn === 1 ? 'Rival\'s turn…' : ph === 'attack' ? 'End Turn' + (m0.fang && S.turn === 0 ? ' · ' + IC.fang + m0.fang : '') : (ph === 'buy' ? (m0.bought ? 'Next: Actions ▸' : 'Skip buying ▸') : 'Next: Attack ▸');
+    et.innerHTML = S.over ? '—' : S.turn === 1 ? 'Rival\'s turn…' : ph === 'attack' ? (m0.fang ? 'Attack for ' + m0.fang + '!' : 'End Turn') : (ph === 'buy' ? 'Finish Buying ▸' : 'Next: Attack ▸');
     et.className = 'btn' + (mine && !np ? (ph === 'attack' ? ' red' : '') : ' ghost') + ' endt-btn';
     renderCoach(mine, np);
     renderPiles();
@@ -262,10 +262,10 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     else if (ph === 'buy') {
       if (n) t = recap + 'Play <b>Resource</b> cards for <b>Amber</b> (tap or drag them up). Then buy <b>one</b> card; it goes to your hand.';
       else if (E.canBuy(S, 0) && m0.amber >= cheapest()) t = 'Spend your <b>' + m0.amber + ' Amber</b>: tap a glowing card to buy it. It goes to your hand.';
-      else t = recap + 'Nothing to buy. Press <b>Skip buying</b> to move on.';
+      else t = recap + 'Nothing to buy. Press <b>Finish Buying</b> to move on.';
     }
     else if (ph === 'action') t = n ? 'Play <b>Action</b> cards: draw, heal, rewind. Then go to <b>Attack</b>.' : 'No Action cards left. Go to <b>Attack</b>.';
-    else t = n ? 'Play <b>Characters</b> and <b>Spells</b> to build <b>Strike</b>. <b>End Turn</b> hits the Rival.' : (m0.fang ? 'Press <b>End Turn</b> to hit the Rival for <b>' + m0.fang + '</b>.' : 'No attacks this turn. Press <b>End Turn</b>.') + ' Unplayed cards stay in your hand.';
+    else t = n ? 'Play <b>Characters</b> and <b>Spells</b> to build <b>Strike</b>, then press <b>Attack</b> to hit the Rival.' : (m0.fang ? 'Press <b>Attack for ' + m0.fang + '!</b> to hit the Rival.' : 'No attacks this turn. Press <b>End Turn</b>.') + ' Unplayed cards stay in your hand.';
     $('#coachT').innerHTML = t;
     $('#coach').classList.toggle('rival', !mine);
     for (var k = 1; k <= 3; k++) $('#st' + k).className = k === step ? 'on' : (step && k < step ? 'done' : '');
@@ -535,7 +535,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
   function showStart() {
     $('#rules').innerHTML =
       '<div>' + IC.amber + '<span>Each turn: <b>Buy</b> (Resources make Amber, buy one card), <b>Action</b> (draw, heal, rewind), <b>Attack</b>. Amber Chips and Bone Clubs burn up when used.</span></div>' +
-      '<div>' + IC.fang + '<span><b>Strike</b> hits the Rival when you <b>End Turn</b>. First tribe to 0 HP is extinct.</span></div>' +
+      '<div>' + IC.fang + '<span><b>Strike</b> hits the Rival when you <b>Attack</b> at the end of your turn. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> two cards of one tribe in play unlock their bonuses.</span></div>' +
       '<div><span class="met">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> hits whoever starts a turn, harder each round.</span></div>';
     $('#picks').innerHTML = E.PLAYABLE_TRIBES.map(function (f) {
