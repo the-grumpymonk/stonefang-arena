@@ -94,9 +94,17 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
       (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
       '<div class="nm"><span' + (d.name.length > 12 ? ' style="font-size:' + (0.92 * Math.max(0.68, 12 / d.name.length)).toFixed(2) + 'em"' : '') + '>' + d.name + '</span></div>' +
       '<div class="art">' + art + '</div>' +
-      '<div class="tl">' + SIG[d.tribe] + '<span>' + (fx ? typeName(k) : T[d.tribe].name + ' · ' + typeName(k)) + '</span></div>' +
-      '<div class="tx"><div class="row">' + chips(d.e) + '</div>' + (d.al ? '<div class="ally">' + SIG[d.tribe] + chips(d.al) + '</div>' : '') + '</div>' +
+      (fx ? '' : '<div class="tl">' + SIG[d.tribe] + '<span>' + T[d.tribe].name + ' · ' + typeName(k) + '</span></div>') +
+      '<div class="tx">' + (fx ? '<div class="ty">' + typeName(k) + '</div>' : '') + '<div class="row">' + chips(d.e) + '</div>' + (d.al ? '<div class="ally">' + SIG[d.tribe] + chips(d.al) + '</div>' : '') + (fx && ruleText(k) ? '<div class="rt">' + ruleText(k) + '</div>' : '') + '</div>' +
       '</div></div>' + (o.badge ? '<div class="badge">' + o.badge + '</div>' : '') + '</div>';
+  }
+  // Short reminder text for keywords the icons can't explain on their own.
+  function ruleText(k) {
+    var d = C[k], t = [];
+    if (R.singleUse.indexOf(k) >= 0) t.push('Burns up when used');
+    if (d.e.rewind || (d.al && d.al.rewind)) t.push('Rewind: replay a card');
+    if (k === 'shard') t.push('Always in stock');
+    return t.join(' · ');
   }
   function typeName(k) { var d = C[k]; return d.sub ? cap(d.sub) : E.TYPE_NAME[d.ty]; }
   var PHASE_NAME = { buy: 'Buy', action: 'Action', attack: 'Attack' }, TYPE_PHASE = { res: 'Buy', act: 'Action', atk: 'Attack' };
