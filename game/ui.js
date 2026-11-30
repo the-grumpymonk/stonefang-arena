@@ -38,6 +38,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     hatch: 'hatchling',
     spark: 'fire-starter',
     lost: 'lost-traveler',
+    shaman: 'ember-shaman',
     brach: 'brachiosaurus',
     trike: 'triceratops',
     ptera: 'pteranodon',
@@ -91,7 +92,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
     return '<div class="card f-' + d.tribe + (fx ? ' fx' : '') + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
       (fx ? '<img class="fxo" data-art="' + FRAME[d.tribe] + '" data-k="f" src="' + artSrc(FRAME[d.tribe], FRAME_W, need) + '" alt="" decoding="sync">' : '') +
       (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
-      '<div class="nm"><span>' + d.name + '</span></div>' +
+      '<div class="nm"><span' + (d.name.length > 12 ? ' style="font-size:' + (0.92 * Math.max(0.68, 12 / d.name.length)).toFixed(2) + 'em"' : '') + '>' + d.name + '</span></div>' +
       '<div class="art">' + art + '</div>' +
       '<div class="tl">' + SIG[d.tribe] + '<span>' + (fx ? typeName(k) : T[d.tribe].name + ' · ' + typeName(k)) + '</span></div>' +
       '<div class="tx"><div class="row">' + chips(d.e) + '</div>' + (d.al ? '<div class="ally">' + SIG[d.tribe] + chips(d.al) + '</div>' : '') + '</div>' +
