@@ -60,7 +60,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     var d = C[k];
     var st = STARTER[k];
     var art = '<div class="scene" style="filter:hue-rotate(' + (HUE[k] || 0) + 'deg)"></div><div class="ph' + (st ? ' big' : '') + '">' + (st ? st.icon : SIG[d.tribe]) + '</div>' +
-      (ART[k] ? '<img src="art/' + ART[k] + '" alt="" decoding="async" onerror="this.remove()">' : '');
+      (ART[k] ? '<img src="art/' + ART[k].replace('.webp', '-sm.webp') + '" srcset="art/' + ART[k].replace('.webp', '-sm.webp') + ' 240w, art/' + ART[k] + ' 540w" sizes="' + (o.big ? '320px' : '120px') + '" alt="" decoding="async" onerror="this.remove()">' : '');
     var fx = FRAME[d.tribe] && !st;
     return '<div class="card f-' + d.tribe + (fx ? ' fx' : '') + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
       (fx ? '<img class="fxo" src="art/' + FRAME[d.tribe] + '" alt="" decoding="async">' : '') +
@@ -293,7 +293,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
     var to = $('#deckPile'); if (!from || !to || !to.getBoundingClientRect || !window.requestAnimationFrame) return;
     var t = to.getBoundingClientRect();
     var w = document.createElement('div'); w.className = 'fly';
-    w.innerHTML = cardHTML(k); var cd = w.firstChild; if (!cd) return;
+    w.innerHTML = cardHTML(k, { big: true }); var cd = w.firstChild; if (!cd) return;
     cd.style.fontSize = (from.width / 10) + 'px';
     w.style.left = from.left + 'px'; w.style.top = from.top + 'px';
     document.body.appendChild(w);
@@ -319,7 +319,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
 
   /* ================= SHEET / END ================= */
   function openSheet(k, buyIdx, playId) {
-    var d = C[k]; $('#sheetCard').innerHTML = cardHTML(k);
+    var d = C[k]; $('#sheetCard').innerHTML = cardHTML(k, { big: true });
     $('#sheetDesc').style.setProperty('--accent', getComputedStyle($('#sheetCard .card')).getPropertyValue('--accent'));
     $('#sheetDesc').innerHTML = descHTML(k);
     var btns = '<button class="btn ghost" data-act="close">Close</button>';

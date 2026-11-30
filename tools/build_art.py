@@ -14,4 +14,7 @@ for p in [q for q in sorted(raw.glob('*.png')) + sorted(raw.glob('*.jpg')) + sor
         im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
         im = im.filter(ImageFilter.UnsharpMask(radius=0.6, percent=40, threshold=2))
     im.save(out / f'{name}.webp', 'WEBP', quality=90, method=6)
+    # Small copy for cards shown small (market, play area, hand); the browser picks it via srcset.
+    sm = im.resize((240, round(im.height * 240 / im.width)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.5, percent=30, threshold=2))
+    sm.save(out / f'{name}-sm.webp', 'WEBP', quality=90, method=6)
     print(p.name, '->', out / f'{name}.webp', (out / f'{name}.webp').stat().st_size // 1024, 'KB')
