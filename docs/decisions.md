@@ -2,6 +2,11 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
+## 2026-11-29 (night, later) — Resources are objects; Characters Gather (Ric + Claude)
+- Creatures and people shouldn't be Resources. **Resources are objects:** starter Amber Chips and the shop's Amber Shards only.
+- **Gather N:** some Characters and Actions put N Amber Chips into your hand for next turn's Buy phase. The Chips burn when used and count toward the hand cap.
+- Gathering is a tribe trait (Emberkin most, Thunderclaw least). Card list rework to follow.
+
 ## 2026-11-29 (night) — Table layout (Ric + Claude)
 - **The Rival has their own side of the table:** deck, cards in play and discard pile, above the center.
 - **The shop is dealt into the center** one card at a time during your Buy phase and slides away after. The top Trading Grounds strip is gone.

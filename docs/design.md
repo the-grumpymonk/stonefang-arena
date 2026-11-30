@@ -2,6 +2,15 @@
 
 Authoritative implementation specification. Stonefang Arena is a 5–7 minute, single-player deck-builder versus an AI. `RULES` in `game/engine.js` implements these values; all randomness uses the game's seeded RNG.
 
+## Next: Resources and Gathering (agreed 2026-11-29, not built yet)
+
+- **Resource cards are objects only:** Amber Chips (starters) and Amber Shards (the only Resource in the shop). Tribe shops sell only Characters, Spells and Actions.
+- **Gather N** is a new effect on some Characters and Actions: put N **Amber Chips** into your hand. They're played in next turn's Buy phase and burn when used, like starter Chips.
+- Only Resource cards give Amber directly. Any other card that made Amber (base or Ally) Gathers instead.
+- Gathered Chips **count toward the hand cap of 7**, so they cost you draws next turn.
+- Gathering is a tribe trait: Emberkin gathers most, Thunderclaw least.
+- Next step: rework the card list to fit (no card-by-card work until then), then rebalance.
+
 ## Setup
 
 - Each player begins at **38 HP** (and can never heal above 38).
