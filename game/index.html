@@ -84,9 +84,12 @@ footer #endTurn{flex:1}
 @keyframes pulse{50%{box-shadow:0 3px 0 #7a4a00,0 0 0 4px rgba(255,213,114,.45),0 0 22px rgba(255,213,114,.6)}}
 /* ---------- desktop: the phone layout widened, then scaled up to fill the window (ui.js sets html.desk and --z) ---------- */
 html.desk #app{max-width:900px;height:calc(100dvh / var(--z));zoom:var(--z);padding:8px 10px 10px}
-html.desk #market .scroll{font-size:min(12px,(var(--aw) - 50px) / 75);justify-content:center;overflow:visible}
-html.desk .playrow{font-size:9px;min-height:100px}
-html.desk #hand{font-size:10.5px;min-height:156px}
+html.desk #market .scroll{font-size:min(11.2px,(var(--aw) - 50px) / 75);justify-content:center;overflow:visible}
+html.desk .playrow{font-size:8.4px;min-height:0}
+html.desk #field{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;column-gap:8px}
+html.desk #field>.lbl{grid-column:1/-1}
+html.desk .pools{flex-direction:column;justify-content:center;gap:6px}
+html.desk #hand{font-size:9.8px;min-height:148px}
 html.desk .btn{height:40px;font-size:15px;border-radius:12px}
 html.desk #coach{padding:5px 10px 6px}
 html.desk #coachT{font-size:13px}
@@ -141,7 +144,7 @@ html.desk .pile{font-size:12px}
 .pile:hover .ct{color:#ffd572}
 .pile.pop{animation:pop .35s}
 /* ================= CARD ================= */
-.card{width:10em;height:14em;position:relative;flex:none;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.55));cursor:pointer}
+.card{width:10em;height:15em;position:relative;flex:none;filter:drop-shadow(0 .25em .35em rgba(0,0,0,.55));cursor:pointer}
 .card.enter{animation:enter .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes enter{from{transform:translateY(1.5em) scale(.85);opacity:0}}
 .card.cant{opacity:.62;filter:grayscale(.35) drop-shadow(0 .25em .35em rgba(0,0,0,.55))}
@@ -175,7 +178,7 @@ html.desk .pile{font-size:12px}
 .card.lit .ally>svg{color:#000;opacity:1}
 .card.lit .ally .chip b{color:#111;text-shadow:none}
 .badge{position:absolute;right:-.3em;top:-.35em;z-index:5;font:800 1em/1 var(--fb);background:#f5b72f;color:#2a1500;border-radius:1em;padding:.25em .45em;box-shadow:0 .1em .3em rgba(0,0,0,.6)}
-.slot{width:10em;height:14em;flex:none;border-radius:.8em;border:.15em dashed rgba(255,255,255,.12)}
+.slot{width:10em;height:15em;flex:none;border-radius:.8em;border:.15em dashed rgba(255,255,255,.12)}
 
 /* ---- tribe: THUNDERCLAW — notched bronze, scaled hide ---- */
 .f-dino{--tribeInk:#ff7a24;--accent:#c9e56a;--glow:rgba(255,190,90,.55);--ink:#f6f0cf;--artr:.15em;--txr:.15em;--txline:rgba(214,165,72,.45);
@@ -287,6 +290,23 @@ html.desk .pile{font-size:12px}
 .howto .rules svg{width:16px;height:16px}
 .howto .met{font-size:14px;width:16px;text-align:center;flex:none}
 @media (max-width:520px){.howto .rules{grid-template-columns:1fr}}
+
+/* painted frame cards (.fx): positions are % of the frame image (1024x1536) */
+.card.fx{--fxw:10em}
+.fx .rim{padding:0;background:none;clip-path:none;border-radius:0;box-shadow:none}
+.fx .frame{background:none;clip-path:none;border-radius:0;overflow:visible;display:block}
+.fx .fxo{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.fx .art{position:absolute;z-index:1;left:5.6%;top:13.4%;width:88.8%;height:40%;margin:0;border-radius:.45em;box-shadow:none}
+.fx .art::after{display:none}
+.fx .cost{z-index:3;left:3.4%;top:2.9%;width:14.2%;height:9.5%;clip-path:none;background:none}
+.fx .cost::before{display:none}
+.fx .cost span{font:italic 900 1.55em/1 var(--fc);color:#f4f1ea;-webkit-text-stroke:.03em #0b0907;paint-order:stroke fill;text-shadow:0 .05em .12em #000}
+.fx .nm{position:absolute;z-index:3;left:21%;top:4.1%;width:67%;height:5.6%;padding:0 .3em;background:none;border:0;justify-content:center;text-align:center}
+.fx .nm span{font-size:.92em}
+.fx .tl{position:absolute;z-index:3;left:24.4%;top:10.5%;width:63.5%;height:2.6%}
+.fx .tl span{font-size:.58em}
+.fx .tl svg{width:.7em;height:.7em}
+.fx .tx{position:absolute;z-index:3;left:11%;top:56%;width:78%;height:38%;margin:0;padding:0;background:none;border:0;border-radius:0;gap:.45em;font-size:1.2em}
 </style>
 </head>
 <body>

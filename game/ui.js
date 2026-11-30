@@ -32,6 +32,9 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   // Finished art: card key -> file in game/art/. Add one line per new painting; others use the SVG scene.
   var ART = {
     rex: 'scarred-tyrant.webp',
+    raptor: 'raptor-pack.webp',
+    saber: 'sabertooth-spirit.webp',
+    oracle: 'hourglass-oracle.webp',
     hatch: 'hatchling.webp',
     spark: 'fire-starter.webp',
     lost: 'lost-traveler.webp'
@@ -50,13 +53,17 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
   var BONE = '<svg viewBox="0 0 24 24"><path d="M5.2 20.6 15.6 7.4" stroke="#efe3c6" stroke-width="3.4" stroke-linecap="round"/><path d="M14.2 5.6c1.6-2.4 4.6-3 6-1.4 1.4 1.6.6 4.6-1.8 6l-1.2.6-3.6-4z" fill="#efe3c6" stroke="#5a1a10" stroke-width="1"/><circle cx="4.6" cy="21.2" r="1.7" fill="#efe3c6"/><path d="M16.8 5.2l1.4 1.6M18.6 7.2l1 1.2" stroke="#7a2a1a" stroke-width="1"/></svg>';
   var STARTER = { chip: { icon: IC.amber, cls: 'k-chip' }, club: { icon: BONE, cls: 'k-club' }, shard: { icon: IC.amber + IC.amber, cls: 'k-shard' } };
   function chips(e) { return ORDER.filter(function (k) { return e[k]; }).map(function (k) { return '<span class="chip">' + IC[k] + '<b>' + e[k] + '</b></span>'; }).join(''); }
+  // Painted frames (art/raw/frame-<tribe>.png -> tools/build_frames.py). Cards of these tribes use the frame overlay.
+  var FRAME = { dino: 'frame-thunderclaw.webp', ember: 'frame-emberkin.webp', chrono: 'frame-chrononauts.webp' };
   function cardHTML(k, o) {
     o = o || {};
     var d = C[k];
     var st = STARTER[k];
     var art = '<div class="scene" style="filter:hue-rotate(' + (HUE[k] || 0) + 'deg)"></div><div class="ph' + (st ? ' big' : '') + '">' + (st ? st.icon : SIG[d.tribe]) + '</div>' +
       (ART[k] ? '<img src="art/' + ART[k] + '" alt="" decoding="async" onerror="this.remove()">' : '');
-    return '<div class="card f-' + d.tribe + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
+    var fx = FRAME[d.tribe] && !st;
+    return '<div class="card f-' + d.tribe + (fx ? ' fx' : '') + (st ? ' ' + st.cls : '') + (d.cost ? '' : ' nocost') + (o.cls ? ' ' + o.cls : '') + '" ' + (o.attr || '') + '><div class="rim"><div class="frame">' +
+      (fx ? '<img class="fxo" src="art/' + FRAME[d.tribe] + '" alt="" decoding="async">' : '') +
       (d.cost ? '<div class="cost"><span>' + d.cost + '</span></div>' : '') +
       '<div class="nm"><span>' + d.name + '</span></div>' +
       '<div class="art">' + art + '</div>' +
