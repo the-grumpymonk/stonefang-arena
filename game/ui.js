@@ -537,6 +537,7 @@ purge:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3b1a5e" st
 
   /* ================= HEADLESS HOOK ================= */
   window.__stonefang = {
+    cardHTML: function (k, o) { return cardHTML(k, o); },
     engine: E,
     get state() { return S; },
     start: function (tribe, seed) { startGame(tribe || 'dino', seed); return S; },
