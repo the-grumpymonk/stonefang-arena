@@ -11,6 +11,7 @@ function setup(opts = {}) {
   const s = E.newGame({ seed: opts.seed ?? 7, tribe: opts.tribe ?? 'dino', bothAI: opts.bothAI });
   const who = s.turn;
   const p = s.players[who];
+  if (opts.phase) s.phase = opts.phase;
   if (opts.hand) {
     p.discard.push(...p.hand); p.hand = [];
     for (const k of opts.hand) p.hand.push(E.makeCard(s, k));
@@ -32,7 +33,8 @@ test('HP starts at 38; healing never exceeds 38; starting deck 8 Chips, 4 Clubs,
     assert.equal(s.players[0].tribe, tribe);
     assert.notEqual(s.players[1].tribe, tribe);
   }
-  const { s, who, p } = setup({ hand: ['brach', 'totem'] });
+  const { s, who, p } = setup({ hand: ['brach', 'storm'] });
+  s.phase = 'action';
   p.hp = 36;
   E.play(s, who, 0);
   assert.equal(p.hp, 38);
@@ -66,52 +68,77 @@ test('first player from seeded RNG; first turn draws 3; second player opens with
   assert.deepEqual([...firsts].sort(), [0, 1]);
 });
 
-test('Amber/Strike start at 0; a bought card goes straight into play; Strike damages only at End Turn', () => {
-  const { s, who, p, o } = setup({ hand: ['club', 'club', 'chip', 'chip'] });
-  assert.equal(p.amber, 0); assert.equal(p.fang, 0);
-  E.play(s, who, 0); E.play(s, who, 0);
-  assert.equal(p.fang, 2);
-  assert.equal(o.hp, 38, 'no immediate damage');
+test('turn has three phases: Buy (Resource), Action, Attack; cards only play in their phase', () => {
+  const { s, who, p } = setup({ hand: ['chip', 'brach', 'raptor'] });
+  assert.equal(s.phase, 'buy');
+  let r = E.play(s, who, 2); // raptor in Buy phase
+  assert.ok(!r.ok); assert.match(r.error, /Attack phase/);
+  assert.ok(!E.play(s, who, 1).ok, 'action card not in Buy phase');
+  assert.ok(E.play(s, who, 0).ok, 'resource plays in Buy phase');
+  assert.equal(p.amber, 1);
+  r = E.nextPhase(s, who);
+  assert.ok(r.ok); assert.equal(s.phase, 'action');
+  assert.ok(!E.buy(s, who, 'shard').ok, 'no buying after the Buy phase');
+  assert.ok(!E.play(s, who, 1).ok, 'raptor not in Action phase');
+  assert.ok(E.play(s, who, 0).ok, 'brach in Action phase');
+  E.nextPhase(s, who); assert.equal(s.phase, 'attack');
+  assert.ok(E.play(s, who, 0).ok);
+  assert.ok(!E.nextPhase(s, who).ok, 'Attack is the last phase');
+  // every card has a type; base effects match it
+  for (const [k, c] of Object.entries(E.CARDS)) {
+    assert.ok(['res', 'act', 'atk'].includes(c.ty), k);
+    const kinds = Object.keys(c.e);
+    if (c.ty === 'res') assert.deepEqual(kinds, ['amber'], k);
+    if (c.ty === 'atk') assert.deepEqual(kinds, ['fang'], k);
+    if (c.ty === 'act') assert.ok(kinds.every(x => ['draw', 'heal', 'rewind'].includes(x)), k);
+  }
+});
+
+test('an Action phase with no Action cards is skipped; Play All plays only this phase\'s cards', () => {
+  const { s, who, p } = setup({ hand: ['chip', 'chip', 'club', 'raptor'] });
+  E.playAll(s, who);
+  assert.deepEqual(keys(p.play), ['chip', 'chip']);
+  assert.deepEqual(keys(p.hand), ['club', 'raptor']);
+  const r = E.nextPhase(s, who);
+  assert.equal(s.phase, 'attack');
+  assert.ok(r.events.some(e => e.t === 'phase' && e.phase === 'attack'));
+  E.playAll(s, who);
+  assert.equal(p.fang, 3);
+});
+
+test('one buy per turn; the bought card goes to hand and ends the Buy phase; Strike damages only at End Turn', () => {
+  const { s, who, p, o } = setup({ hand: ['chip', 'chip', 'brach', 'club'] });
   E.playAll(s, who);
   assert.equal(p.amber, 2);
-  const slotCard = p.market.find(c => c && E.CARDS[c.k].cost <= 2);
-  const r = slotCard ? E.buy(s, who, p.market.indexOf(slotCard)) : E.buy(s, who, 'shard');
-  assert.ok(r.ok, r.error);
-  const bought = p.play[p.play.length - 1];
-  assert.ok(slotCard ? bought === slotCard : bought.k === 'shard', 'bought card is in play');
-  assert.ok(r.events.some(e => e.t === 'play' && e.card === bought), 'and it resolved');
-  assert.ok(!E.canUnplay(s, who, bought.id), 'bought cards are locked in');
-  const fang = p.fang;
-  E.endTurn(s, who);
-  assert.equal(o.hp, 38 - fang);
-  assert.equal(o.amber, 0); assert.equal(o.fang, 0);
-});
-
-test('one buy per turn; the limit resets next turn', () => {
-  const { s, who, p } = setup({ hand: [] });
-  p.amber = 20;
-  assert.ok(E.canBuy(s, who));
-  assert.ok(E.buy(s, who, 'shard').ok);
-  assert.ok(!E.canBuy(s, who));
   const r = E.buy(s, who, 'shard');
-  assert.ok(!r.ok); assert.equal(r.error, 'one buy per turn');
-  assert.ok(!E.buy(s, who, 0).ok);
+  assert.ok(r.ok, r.error);
+  assert.ok(p.hand.some(c => c.k === 'shard'), 'bought card in hand');
+  assert.equal(s.phase, 'action', 'Buy phase over');
+  assert.ok(!E.canBuy(s, who));
+  p.amber = 20;
+  assert.ok(!E.buy(s, who, 'shard').ok);
+  E.nextPhase(s, who);
+  E.playAll(s, who);
+  assert.equal(p.fang, 1);
+  assert.equal(o.hp, 38, 'no immediate damage');
   E.endTurn(s, who);
+  assert.equal(o.hp, 37);
+  assert.equal(o.amber, 0); assert.equal(o.fang, 0);
   while (s.turn !== who && !s.over) E.aiStep(s);
-  if (s.over) return;
-  assert.ok(E.canBuy(s, who), 'new turn, new buy');
+  if (!s.over) assert.ok(E.canBuy(s, who), 'new turn, new buy');
 });
 
-test('Amber Chips and Bone Clubs are single use: they burn at end of turn; other cards are kept', () => {
-  const { s, who, p } = setup({ hand: ['chip', 'club', 'raptor'] });
-  E.playAll(s, who);
-  const before = p.discard.length;
+test('single-use starters burn; every turn the discard pile is shuffled back into the deck', () => {
+  const { s, who, p } = setup({ hand: ['chip', 'raptor', 'club'] });
+  p.discard.push(E.makeCard(s, 'trike'));
+  const own = E.owned(p).length;
+  E.playAll(s, who); E.nextPhase(s, who); E.playAll(s, who);
   const r = E.endTurn(s, who);
   assert.deepEqual(keys(p.burned).sort(), ['chip', 'club']);
-  assert.equal(p.discard.length, before + 1, 'only the raptor is discarded');
-  assert.equal(count(p.discard, 'raptor'), 1);
-  assert.ok(r.events.some(e => e.t === 'burn' && e.cards.length === 2));
-  assert.equal(count(E.owned(p), 'chip') + count(p.burned, 'chip'), count(E.owned(p), 'chip') + 1);
+  assert.equal(p.discard.length, 0, 'discard shuffled away');
+  assert.ok(r.events.some(e => e.t === 'shuffle' && e.who === who));
+  assert.ok(p.deck.some(c => c.k === 'raptor') && p.deck.some(c => c.k === 'trike'));
+  assert.equal(E.owned(p).length, own - 2);
   // a starter taken back before End Turn is not burned
   const g = setup({ hand: ['chip'] });
   E.play(g.s, g.who, 0);
@@ -121,50 +148,49 @@ test('Amber Chips and Bone Clubs are single use: they burn at end of turn; other
   assert.equal(count(g.p.hand, 'chip'), 1);
 });
 
-test('End Turn is legal with a nonempty hand; unplayed cards stay in hand; play area cleared; resets Amber/Strike/Ally', () => {
-  const { s, who, p } = setup({ hand: ['raptor', 'compy', 'chip', 'club'] });
-  E.play(s, who, 0); E.play(s, who, 0); E.play(s, who, 0);
-  assert.ok(Object.keys(p.allied).length === 2);
-  assert.equal(p.hand.length, 1);
-  const before = p.discard.length;
+test('End Turn is legal in any phase with a nonempty hand; unplayed cards stay in hand; resets Amber/Strike/Ally/phase', () => {
+  const { s, who, p } = setup({ hand: ['raptor', 'compy', 'club', 'chip'] });
+  s.phase = 'attack';
+  E.play(s, who, 0); E.play(s, who, 0);
+  assert.equal(Object.keys(p.allied).length, 2);
   const r = E.endTurn(s, who);
   assert.ok(r.ok);
   assert.equal(p.play.length, 0);
-  assert.equal(p.discard.length, before + 2, 'raptor + compy discarded; the chip burned');
-  assert.deepEqual(keys(p.hand), ['club'], 'kept card still in hand');
+  assert.deepEqual(keys(p.hand).sort(), ['chip', 'club'], 'kept cards still in hand');
   assert.equal(p.amber, 0); assert.equal(p.fang, 0);
   assert.deepEqual(p.allied, {});
   assert.equal(s.turn, who ^ 1);
+  assert.equal(s.phase, 'buy');
+  const g = setup({ hand: ['chip'] });
+  assert.ok(E.endTurn(g.s, g.who).ok, 'End Turn straight from the Buy phase');
 });
 
-test('drawn card playable this turn; empty deck reshuffles discard only; no cards = partial draw', () => {
-  const { s, who, p } = setup({ hand: ['lost'] });
+test('drawn cards are playable in their phase; empty deck reshuffles discard only; no cards = partial draw', () => {
+  const { s, who, p } = setup({ hand: ['lost'], phase: 'action' });
   p.deck = [E.makeCard(s, 'raptor')];
   E.play(s, who, 0);
   assert.deepEqual(keys(p.hand), ['raptor']);
-  assert.ok(E.play(s, who, 0).ok, 'drawn card playable');
+  E.nextPhase(s, who);
+  assert.ok(E.play(s, who, 0).ok, 'drawn attack card playable in the Attack phase');
 
-  // reshuffle: deck empty, discard has 3, hand/play must not be reshuffled
-  const g = setup({ hand: ['ptera', 'chip'] });
+  const g = setup({ hand: ['painter', 'chip'], phase: 'action' });
   g.p.deck = [];
   g.p.discard = [E.makeCard(g.s, 'club'), E.makeCard(g.s, 'club'), E.makeCard(g.s, 'club')];
-  const r = E.play(g.s, g.who, 0); // ptera: Fang 1, Draw 1
+  const r = E.play(g.s, g.who, 0); // painter: Draw 2
   assert.ok(r.events.some(e => e.t === 'reshuffle'));
   assert.equal(g.p.discard.length, 0);
-  assert.equal(g.p.deck.length, 2);
-  assert.deepEqual(keys(g.p.hand).sort(), ['chip', 'club']);
-  assert.deepEqual(keys(g.p.play), ['ptera']);
+  assert.equal(g.p.deck.length, 1);
+  assert.deepEqual(keys(g.p.hand).sort(), ['chip', 'club', 'club']);
+  assert.deepEqual(keys(g.p.play), ['painter']);
 
-  // partial draw: deck and discard empty
-  const h = setup({ hand: ['sage'] });
+  const h = setup({ hand: ['sage'], phase: 'action' });
   h.p.deck = [E.makeCard(h.s, 'chip')]; h.p.discard = [];
-  const r2 = E.play(h.s, h.who, 0); // Draw 2
+  const r2 = E.play(h.s, h.who, 0); // Draw 3
   assert.equal(h.p.hand.length, 1);
-  assert.ok(r2.events.some(e => e.t === 'draw' && e.n === 1 && e.want === 2));
-  assert.equal(h.p.play.length, 1, 'play area not reshuffled');
+  assert.ok(r2.events.some(e => e.t === 'draw' && e.n === 1 && e.want === 3));
 });
 
-test('each player has their own tribe-only market; supply count from cost; bought slot refills', () => {
+test('each player has their own tribe-only market of 4; supply count from cost; bought slot refills', () => {
   const s = E.newGame({ seed: 11, tribe: 'chrono' });
   for (const p of s.players) {
     const all = p.supply.concat(p.market.filter(Boolean));
@@ -177,7 +203,7 @@ test('each player has their own tribe-only market; supply count from cost; bough
     }
     assert.equal(all.length, expected);
     assert.equal(count(all, 'shard'), 0, 'shard is a separate unlimited pile');
-    assert.equal(p.market.length, 5);
+    assert.equal(p.market.length, 4);
   }
   const who = s.turn, p = s.players[who];
   p.amber = 100;
@@ -186,92 +212,78 @@ test('each player has their own tribe-only market; supply count from cost; bough
   assert.ok(E.buy(s, who, 2).ok);
   assert.equal(p.market[2], top);
   assert.equal(p.supply.length, supplyBefore - 1);
-  assert.ok(p.play.includes(bought) || p.hand.length >= 0);
-  p.bought = 0; p.supply = [];
+  assert.ok(p.hand.includes(bought));
+  s.phase = 'buy'; p.bought = 0; p.supply = [];
   E.buy(s, who, 2);
   assert.equal(p.market[2], null, 'exhausted slot stays empty');
-  p.bought = 0;
+  s.phase = 'buy'; p.bought = 0;
   assert.ok(!E.buy(s, who, 2).ok);
 });
 
 test('Ally fires once per played card per turn only after a same-tribe pair; Neutral never participates', () => {
-  const { s, who, p } = setup({ hand: ['raptor', 'chip', 'club', 'compy', 'dilo', 'hatch'] });
-  p.deck = [];
-  p.discard = [];
+  const { s, who, p } = setup({ hand: ['raptor', 'club', 'compy', 'dilo', 'hatch'], phase: 'attack' });
+  p.deck = []; p.discard = [];
   E.play(s, who, 0); // raptor: strike 2
-  assert.equal(p.fang, 2);
-  E.play(s, who, 0); E.play(s, who, 0); // chip, club — Neutral doesn't pair
-  assert.equal(p.fang, 3); assert.equal(p.amber, 1);
+  E.play(s, who, 0); // club — Neutral doesn't pair
+  assert.equal(p.fang, 3);
   assert.deepEqual(p.allied, {});
-  const r = E.play(s, who, 0); // compy: base 1, ally compy 2 (+1 amber) + raptor 2
+  const r = E.play(s, who, 0); // compy: base 1, ally compy 2 + raptor 2
   assert.equal(p.fang, 3 + 1 + 2 + 2);
   assert.equal(r.events.filter(e => e.t === 'ally').length, 2);
-  const r2 = E.play(s, who, 0); // dilo: base 2 (draw 1 from empty → none), only dilo ally fires
+  const r2 = E.play(s, who, 0); // dilo: base 3, ally draw 1 (empty deck)
   assert.equal(r2.events.filter(e => e.t === 'ally').length, 1);
-  assert.equal(p.fang, 8 + 2 + 2);
-  const r3 = E.play(s, who, 0); // hatchling (strike 1): no ally bonus; no re-fires
+  assert.equal(p.fang, 11);
+  const r3 = E.play(s, who, 0); // hatchling: no ally bonus; no re-fires
   assert.equal(r3.events.filter(e => e.t === 'ally').length, 0);
   assert.equal(p.fang, 13);
-
-  const g = setup({ hand: ['hatch', 'ptera'] });
-  E.play(g.s, g.who, 0);
+  // Allies carry across phases: a Buy-phase resource pairs with an Attack-phase card
+  const g = setup({ hand: ['ptera', 'raptor'] });
+  E.play(g.s, g.who, 0); E.nextPhase(g.s, g.who);
   const rr = E.play(g.s, g.who, 0);
-  const order = rr.events.filter(e => ['amber', 'fang', 'draw', 'ally'].includes(e.t)).map(e => e.t);
-  assert.deepEqual(order, ['fang', 'draw', 'ally', 'amber']);
-  E.endTurn(g.s, g.who); E.endTurn(g.s, g.s.turn);
-  assert.deepEqual(g.p.allied, {});
+  assert.equal(rr.events.filter(e => e.t === 'ally').length, 2);
+  assert.equal(g.p.fang, 2 + 2 + 1);
 });
 
-test('Rewind: the owner picks a card from their discard into their hand; empty discard is a no-op', () => {
-  const { s, who, p } = setup({ tribe: 'chrono', hand: ['seer', 'club'] });
+test('Rewind: the owner picks a card played this turn back into hand; Rewind cards are not eligible; none = no-op', () => {
+  const { s, who, p } = setup({ tribe: 'chrono', hand: ['chip', 'oracle', 'seer'] });
   s.players[who].ai = false;
-  p.deck = [E.makeCard(s, 'raptor')];
-  const target = E.makeCard(s, 'lancer');
-  p.discard = [E.makeCard(s, 'drifter'), target];
-  const r = E.play(s, who, 0); // seer: draw 1, then rewind
+  p.deck = [E.makeCard(s, 'raptor'), E.makeCard(s, 'raptor'), E.makeCard(s, 'raptor')];
+  E.play(s, who, 0); E.nextPhase(s, who);
+  E.play(s, who, 0); // oracle
+  const r = E.play(s, who, 0); // seer: draw 1, rewind
   assert.ok(r.ok);
   assert.ok(s.pending && s.pending.type === 'rewind');
-  assert.deepEqual(keys(E.rewindOptions(s, who)).sort(), ['drifter', 'lancer']);
-  assert.ok(!E.play(s, who, 0).ok);
-  assert.ok(!E.buy(s, who, 'shard').ok);
+  assert.deepEqual(keys(E.rewindOptions(s, who)).sort(), ['chip', 'oracle'], 'the seer itself is not eligible');
   assert.ok(!E.endTurn(s, who).ok);
-  assert.ok(!E.chooseRewind(s, who, 99999).ok, 'must be in your discard');
-  assert.ok(!E.chooseRewind(s, who ^ 1, target.id).ok, 'only the owner chooses');
-  assert.ok(E.chooseRewind(s, who, target.id).ok);
+  const seer = p.play.find(c => c.k === 'seer');
+  assert.ok(!E.chooseRewind(s, who, seer.id).ok);
+  const oracle = p.play.find(c => c.k === 'oracle');
+  assert.ok(!E.chooseRewind(s, who ^ 1, oracle.id).ok, 'only the owner chooses');
+  assert.ok(E.chooseRewind(s, who, oracle.id).ok);
   assert.equal(s.pending, null);
-  assert.ok(p.hand.includes(target));
-  assert.ok(!p.discard.includes(target));
+  assert.ok(p.hand.includes(oracle));
+  const hp = p.hp = 30;
+  assert.ok(E.play(s, who, p.hand.indexOf(oracle)).ok, 'replay it');
+  assert.equal(p.hp, hp + 2);
 
-  const g = setup({ tribe: 'chrono', hand: ['anchor'] });
+  const g = setup({ tribe: 'chrono', hand: ['anchor'], phase: 'action' });
   g.s.players[g.who].ai = false;
-  g.p.deck = []; g.p.discard = [];
   const r2 = E.play(g.s, g.who, 0);
   assert.equal(g.s.pending, null);
   assert.ok(r2.events.some(e => e.t === 'rewindNone'));
-
-  // Play All pauses at the picker, then resumes
-  const h = setup({ tribe: 'chrono', hand: ['seer', 'club', 'club'] });
-  h.s.players[h.who].ai = false;
-  h.p.deck = [E.makeCard(h.s, 'raptor')]; h.p.discard = [E.makeCard(h.s, 'sage')];
-  E.playAll(h.s, h.who);
-  assert.ok(h.s.pending);
-  E.chooseRewind(h.s, h.who, h.p.discard[0].id);
-  assert.equal(h.s.pending, null);
-  assert.deepEqual(keys(h.p.play), ['seer', 'club', 'club']);
-  assert.deepEqual(keys(h.p.hand).sort(), ['raptor', 'sage']);
 });
 
-test('AI Rewind takes back its priciest discarded card, immediately', () => {
+test('AI Rewind takes back the priciest card it can replay now, immediately', () => {
   const s = E.newGame({ seed: 5, tribe: 'chrono', bothAI: true });
   const p = s.players[0];
-  p.deck = []; p.hand = []; p.play = [];
-  p.discard = ['drifter', 'sage', 'lancer'].map(k => E.makeCard(s, k));
-  assert.equal(E.aiRewindChoice(s, 0).k, 'sage');
-  s.turn = 0; s.pending = null;
+  s.turn = 0; s.pending = null; s.phase = 'action';
+  p.deck = []; p.hand = []; p.discard = [];
+  p.play = ['rift', 'oracle', 'lost'].map(k => E.makeCard(s, k));
+  assert.equal(E.aiRewindChoice(s, 0).k, 'oracle', 'oracle (5, playable now) beats rift (5, Buy phase)');
   p.hand = [E.makeCard(s, 'anchor')];
   E.play(s, 0, 0);
   assert.equal(s.pending, null);
-  assert.ok(p.hand.some(c => c.k === 'sage'));
+  assert.ok(p.hand.some(c => c.k === 'oracle'));
 });
 
 test('Meteor from round 8 at 1, +1 per round, before drawing; simultaneous 0 HP is a draw', () => {
@@ -308,7 +320,7 @@ test('Meteor from round 8 at 1, +1 per round, before drawing; simultaneous 0 HP 
   assert.deepEqual(d.result, { draw: true, winner: null });
 
   // fang victory
-  const f = setup({ hand: ['club'] });
+  const f = setup({ hand: ['club'], phase: 'attack' });
   f.o.hp = 1;
   E.play(f.s, f.who, 0);
   E.endTurn(f.s, f.who);
@@ -353,43 +365,42 @@ test('autoplay works when player 0 is human (pending rewinds resolved by the AI 
   }
 });
 
-test('take-back: unplay returns a card to hand and recomputes Amber/Fang/Ally', () => {
-  const { s, who, p } = setup({ hand: ['compy', 'raptor', 'chip', 'club'] });
+test('take-back: unplay returns a card to hand and recomputes Strike/Ally', () => {
+  const { s, who, p } = setup({ hand: ['compy', 'raptor', 'club'], phase: 'attack' });
   E.playAll(s, who);
-  assert.equal(p.amber, 1 + 1, 'chip + Compy Ally Amber');
   assert.equal(p.fang, 1 + 2 + 2 + 2 + 1, 'both dino allies fired');
   const raptor = p.play.find(c => c.k === 'raptor');
   const r = E.unplay(s, who, raptor.id);
   assert.ok(r.ok, r.error);
-  assert.deepEqual(keys(p.play), ['compy', 'chip', 'club']);
+  assert.deepEqual(keys(p.play), ['compy', 'club']);
   assert.ok(p.hand.some(c => c.id === raptor.id));
   assert.equal(p.fang, 2, 'compy 1 + club 1, no ally without a mate');
-  assert.equal(p.amber, 1);
   assert.deepEqual(p.allied, {});
-  // replay it: allies fire again
   E.play(s, who, p.hand.findIndex(c => c.id === raptor.id));
-  assert.equal(p.fang, 8);
+  assert.equal(p.fang, 8, 'replayed: allies fire again');
 });
 
-test('take-back: buying and drawing lock cards in; failed buys do not', () => {
+test('take-back: buying, changing phase and drawing lock cards in; failed buys do not', () => {
   const { s, who, p } = setup({ hand: ['chip', 'club', 'lost'] });
   E.play(s, who, 0); // chip
   const chip = p.play[0];
   assert.ok(E.canUnplay(s, who, chip.id));
   assert.ok(!E.buy(s, who, 'shard').ok, 'cannot afford');
   assert.ok(E.canUnplay(s, who, chip.id), 'failed buy keeps take-back');
+  E.nextPhase(s, who);
+  assert.ok(!E.canUnplay(s, who, chip.id), 'phase change locks');
   E.play(s, who, p.hand.findIndex(c => c.k === 'lost')); // draws -> locks
-  assert.ok(!E.canUnplay(s, who, chip.id));
-  assert.ok(!E.unplay(s, who, chip.id).ok);
-  const club = p.hand.findIndex(c => c.k === 'club');
-  E.play(s, who, club);
+  assert.ok(!E.canUnplay(s, who, p.play[1].id));
+  E.nextPhase(s, who);
+  E.play(s, who, p.hand.findIndex(c => c.k === 'club'));
   const clubCard = p.play[p.play.length - 1];
   assert.ok(E.canUnplay(s, who, clubCard.id), 'cards after the lock are free again');
-  p.amber = 5;
-  assert.ok(E.buy(s, who, 'shard').ok);
-  assert.ok(!E.canUnplay(s, who, clubCard.id), 'buy locks');
   E.endTurn(s, who);
   assert.equal(s.undo, null);
+  const g = setup({ hand: ['chip', 'chip'] });
+  E.playAll(g.s, g.who);
+  assert.ok(E.buy(g.s, g.who, 'shard').ok);
+  assert.ok(!E.canUnplay(g.s, g.who, g.p.play[0].id), 'buy locks');
 });
 
 test('kept cards stay in hand and you draw 3 more', () => {

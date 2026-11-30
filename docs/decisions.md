@@ -2,6 +2,16 @@
 
 Newest first. If something here conflicts with a chat in Claude, ChatGPT or GrokBot, **this file wins**.
 
+## 2026-11-29 (late) — Three phases and card types (Ric + Claude)
+- **Turns have three phases: Buy → Action → Attack.** Cards are typed Resource, Action or Attack (Characters and Spells, labels only for now) and only play in their phase. Ric picked: bought card goes to hand; unplayed cards stay in hand; base effects match the type, Allies can be anything.
+- **Tribe mix:** Thunderclaw attack-heavy, Emberkin a blend, Chrononauts action-heavy.
+- **The discard pile is shuffled back into the deck every turn**, with shuffle and draw animations.
+- **Rewind now takes a card played this turn** back to hand (the discard is always empty now). Rewind cards are excluded so it can't loop.
+- **Trading Grounds cut to 4 slots** (Ric). During the Buy phase they show in the play area; played Resources stay raised in the hand.
+- **No Play All button**; one button steps through the phases and ends the turn.
+- **Balance v1.5:** 50.2 / 49.8 / 50.0%, median 8 rounds. *ChatGPT (balance owner) has not reviewed.*
+- **New art:** Brachiosaurus, Triceratops, Pteranodon, Hatchling, Amber Chip, Bone Club, a Neutral frame, tribe pictures on the start screen, and a card back.
+
 ## 2026-11-29 (evening) — Single-use starters, one buy into play, Rewind, Strike (Ric + Claude)
 - **Amber Chips and Bone Clubs are single use:** they burn at the end of the turn they're played. Start with 8 Chips + 4 Clubs. Ric: trade-ins didn't make sense.
 - **One buy per turn; the bought card goes straight into play.** One buy stops self-paying loops (an Amber card refunding its own cost).

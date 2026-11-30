@@ -72,7 +72,7 @@ test('?seed=N is honored, autoplay completes and shows the game-over screen', ()
   assert.match(els['#endT'].textContent, /Victory|Extinction|Draw/);
 });
 
-test('human play/buy/rewind/end through click handlers without errors', () => {
+test('human buy -> action -> attack -> end through click handlers without errors', () => {
   const { window, els, click } = load('?seed=99');
   const H = window.__stonefang;
   let rewound = 0, bought = 0;
@@ -80,34 +80,42 @@ test('human play/buy/rewind/end through click handlers without errors', () => {
     H.start('chrono', seed);
     const S = H.state, E = H.engine;
     if (S.turn === 1) { E.endTurn(S, 1); }
-    // force a Rewind choice: give the human an Echo Seer and something in the discard
-    S.players[0].hand.unshift(E.makeCard(S, 'seer'));
-    S.players[0].discard.push(E.makeCard(S, 'lancer'));
-    click(target('hd', { i: '0' }));
+    const me = S.players[0];
+    me.hand = [E.makeCard(S, 'chip'), E.makeCard(S, 'chip'), E.makeCard(S, 'seer'), E.makeCard(S, 'lancer')];
+    // Buy phase: an Action card is refused, Resources play
+    click(target('hd', { i: '2' }));
+    assert.equal(me.play.length, 0, 'Action card refused in the Buy phase');
+    click(target('hd', { i: '0' })); click(target('hd', { i: '0' }));
+    assert.equal(me.amber, 2);
+    // a selected resource can be tapped again to take it back
+    click(target('sel', { id: String(me.play[1].id) }));
+    assert.equal(me.amber, 1);
+    click(target('hd', { i: me.hand.findIndex(c => c.k === 'chip') + '' }));
+    click(target('buy', { i: '-1' }));
+    if (me.bought) bought++;
+    assert.equal(S.phase, 'action', 'buying ends the Buy phase');
+    click(target('buy', { i: '-1' }));
+    assert.equal(me.bought, 1, 'second buy refused');
+    // Action phase: the Seer rewinds a played chip
+    click(target('hd', { i: me.hand.findIndex(c => c.k === 'seer') + '' }));
     if (S.pending) {
       assert.ok(els['#purge']._cls.has('show'), 'rewind picker shown');
       click(target('x', {}, 'endTurn'));
-      assert.equal(S.turn, 0, 'End Turn blocked while choosing');
-      click(target('rewind', { id: String(S.players[0].discard[0].id) }));
+      assert.equal(S.phase, 'action', 'blocked while choosing');
+      click(target('rewind', { id: String(E.rewindOptions(S, 0)[0].id) }));
       assert.equal(S.pending, null);
       rewound++;
     }
-    click(target('x', {}, 'playAll'));
-    if (S.pending) click(target('rewind', { id: String(S.players[0].discard[0].id) }));
-    S.players[0].amber = 9;
-    click(target('mk', { i: '0' }));
-    click(target('buy', { i: '0' }));
-    if (S.pending) click(target('rewind', { id: String(S.players[0].discard[0].id) }));
-    if (S.players[0].bought) bought++;
-    const amberLeft = S.players[0].amber;
-    click(target('buy', { i: '-1' }));
-    assert.equal(S.players[0].amber, amberLeft, 'second buy in a turn is refused');
+    click(target('x', {}, 'endTurn'));
+    assert.equal(S.phase, 'attack');
+    click(target('hd', { i: me.hand.findIndex(c => c.k === 'lancer') + '' }));
+    assert.ok(me.fang >= 3);
     click(target('x', {}, 'endTurn'));
     assert.equal(S.turn, 1, 'turn passed to AI');
-    const before = JSON.stringify(S.players[0]);
+    const before = JSON.stringify(me);
     click(target('buy', { i: '-1' }));
     click(target('hd', { i: '0' }));
-    assert.equal(JSON.stringify(S.players[0]), before);
+    assert.equal(JSON.stringify(me), before);
   }
   assert.ok(rewound > 20 && bought > 20, 'rewind ' + rewound + ' buys ' + bought);
 });
