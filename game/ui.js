@@ -98,14 +98,40 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
       '<div class="tx">' + (fx ? '<div class="ty">' + typeName(k) + '</div>' : '') + '<div class="row">' + chips(d.e) + '</div>' + (d.al ? '<div class="ally">' + SIG[d.tribe] + chips(d.al) + '</div>' : '') + (fx && ruleText(k) ? '<div class="rt">' + ruleText(k) + '</div>' : '') + '</div>' +
       '</div></div>' + (o.badge ? '<div class="badge">' + o.badge + '</div>' : '') + '</div>';
   }
-  // Short reminder text for keywords the icons can't explain on their own.
-  function ruleText(k) {
-    var d = C[k], t = [];
-    if (R.singleUse.indexOf(k) >= 0) t.push('Burns up when used');
-    if (d.e.rewind || (d.al && d.al.rewind)) t.push('Rewind: replay a card');
-    if (k === 'shard') t.push('Always in stock');
-    return t.join(' · ');
-  }
+  // A line of story on each card (rules live in the tap/hover popups).
+  var LORE = {
+    chip: 'Sap of the old world, hard as hope.',
+    club: 'The first argument ever won.',
+    shard: 'Fallen amber, free for the taking.',
+    hatch: 'Small teeth. Big plans.',
+    spark: 'Every blaze begins with her.',
+    lost: 'Wrong century. Right time.',
+    compy: 'One is a nuisance. Ten is dinner.',
+    raptor: 'You never see the second one.',
+    ptera: 'It spots amber from the clouds.',
+    dilo: 'The frill is a warning. Heed it.',
+    trike: 'Three horns. No retreat.',
+    brach: 'Its shadow is a place to rest.',
+    spino: 'King of the river mouths.',
+    rex: 'The scars are from winning.',
+    shaman: 'She keeps the coals of winter.',
+    painter: 'Tomorrow\'s hunt, drawn tonight.',
+    totem: 'The ancestors are listening.',
+    hunter: 'One arrow. One supper.',
+    saber: 'It still hunts in the firelight.',
+    mammoth: 'Where the herd walks, the land shakes.',
+    storm: 'The sky answers if you shout.',
+    elder: 'Her fire has never gone out.',
+    drifter: 'Fell through a crack in tomorrow.',
+    seer: 'Saw this coming. Twice.',
+    lancer: 'A thought, sharpened.',
+    anchor: 'Holds the moment still.',
+    weaver: 'Pulls threads from tomorrow.',
+    rift: 'Every door opens both ways.',
+    oracle: 'For her, the sand falls up.',
+    sage: 'Has already read the last page.'
+  };
+  function ruleText(k) { return LORE[k] || ''; }
   function typeName(k) { var d = C[k]; return d.sub ? cap(d.sub) : E.TYPE_NAME[d.ty]; }
   var PHASE_NAME = { buy: 'Buy', action: 'Action', attack: 'Attack' }, TYPE_PHASE = { res: 'Buy', act: 'Action', atk: 'Attack' };
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -115,7 +141,9 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 1-9.1 12.2l2.8-.9A
       cap(ORDER.filter(function (x) { return d.e[x]; }).map(function (x) { return WORD[x](d.e[x]); }).join(', ')) + '.';
     if (d.al) h += '<div class="al">' + SIG[d.tribe].replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' <b>Ally</b> — once 2+ ' + T[d.tribe].name + ' cards are in your play area this turn: ' + ORDER.filter(function (x) { return d.al[x]; }).map(function (x) { return WORD[x](d.al[x]); }).join(', ') + '.</div>';
     if (d.e.rewind || (d.al && d.al.rewind)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Rewind: take a card you played this turn back into your hand, so you can play it again (not cards that Rewind).</div>';
-    if (R.singleUse.indexOf(k) >= 0) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Single use: burns up for good at the end of the turn you play it.</div>';
+    if (R.singleUse.indexOf(k) >= 0) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Single use: burns up for good once it is used.</div>';
+    if (k === 'shard') h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Unlimited: always in stock, and kept in your deck.</div>';
+    if (LORE[k]) h += '<div style="color:#c9b48f;font-size:12px;font-style:italic;margin-top:6px">“' + LORE[k] + '”</div>';
     return h;
   }
 

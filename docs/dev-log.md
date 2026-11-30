@@ -16,12 +16,12 @@ _Updated Nov 29, 2026, 10:36 PM by `node tools/devstats.js --write`._
 - **Claude Code sessions:** 8 (+ 0 helper agents), 51 prompts from Ric
 - **Active session time:** 4.5 h (time with activity; gaps over 10 min are not counted)
 - **Span:** 2026-11-22 → 2026-11-29
-- **Claude requests:** 492
+- **Claude requests:** 494
 
 | Model | Requests | Input | Cache write | Cache read | Output | Total |
 |---|---:|---:|---:|---:|---:|---:|
-| claude-opus-5-5 | 492 | 1,106 | 1,274,082 | 80,638,619 | 489,167 | 82,402,974 |
-| **All** | 492 | 1,106 | 1,274,082 | 80,638,619 | 489,167 | **82,402,974** |
+| claude-opus-5-5 | 494 | 1,112 | 1,275,833 | 81,304,638 | 491,189 | 83,072,772 |
+| **All** | 494 | 1,112 | 1,275,833 | 81,304,638 | 491,189 | **83,072,772** |
 
 **Active time by day**
 
