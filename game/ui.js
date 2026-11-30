@@ -47,7 +47,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     ptera: 'pteranodon',
     chip: 'amber-chip',
     club: 'bone-club',
-    shard: 'amber-chip',
+    shard: 'amber-shard',
     compy: 'compy-swarm',
     dilo: 'dilophosaur',
     spino: 'spinosaurus',
@@ -57,7 +57,13 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     mammoth: 'mammoth-rider',
     storm: 'storm-caller',
     elder: 'elder-of-flame',
-    drifter: 'rift-drifter'
+    drifter: 'rift-drifter',
+    seer: 'echo-seer',
+    lancer: 'psi-lancer',
+    anchor: 'time-anchor',
+    weaver: 'paradox-weaver',
+    rift: 'rift-opener',
+    sage: 'chrono-sage'
   };
   var HUE = { compy:-15, raptor:-25, ptera:15, dilo:-35, trike:10, brach:25, spino:-10, rex:-45, painter:-10, totem:10, hunter:-15, saber:15, mammoth:-20, storm:20, elder:-5, drifter:20, seer:-20, lancer:40, anchor:-35, weaver:25, rift:-15, oracle:10, sage:-40 };
   var ORDER = R.effectOrder;
