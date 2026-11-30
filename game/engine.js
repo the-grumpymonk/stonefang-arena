@@ -32,7 +32,7 @@
     dino: { name: 'Thunderclaw', tag: 'Overwhelm them with raw Fang' },
     ember: { name: 'Emberkin', tag: 'Kindle Amber, heal, outlast' },
     chrono: { name: 'Chrononauts', tag: 'Draw deep, rewind time' },
-    neutral: { name: 'Wild', tag: '' }
+    neutral: { name: 'Neutral', tag: '' }
   };
   var PLAYABLE_TRIBES = ['dino', 'ember', 'chrono'];
   var SIGNATURE = { dino: 'hatch', ember: 'spark', chrono: 'lost' };

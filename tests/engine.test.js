@@ -194,13 +194,13 @@ test('each player has their own tribe-only market; supply count from cost; bough
   assert.ok(!E.buy(s, who, 2).ok);
 });
 
-test('Ally fires once per played card per turn only after a same-tribe pair; Wild never participates', () => {
+test('Ally fires once per played card per turn only after a same-tribe pair; Neutral never participates', () => {
   const { s, who, p } = setup({ hand: ['raptor', 'chip', 'club', 'compy', 'dilo', 'hatch'] });
   p.deck = [];
   p.discard = [];
   E.play(s, who, 0); // raptor: strike 2
   assert.equal(p.fang, 2);
-  E.play(s, who, 0); E.play(s, who, 0); // chip, club — Wild doesn't pair
+  E.play(s, who, 0); E.play(s, who, 0); // chip, club — Neutral doesn't pair
   assert.equal(p.fang, 3); assert.equal(p.amber, 1);
   assert.deepEqual(p.allied, {});
   const r = E.play(s, who, 0); // compy: base 1, ally compy 2 (+1 amber) + raptor 2

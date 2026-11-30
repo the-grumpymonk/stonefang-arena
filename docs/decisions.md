@@ -7,6 +7,7 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - **One buy per turn; the bought card goes straight into play.** One buy stops self-paying loops (an Amber card refunding its own cost).
 - **Trade-ins removed.** Amber Shards stay reusable.
 - **Chrononauts: Purge → Rewind** (take a card from your discard into your hand). Purge lost its point once starters burn themselves.
+- **"Wild" → "Neutral"** for the tribe-less cards (Amber Chip, Bone Club, Amber Shard). Ric, 2026-11-29.
 - **"Fang" → "Strike"** on screen: Fang only fit Thunderclaw. The internal field name stays `fang`.
 - **Balance v1.4:** HP 38, Hatchling Strike 1, Rift Drifter Strike 3, Sabertooth Ally Heal 2. 48.8 / 52.5 / 48.7%, median 7 rounds. *ChatGPT (balance owner) has not reviewed.*
 - **Look:** painted tribe frames, new SVG icons (gem, impact burst, heart, cards, rewind clock, tribe sigils), Barlow Condensed lettering.

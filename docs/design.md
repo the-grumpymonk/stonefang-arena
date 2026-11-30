@@ -30,8 +30,8 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 ## Ally and Rewind
 
-- **Ally:** a non-Wild card's Ally bonus becomes eligible when there are at least two cards of its tribe in that player's play area this turn. Whenever a card is played, trigger the Ally bonus of every eligible same-tribe card whose Ally has not triggered this turn, including the new card. A card's Ally bonus triggers **at most once per card per turn**.
-- Ally eligibility and its once-per-turn markers reset when the turn ends. Wild cards never have Ally bonuses and never count toward one.
+- **Ally:** a non-Neutral card's Ally bonus becomes eligible when there are at least two cards of its tribe in that player's play area this turn. Whenever a card is played, trigger the Ally bonus of every eligible same-tribe card whose Ally has not triggered this turn, including the new card. A card's Ally bonus triggers **at most once per card per turn**.
+- Ally eligibility and its once-per-turn markers reset when the turn ends. Neutral cards never have Ally bonuses and never count toward one.
 - **Rewind** lets its owner choose any card in their own discard pile and put it into their hand. An empty discard makes it do nothing. A human Rewind opens a mandatory choice and pauses other actions; the AI resolves it immediately, taking its priciest discarded card (ties: the most recently discarded).
 
 ## Take-back
@@ -55,7 +55,7 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 - [x] End Turn is legal with a nonempty hand; unplayed cards stay in hand; Amber/Strike/Ally state resets.
 - [x] A card drawn this turn is playable this turn; empty deck reshuffles discard only; no cards means a partial draw.
 - [x] Each player's market holds only their tribe's cards; supply count derives solely from cost (1–2: 3; 3–4: 2; 5+: 1); a bought slot refills immediately if supply remains.
-- [x] Ally fires once per played card per turn only after a same-tribe pair exists; Wild never participates.
+- [x] Ally fires once per played card per turn only after a same-tribe pair exists; Neutral never participates.
 - [x] Rewind takes only a card from the owner's discard; empty discard is a no-op.
 - [x] Meteor starts on each active turn in round 8 at 1 and increases by 1 per round; simultaneous 0-or-less HP is a draw.
 
@@ -67,7 +67,7 @@ Authoritative implementation specification. Stonefang Arena is a 5–7 minute, s
 
 ## Card table
 
-Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chrononauts, and `neutral` = Wild. “—” means no Ally bonus. Card numbers reflect Balance v1.4 below. In the table, “Fang” is the Strike effect (its internal name).
+Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chrononauts, and `neutral` = Neutral. “—” means no Ally bonus. Card numbers reflect Balance v1.4 below. In the table, “Fang” is the Strike effect (its internal name).
 
 | Card (internal id) | Tribe id | Cost | Base effect | Ally bonus |
 |---|---:|---:|---|---|
@@ -110,7 +110,7 @@ Internal tribe ids are `dino` = Thunderclaw, `ember` = Emberkin, `chrono` = Chro
 
 ## Art direction
 
-This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Wild is weathered neutral stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
 
 ## Balance v1.4 (single-use starters, one buy into play, Rewind)
 
