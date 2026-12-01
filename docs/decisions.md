@@ -107,3 +107,13 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - Exploring clogged hands showed an Amber trap: +1 income exactly bought the 1-cost signature card every turn, so decks filled with signature cards and never saved.
 - Ric: each player starts with one signature card (drawn turn 1) and signature cards aren't in the shop. They now cost 0 and use the no-cost frame.
 - Time Thief (Chrononauts "Draw 1, play 2 more cards") was drafted, then paused: it wouldn't have fixed the trap. The engine keeps the generic `more` effect for it.
+
+## 2026-12-01: Playtest pass (Balance v2.3)
+
+- From Ric's playtest notes: a round Amber bowl on the left (Strike stays on the right), a phase banner, play-limit slots in the play area, a type marker on cards (red-bronze fang = Attack, teal spiral = Action), a two-sided coin with tribe sigils, no seed shown, and dragging works from the illustration.
+- Late decks had no use for cheap cards. Ric chose **burning** over upgrades or self-replacing cards: 1 Amber, Buy phase, from your hand, once per turn, on top of the buy (replacing the buy would make burning rarely worth it).
+- The Rival was too easy. Added **Easy / Normal / Hard**. The planning AI alone beat the old AI only about 58%, so Normal and Hard also get a small Amber head start (+1 / +4); Hard beats Easy about 76%.
+- **Compy Swarm** became Ric's breeding swarm; with the old Ally removed, it doesn't snowball in sims.
+- **Time Thief** returned as "Gather 1, +1 play" now that dilution has an answer.
+- Sound effects, music and a per-tribe special rule are next.
+

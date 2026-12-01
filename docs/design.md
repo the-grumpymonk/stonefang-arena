@@ -86,30 +86,31 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 ## Card table
 
-Card numbers reflect Balance v2.2. “—” means no Ally bonus.
+Card numbers reflect Balance v2.3. “—” means no Ally bonus.
 
 | Card (internal id) | Tribe | Type | Cost | Base effect | Ally bonus |
 |---|---|---|---:|---|---|
-| Hatchling (`hatch`) · signature, starting card | dino | Character | — | Strike 2 | — |
-| Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 | Strike 2 |
-| Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 2 |
-| Pteranodon (`ptera`) | dino | Character | 1 | Strike 1, Gather 1 | Strike 2 |
+| Hatchling (`hatch`) · signature | dino | Character | undefined | Strike 2 | — |
+| Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 · Swarm, Breed | — |
+| Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 1 |
+| Pteranodon (`ptera`) | dino | Action | 1 | Gather 1, Sharpen 1 | Sharpen 2 |
 | Dilophosaur (`dilo`) | dino | Character | 3 | Strike 3 | Draw 1 |
 | Triceratops (`trike`) | dino | Character | 3 | Strike 3 | Heal 2 |
 | Brachiosaurus (`brach`) | dino | Action | 4 | Heal 2, Rally 1 | Sharpen 2 |
 | Spinosaurus (`spino`) | dino | Character | 5 | Strike 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | Character | 7 | Strike 8 | Strike 3 |
-| Fire Starter (`spark`) · signature, starting card | ember | Action | — | Gather 1 | — |
+| Fire Starter (`spark`) · signature | ember | Action | undefined | Gather 1 | — |
 | Ember Shaman (`shaman`) | ember | Action | 2 | Heal 1, Gather 1 | Heal 2 |
 | Cave Painter (`painter`) | ember | Action | 2 | Draw 1, Sharpen 1 | Gather 1 |
 | Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Rally 1 |
 | Bow Hunter (`hunter`) | ember | Character | 3 | Strike 3 | Heal 1 |
 | Sabertooth Spirit (`saber`) | ember | Spell | 4 | Strike 3 | Heal 2 |
-| Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 4 | Strike 2 |
+| Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 5 | Strike 2 |
 | Storm Caller (`storm`) | ember | Action | 5 | Rally 2 | Heal 2 |
 | Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Heal 2 |
-| Lost Traveler (`lost`) · signature, starting card | chrono | Action | — | Heal 2, Draw 1 | — |
+| Lost Traveler (`lost`) · signature | chrono | Action | undefined | Heal 2, Draw 1 | — |
 | Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 2 | Draw 1 |
+| Time Thief (`thief`) | chrono | Action | 1 | Gather 1, Play more 1 | Sharpen 2 |
 | Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Sharpen 2 |
 | Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 3 | Draw 1 |
 | Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Extra Attack 1 |
@@ -120,12 +121,30 @@ Card numbers reflect Balance v2.2. “—” means no Ally bonus.
 
 ## AI opponent
 
-- Each phase, the AI plays its best playable card (cost, Strike, Gather, Draw, Rewind, Ally potential) until it hits its limit, then moves on; it ends its turn after the Attack phase. Its Rewind takes the priciest eligible card it can replay in the current phase.
-- Buying: for each market card, score `cost × 2`, +4 own tribe, +0.5 per owned card of that tribe, +3 Strike when the rival is at 10 HP or less, +3 Heal when the AI is at 12 HP or less, +2 Draw/Rewind/Gather before round 8. It buys the best affordable card, but **saves** when the best card in the shop is out of reach now, affordable next turn, worth 4+ more, and it already owns 4+ cards.
+Pick the Rival's difficulty on the start screen (saved in the browser):
+
+- **Easy:** the original AI. Each phase it plays its best card by a simple score (cost, Strike, Gather, Draw, Rewind, Ally potential). It buys by `cost × 2` plus tribe and situation bonuses, and saves when a much better card is affordable next turn.
+- **Normal (default):** values every card in Strike-equivalents (`cardValue`: Strike, buffs, Gather, Heal, Draw, Rewind, plus Ally weighted by how many tribe-mates it owns; Compy Swarm gets a bonus for breeding).
+  - Plays buffs before Attacks, takes free Swarm plays first, and scores Actions by how many Attacks they'll boost.
+  - Buys the card that raises its deck's average value most, and saves for a much better card.
+  - Burns its weakest hand card when it's well under the deck average and Amber allows.
+  - Starts with +1 Amber.
+- **Hard:** Normal plus race awareness (Heal counts more at 14 HP or less, Strike more when the human is at 12 or less) and +4 starting Amber.
+- Measured over seat-swapped games: Normal beats Easy about 58–60%, Hard beats Easy about 76%.
 
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+
+## Balance v2.3 (playtest pass: burn, Compy swarm, Time Thief, smarter Rival)
+
+- **Burn a card:** in the Buy phase, pay 1 Amber to burn a card from your hand for good. Once per turn, on top of the buy. Thins late decks so cheap early buys aren't a trap.
+- **Full hand:** a card bought into a full hand (5) goes to your discard.
+- **Compy Swarm** (cost 1, Strike 1, no Ally): *Swarm:* after your first Compy each turn, more Compies play free. *Breed:* each Compy played adds a new Compy to your discard. Sims: Thunderclaw end with a median of 1 Compy, max about 12.
+- **Pteranodon** is an Action: Gather 1, Sharpen 1, Ally Sharpen 2.
+- **Time Thief** returns (Chrononauts Action, cost 1): Gather 1, +1 play of any type this turn. Ally Sharpen 2.
+- Tuning with the Normal AI on both sides: Raptor Pack Ally Strike 2→1, Mammoth Rider Strike 4→5.
+- 1000-game sim (Normal vs Normal): Thunderclaw 50.3%, Emberkin 49.5%, Chrononauts 50.3%, median 7 rounds.
 
 ## Balance v2.2 (signature card to start, not sold)
 

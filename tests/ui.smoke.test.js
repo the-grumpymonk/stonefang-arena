@@ -83,7 +83,7 @@ test('human buy -> action -> attack -> end through click handlers without errors
     const me = S.players[0];
     me.hand = [E.makeCard(S, 'seer'), E.makeCard(S, 'lancer'), E.makeCard(S, 'lost')];
     me.amber = 5;
-    assert.match(els['#pools'].innerHTML, /bowl/);
+    assert.match(els['#bowlW'].innerHTML, /bowl/); assert.match(els['#pools'].innerHTML, /Strike/);
     // Buy phase: no cards play; buy the cheapest shop card
     click(target('hd', { i: '0' }));
     assert.equal(me.play.length, 0, 'nothing is played in the Buy phase');

@@ -6,9 +6,9 @@ A prehistoric deck-builder for mobile and desktop browsers: **Thunderclaw** dino
 Open `game/index.html` in a browser — no server, no install, works offline from `file://`.
 Play online: https://the-grumpymonk.github.io/stonefang-arena/
 
-1. Pick a tribe. Each tribe has its own rules for how many Actions and Attacks it can play a turn. A coin flip decides who goes first.
+1. Pick a tribe and the Rival's difficulty (Easy, Normal or Hard). Each tribe has its own rules for how many Actions and Attacks it can play a turn. A coin flip decides who goes first.
 2. You start with just your tribe's **signature card** and **5 Amber** in your bowl (+1 each turn, max 10; unspent Amber carries over).
-3. **Buy:** buy one card from your **Trading Grounds** (or save up). It goes to your hand.
+3. **Buy:** buy one card from your **Trading Grounds** (or save up). It goes to your hand, or your discard if your hand is full. You can also drag the **flame** onto a weak card to **burn** it for 1 Amber (once a turn).
 4. **Action:** play Action cards to set up your attack (**Rally**, **Sharpen**, extra plays) or to draw, heal, **Gather** Amber and **Rewind** (replay a card).
 5. **Attack:** play Characters and Spells for **Strike**, then **Attack** and your Strike hits the Rival. Cards you don't play stay in your hand. Your discards shuffle back into your deck every turn, and two cards of the same tribe in play unlock each one's **Ally** bonus.
 6. From round 8 a **meteor** hits whoever starts a turn, harder each round. First to 0 HP is extinct.

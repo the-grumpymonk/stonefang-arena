@@ -26,7 +26,7 @@ test('start: 38 HP, only the signature card, 5 Amber in the bowl, tribe-only mar
       assert.equal(p.hp, 38);
       assert.deepEqual(keys(E.owned(p)), [E.SIGNATURE[p.tribe]]);
       assert.ok(!p.market.concat(p.supply).some(c => c.k === E.SIGNATURE[p.tribe]), 'signature not sold');
-      assert.equal(p.amber, R.startGems);
+      assert.equal(p.amber, R.startGems + (p.ai ? R.levels[s.level].gems : 0), 'the Rival gets its difficulty head start');
       assert.equal(p.market.length, 4);
       for (const c of p.market) assert.equal(E.CARDS[c.k].tribe, p.tribe);
     }
@@ -262,17 +262,89 @@ test('guards: no actions out of turn', () => {
 });
 
 test('take-back: unplay recomputes Strike/Ally; buying, phase changes and drawing lock cards in', () => {
-  const { s, who, p } = setup({ hand: ['compy', 'raptor'], phase: 'attack' });
+  const { s, who, p } = setup({ hand: ['raptor', 'trike'], phase: 'attack' });
   E.play(s, who, 0); E.play(s, who, 0);
-  assert.equal(p.fang, 1 + 2 + 2 + 2);
-  const raptor = p.play.find(c => c.k === 'raptor');
-  assert.ok(E.unplay(s, who, raptor.id).ok);
-  assert.equal(p.fang, 1);
+  assert.equal(p.fang, 2 + 3 + 1, 'raptor ally fires once trike joins');
+  const trike = p.play.find(c => c.k === 'trike');
+  assert.ok(E.unplay(s, who, trike.id).ok);
+  assert.equal(p.fang, 2);
   assert.deepEqual(p.allied, {});
   const g = setup({ hand: ['lost', 'brach'], tribe: 'chrono', phase: 'action' });
   g.p.deck = [E.makeCard(g.s, 'drifter')];
   E.play(g.s, g.who, 0); // lost draws -> locks
   assert.equal(g.s.undo, null);
+});
+
+test('Compy Swarm: after the first, more Compies play free; each Compy breeds a new one into the discard', () => {
+  const { s, who, p } = setup({ hand: ['compy', 'compy', 'compy', 'raptor', 'trike'], phase: 'attack' });
+  p.discard = [];
+  E.play(s, who, 0); // first compy uses a play
+  assert.equal(E.playsLeft(s, p, 'atk'), 1);
+  E.play(s, who, 0); E.play(s, who, 0); // free
+  assert.equal(E.playsLeft(s, p, 'atk'), 1, 'extra Compies are free');
+  assert.equal(p.fang, 3);
+  assert.equal(count(p.discard, 'compy'), 3, 'each Compy bred one');
+  assert.ok(E.play(s, who, p.hand.findIndex(c => c.k === 'raptor')).ok);
+  assert.ok(!E.play(s, who, p.hand.findIndex(c => c.k === 'trike')).ok, 'limit still applies to other Attacks');
+  const r = setup({ hand: ['storm', 'compy', 'compy'], tribe: 'dino', phase: 'action' });
+  r.p.buff.rally = 2; r.s.phase = 'attack';
+  E.play(r.s, r.who, r.p.hand.findIndex(c => c.k === 'compy')); E.play(r.s, r.who, r.p.hand.findIndex(c => c.k === 'compy'));
+  assert.equal(r.p.fang, (1 + 2) * 2, 'Rally adds to every Compy');
+});
+
+test('burning: Buy phase only, 1 Amber, once per turn, from your hand, on top of the buy', () => {
+  const { s, who, p } = setup({ hand: ['raptor', 'compy'], amber: 5 });
+  const target = p.hand[1];
+  assert.ok(!E.burnCard(s, who, 9999).ok, 'not in hand');
+  const r = E.burnCard(s, who, target.id);
+  assert.ok(r.ok && r.events[0].t === 'burnCard');
+  assert.equal(p.amber, 4);
+  assert.ok(!p.hand.includes(target) && p.burned.includes(target));
+  assert.ok(!E.owned(p).includes(target), 'gone from the deck for good');
+  assert.ok(!E.burnCard(s, who, p.hand[0].id).ok, 'once per turn');
+  assert.ok(E.buy(s, who, p.market.findIndex(c => c && E.CARDS[c.k].cost <= 4)).ok, 'burning does not use the buy');
+  const g = setup({ hand: ['raptor'], amber: 0 });
+  assert.ok(!E.burnCard(g.s, g.who, g.p.hand[0].id).ok, 'needs Amber');
+  const h = setup({ hand: ['raptor'], amber: 5, phase: 'attack' });
+  assert.ok(!E.burnCard(h.s, h.who, h.p.hand[0].id).ok, 'Buy phase only');
+});
+
+test('buying with a full hand (5) sends the card to your discard', () => {
+  const { s, who, p } = setup({ hand: ['raptor', 'raptor', 'raptor', 'raptor', 'raptor'], amber: 10 });
+  p.discard = [];
+  const c = p.market[0];
+  const r = E.buy(s, who, 0);
+  assert.ok(r.events.some(e => e.t === 'buy' && e.to === 'discard'));
+  assert.ok(p.discard.includes(c) && !p.hand.includes(c));
+});
+
+test('Time Thief: Gather 1 and one more play of any type this turn', () => {
+  const { s, who, p } = setup({ tribe: 'chrono', hand: ['thief', 'seer', 'sage', 'anchor', 'oracle'], phase: 'action', amber: 2 });
+  p.deck = [];
+  E.play(s, who, 0);
+  assert.equal(p.amber, 3);
+  E.play(s, who, p.hand.findIndex(c => c.k === 'sage'));
+  E.play(s, who, p.hand.findIndex(c => c.k === 'oracle'));
+  assert.equal(E.playsLeft(s, p, 'act'), 1, '3 Actions used, 1 extra from Time Thief');
+  assert.ok(E.play(s, who, p.hand.findIndex(c => c.k === 'anchor')).ok);
+  assert.equal(E.playsLeft(s, p, 'act'), 0);
+});
+
+test('difficulty: Easy keeps the simple AI; Normal/Hard get extra Amber; Hard beats Easy', () => {
+  for (const level of ['easy', 'normal', 'hard']) {
+    const s = E.newGame({ seed: 3, tribe: 'dino', level });
+    assert.equal(s.players[1].level, level);
+    assert.equal(s.players[1].amber, R.startGems + R.levels[level].gems);
+    assert.equal(s.players[0].amber, R.startGems);
+  }
+  assert.equal(E.newGame({ seed: 3, level: 'bogus' }).level, 'normal');
+  let hard = 0, n = 0;
+  for (let seed = 1; seed <= 60; seed++) for (const sw of [0, 1]) {
+    const s = E.newGame({ seed, tribe: E.PLAYABLE_TRIBES[seed % 3], bothAI: true, level: sw ? 'hard' : 'easy', level0: sw ? 'easy' : 'hard' });
+    const r = E.autoplay(s); n++;
+    if (!r.draw && r.winner === (sw ? 1 : 0)) hard++;
+  }
+  assert.ok(hard / n > 0.6, 'hard won ' + hard + '/' + n);
 });
 
 test('AI saves up when the best card is affordable next turn', () => {
