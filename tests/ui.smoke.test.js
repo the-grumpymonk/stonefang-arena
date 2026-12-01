@@ -84,15 +84,17 @@ test('human buy -> action -> attack -> end through click handlers without errors
     me.hand = [E.makeCard(S, 'seer'), E.makeCard(S, 'lancer'), E.makeCard(S, 'lost')];
     me.amber = 5;
     assert.match(els['#pools'].innerHTML, /bowl/);
-    // Buy phase: no cards play; buy the signature card from the always-in-stock slot
+    // Buy phase: no cards play; buy the cheapest shop card
     click(target('hd', { i: '0' }));
     assert.equal(me.play.length, 0, 'nothing is played in the Buy phase');
-    click(target('buy', { i: '-1' }));
+    me.amber = 10;
+    const slot = me.market.findIndex(Boolean), want = me.market[slot];
+    click(target('buy', { i: String(slot) }));
     if (me.bought) bought++;
-    assert.equal(me.amber, 5 - E.RULES.sigCost);
-    assert.ok(me.hand.some(c => c.k === 'lost' && me.hand.filter(x => x.k === 'lost').length === 2), 'bought card is in hand');
+    assert.equal(me.amber, 10 - E.CARDS[want.k].cost);
+    assert.ok(me.hand.includes(want), 'bought card is in hand');
     assert.equal(S.phase, 'action', 'buying ends the Buy phase');
-    click(target('buy', { i: '-1' }));
+    click(target('buy', { i: String(slot) }));
     assert.equal(me.bought, 1, 'second buy refused');
     // Action phase: play Lost Traveler, then the Seer rewinds it
     click(target('hd', { i: me.hand.findIndex(c => c.k === 'lost') + '' }));
@@ -113,7 +115,7 @@ test('human buy -> action -> attack -> end through click handlers without errors
     click(target('x', {}, 'endTurn'));
     assert.equal(S.turn, 1, 'turn passed to AI');
     const before = JSON.stringify(me);
-    click(target('buy', { i: '-1' }));
+    click(target('buy', { i: '0' }));
     click(target('hd', { i: '0' }));
     assert.equal(JSON.stringify(me), before);
   }

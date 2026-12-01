@@ -19,12 +19,13 @@ function setup(opts = {}) {
 }
 const toTurnOf = (s, who) => { while (s.turn !== who && !s.over) E.aiStep(s); };
 
-test('no starting deck: 38 HP, empty deck/hand, 5 Amber in the bowl, tribe-only market of 4', () => {
+test('start: 38 HP, only the signature card, 5 Amber in the bowl, tribe-only market of 4 (no signature for sale)', () => {
   for (const tribe of E.PLAYABLE_TRIBES) {
     const s = E.newGame({ seed: 3, tribe });
     for (const p of s.players) {
       assert.equal(p.hp, 38);
-      assert.equal(E.owned(p).length, 0);
+      assert.deepEqual(keys(E.owned(p)), [E.SIGNATURE[p.tribe]]);
+      assert.ok(!p.market.concat(p.supply).some(c => c.k === E.SIGNATURE[p.tribe]), 'signature not sold');
       assert.equal(p.amber, R.startGems);
       assert.equal(p.market.length, 4);
       for (const c of p.market) assert.equal(E.CARDS[c.k].tribe, p.tribe);
@@ -79,7 +80,7 @@ test('phases: nothing is played in Buy; Actions in Action, Attacks in Attack; em
   assert.equal(g.s.phase, 'attack', 'no Action cards: straight to Attack');
 });
 
-test('one buy per turn; bought card goes to hand (playable this turn); signature always in stock', () => {
+test('one buy per turn; bought card goes to hand (playable this turn); first turn draws the signature', () => {
   const { s, who, p } = setup({ amber: 10 });
   const bought = p.market[1], top = p.supply[p.supply.length - 1], n0 = p.supply.length;
   assert.ok(E.buy(s, who, 1).ok);
@@ -89,12 +90,10 @@ test('one buy per turn; bought card goes to hand (playable this turn); signature
   assert.equal(p.amber, 10 - E.CARDS[bought.k].cost);
   assert.notEqual(s.phase, 'buy', 'one buy ends the Buy phase');
   assert.ok(!E.buy(s, who, 0).ok);
-  const g = setup({ amber: 1 });
-  assert.ok(E.buy(g.s, g.who, 'sig').ok);
-  assert.equal(g.p.hand[0].k, E.SIGNATURE[g.p.tribe]);
-  assert.equal(g.p.amber, 0);
+  const g = E.newGame({ seed: 12, tribe: 'ember' });
+  assert.deepEqual(keys(g.players[g.turn].hand), ['spark'], 'turn 1 hand is the signature card');
   const h = setup({ amber: 0 });
-  assert.ok(!E.buy(h.s, h.who, 'sig').ok, 'cannot afford');
+  assert.ok(!E.buy(h.s, h.who, 0).ok, 'cannot afford');
 });
 
 test('play limits per tribe; a Rewind replay is free; take-back gives the play back', () => {
@@ -159,6 +158,7 @@ test('turn draw is 3, never past a hand of 5; a full hand keeps its cards and dr
   if (f.s.over) return;
   assert.equal(f.p.hand.length, 6, 'nothing discarded, nothing drawn');
   const g = setup({ hand: [] });
+  g.s.players[g.who ^ 1].deck = []; g.s.players[g.who ^ 1].hand = [];
   const r = E.endTurn(g.s, g.who);
   assert.ok(!r.events.some(e => e.t === 'draw' && e.who === g.s.turn && e.n > 0));
 });
@@ -257,7 +257,7 @@ test('guards: no actions out of turn', () => {
   const s = E.newGame({ seed: 4, tribe: 'dino' });
   const off = s.turn ^ 1;
   assert.ok(!E.play(s, off, 0).ok);
-  assert.ok(!E.buy(s, off, 'sig').ok);
+  assert.ok(!E.buy(s, off, 0).ok);
   assert.ok(!E.endTurn(s, off).ok);
 });
 

@@ -40,7 +40,7 @@ process.on('SIGTERM',()=>{clean();process.exit(2)});
   // buy: most expensive affordable market card, else the signature card, else end
   const b=await ev(`(()=>{const S=window.__stonefang.state,E=window.__stonefang.engine;if(!E.canBuy(S,0))return false;const a=S.players[0].amber;let best=-2,bc=-1;
     S.players[0].market.forEach((m,i)=>{if(m&&E.CARDS[m.k].cost<=a&&E.CARDS[m.k].cost>bc){bc=E.CARDS[m.k].cost;best=i}});
-    if(best<0&&a>=E.RULES.sigCost)best=-1; if(best===-2)return false;
+    if(best<0)return false;
     document.querySelector('[data-act=mk][data-i="'+best+'"]').click();const btn=document.querySelector('#sheetBtns [data-act=buy]');if(!btn||btn.disabled){document.querySelector('[data-act=close]').click();return false}btn.click();return true})()`);
   if(b){continue}
   if(st.et){await ev(`document.querySelector('#endTurn').click()`)}

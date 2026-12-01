@@ -6,9 +6,9 @@ Authoritative implementation specification. Stonefang Arena is a short single-pl
 
 - Each player begins at **38 HP** (and can never heal above 38).
 - The human chooses Thunderclaw, Emberkin, or Chrononauts. The AI's tribe is chosen uniformly from the other two by seeded RNG.
-- **No starting deck.** Each player starts with an empty deck and hand and **5 Amber** in their bowl. Every card is bought.
+- **Starting deck: one card.** Each player starts with only their tribe's **signature card** (Hatchling, Fire Starter or Lost Traveler), drawn on turn 1, and **5 Amber** in their bowl. Every other card is bought. Signature cards are never sold.
 - A **seeded coin flip** chooses the first player.
-- Each player has their **own Trading Grounds** of **4 slots**, built only from their own tribe's market cards: every cost 1–2 card has 3 copies, every cost 3–4 card has 2, and every cost 5+ card has 1. A 5th slot always offers the tribe's **signature card** (unlimited, cost 1).
+- Each player has their **own Trading Grounds** of **4 slots**, built only from their own tribe's market cards: every cost 1–2 card has 3 copies, every cost 3–4 card has 2, and every cost 5+ card has 1.
 
 ## The Amber bowl
 
@@ -49,7 +49,7 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 1. Round and meteor: a round is one turn by each player. From round 8, the active player takes meteor damage of `round − 7` before drawing.
 2. Amber income (+1, from your second turn), then draw 3, but stop at a hand of 5 (kept cards count). A full hand draws nothing; nothing is ever discarded from your hand.
-3. **① Buy phase:** buy **one** card (market or signature) with Amber from your bowl, or save. The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). No cards are played in this phase.
+3. **① Buy phase:** buy **one** card from your Trading Grounds with Amber from your bowl, or save. The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). No cards are played in this phase.
 4. **② Action phase:** play Action cards, up to your tribe's limit. Skipped automatically if you can't play any. When it ends, played Action cards go to the discard (they still count toward Ally this turn).
 5. **③ Attack phase:** play Attack cards, up to your tribe's limit.
 6. **End Turn** ("Attack for N!"): your total Strike hits the Rival. Played cards go to the discard; then the **whole discard pile is shuffled back into the deck**. Unplayed cards stay in hand. Amber stays in the bowl; Strike, Ally markers, plays and the buy reset.
@@ -68,10 +68,10 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 ## Enforced rules (testable)
 
-- [x] HP 38; no starting deck; 5 Amber to start.
+- [x] HP 38; the deck starts as just the signature card; 5 Amber to start.
 - [x] Bowl: +1 from the second turn, carries over, capped at 10; Gather adds right away.
 - [x] Nothing is played in Buy; Actions only in Action, Attacks only in Attack; an empty Action phase is skipped.
-- [x] One buy per turn; the bought card goes to hand; the signature card is always in stock.
+- [x] One buy per turn; the bought card goes to hand; signature cards are not sold.
 - [x] Per-tribe play limits; Rewind replays are free; take-back returns the play.
 - [x] Played Actions clear to the discard when the Action phase ends and still count for Ally.
 - [x] Every End Turn shuffles the discard back into the deck; unplayed cards stay in hand.
@@ -86,11 +86,11 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 ## Card table
 
-Card numbers reflect Balance v2.1. “—” means no Ally bonus.
+Card numbers reflect Balance v2.2. “—” means no Ally bonus.
 
 | Card (internal id) | Tribe | Type | Cost | Base effect | Ally bonus |
 |---|---|---|---:|---|---|
-| Hatchling (`hatch`) · signature | dino | Character | 1 | Strike 2 | — |
+| Hatchling (`hatch`) · signature, starting card | dino | Character | — | Strike 2 | — |
 | Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 | Strike 2 |
 | Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 2 |
 | Pteranodon (`ptera`) | dino | Character | 1 | Strike 1, Gather 1 | Strike 2 |
@@ -99,7 +99,7 @@ Card numbers reflect Balance v2.1. “—” means no Ally bonus.
 | Brachiosaurus (`brach`) | dino | Action | 4 | Heal 2, Rally 1 | Sharpen 2 |
 | Spinosaurus (`spino`) | dino | Character | 5 | Strike 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | Character | 7 | Strike 8 | Strike 3 |
-| Fire Starter (`spark`) · signature | ember | Action | 1 | Gather 1 | — |
+| Fire Starter (`spark`) · signature, starting card | ember | Action | — | Gather 1 | — |
 | Ember Shaman (`shaman`) | ember | Action | 2 | Heal 1, Gather 1 | Heal 2 |
 | Cave Painter (`painter`) | ember | Action | 2 | Draw 1, Sharpen 1 | Gather 1 |
 | Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Rally 1 |
@@ -108,10 +108,10 @@ Card numbers reflect Balance v2.1. “—” means no Ally bonus.
 | Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 4 | Strike 2 |
 | Storm Caller (`storm`) | ember | Action | 5 | Rally 2 | Heal 2 |
 | Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Heal 2 |
-| Lost Traveler (`lost`) · signature | chrono | Action | 1 | Heal 2, Draw 1 | — |
-| Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 3 | Draw 1 |
-| Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Sharpen 3 |
-| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 5 | Draw 1 |
+| Lost Traveler (`lost`) · signature, starting card | chrono | Action | — | Heal 2, Draw 1 | — |
+| Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 2 | Draw 1 |
+| Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Sharpen 2 |
+| Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 3 | Draw 1 |
 | Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Extra Attack 1 |
 | Paradox Weaver (`weaver`) | chrono | Spell | 4 | Strike 3, Draw 1 | Rewind 1 |
 | Rift Opener (`rift`) | chrono | Action | 5 | Draw 1, Gather 2 | Gather 1 |
@@ -121,11 +121,18 @@ Card numbers reflect Balance v2.1. “—” means no Ally bonus.
 ## AI opponent
 
 - Each phase, the AI plays its best playable card (cost, Strike, Gather, Draw, Rewind, Ally potential) until it hits its limit, then moves on; it ends its turn after the Attack phase. Its Rewind takes the priciest eligible card it can replay in the current phase.
-- Buying: for each market card and the signature card, score `cost × 2`, +4 own tribe, +0.5 per owned card of that tribe, +3 Strike when the rival is at 10 HP or less, +3 Heal when the AI is at 12 HP or less, +2 Draw/Rewind/Gather before round 8. It buys the best affordable card, but **saves** when the best card in the shop is out of reach now, affordable next turn, worth 4+ more, and it already owns 4+ cards.
+- Buying: for each market card, score `cost × 2`, +4 own tribe, +0.5 per owned card of that tribe, +3 Strike when the rival is at 10 HP or less, +3 Heal when the AI is at 12 HP or less, +2 Draw/Rewind/Gather before round 8. It buys the best affordable card, but **saves** when the best card in the shop is out of reach now, affordable next turn, worth 4+ more, and it already owns 4+ cards.
 
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+
+## Balance v2.2 (signature card to start, not sold)
+
+- Found while checking clogged hands: at 0 Amber, +1 income bought the 1-cost signature card every turn, so AI decks (Chrononauts most) filled with Lost Travelers and never saved. 22% of Chrononauts turns drew nothing.
+- Now each player starts with one signature card and it is never sold. Chrononauts turns that draw nothing: 22% → 2.4%.
+- With the trap gone Chrononauts hit 70%: Rift Drifter Strike 3 → 2, Psi Lancer 5 → 3, Echo Seer Ally Sharpen 3 → 2.
+- 1000 games per matchup: Thunderclaw 48.7%, Emberkin 51.5%, Chrononauts 49.8%; median 8 rounds.
 
 ## Balance v2.1 (Actions buff Attacks, hand max 5)
 

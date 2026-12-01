@@ -20,11 +20,10 @@
     actionLimit: 1,          // Action cards you may play per turn...
     attackLimit: 2,          // ...and Attack cards. Each tribe has its own limits:
     tribeLimits: { dino: { act: 1, atk: 2 }, ember: { act: 2, atk: 2 }, chrono: { act: 3, atk: 3 } },
-    marketSlots: 4,          // plus the tribe's signature card, always in stock
-    sigCost: 1,
+    marketSlots: 4,
     allyMin: 2,
     meteorRound: 8,          // meteor damage = round - (meteorRound - 1)
-    effectOrder: ['amber', 'fang', 'heal', 'draw', 'gather', 'sharpen', 'rally', 'extra', 'rewind'],
+    effectOrder: ['amber', 'fang', 'heal', 'draw', 'gather', 'sharpen', 'rally', 'extra', 'more', 'rewind'],
     supplyCount: function (cost) { return cost <= 2 ? 3 : cost <= 4 ? 2 : 1; },
     ai: { saveGap: 4, costMul: 2, ownTribe: 4, perOwned: 0.5, fangBonus: 3, fangRivalHP: 10, healBonus: 3, healSelfHP: 12, drawPurgeBonus: 2, amberSourcesForChipPurge: 8 }
   };
@@ -42,9 +41,9 @@
   // your bowl. sub = Attack label: character or spell. e = base effect, al = Ally bonus (any effect).
   // Gather N adds N gems to your bowl (up to the cap).
   var CARDS = {
-    hatch:   { name: 'Hatchling', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: null },
-    spark:   { name: 'Fire Starter', tribe: 'ember', ty: 'act', cost: 1, e: { gather: 1 }, al: null },
-    lost:    { name: 'Lost Traveler', tribe: 'chrono', ty: 'act', cost: 1, e: { heal: 2, draw: 1 }, al: null },
+    hatch:   { name: 'Hatchling', tribe: 'dino', ty: 'atk', sub: 'character', cost: 0, e: { fang: 2 }, al: null },
+    spark:   { name: 'Fire Starter', tribe: 'ember', ty: 'act', cost: 0, e: { gather: 1 }, al: null },
+    lost:    { name: 'Lost Traveler', tribe: 'chrono', ty: 'act', cost: 0, e: { heal: 2, draw: 1 }, al: null },
     compy:   { name: 'Compy Swarm', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1 }, al: { fang: 2 } },
     raptor:  { name: 'Raptor Pack', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { fang: 2 } },
     ptera:   { name: 'Pteranodon', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1, gather: 1 }, al: { fang: 2 } },
@@ -61,9 +60,9 @@
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', ty: 'atk', sub: 'character', cost: 5, e: { fang: 4 }, al: { fang: 2 } },
     storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { rally: 2 }, al: { heal: 2 } },
     elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'act', cost: 6, e: { heal: 3, gather: 3 }, al: { heal: 2 } },
-    drifter: { name: 'Rift Drifter', tribe: 'chrono', ty: 'atk', sub: 'character', cost: 1, e: { fang: 3 }, al: { draw: 1 } },
-    seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { sharpen: 3 } },
-    lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 5 }, al: { draw: 1 } },
+    drifter: { name: 'Rift Drifter', tribe: 'chrono', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { draw: 1 } },
+    seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { sharpen: 2 } },
+    lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     anchor:  { name: 'Time Anchor', tribe: 'chrono', ty: 'act', cost: 4, e: { heal: 3, rewind: 1 }, al: { extra: 1 } },
     weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 3, draw: 1 }, al: { rewind: 1 } },
     rift:    { name: 'Rift Opener', tribe: 'chrono', ty: 'act', cost: 5, e: { draw: 1, gather: 2 }, al: { gather: 1 } },
@@ -105,7 +104,10 @@
   function phaseOf(state) { return state.phase || 'buy'; }
   /** Plays of this type left this turn (a card returned by Rewind replays for free). */
   function limitOf(p, ty) { var t = RULES.tribeLimits[p.tribe]; return t && t[ty] != null ? t[ty] : RULES[LIMIT[ty]]; }
-  function playsLeft(state, p, ty) { return limitOf(p, ty) + (ty === 'atk' ? p.buff.extra || 0 : 0) - (p.used[ty] || 0); }
+  function typeRoom(p, ty) { return limitOf(p, ty) + (ty === 'atk' ? p.buff.extra || 0 : 0) - (p.used[ty] || 0); }
+  /** Plays of any type granted by Time Thief ("play N more cards this turn"). */
+  function anyLeft(p) { return (p.buff.more || 0) - (p.used.any || 0); }
+  function playsLeft(state, p, ty) { return Math.max(0, typeRoom(p, ty)) + anyLeft(p); }
   function cardPlayable(state, c) {
     var ty = CARDS[c.k].ty, p = state.players[state.turn];
     return ty === PHASE_TYPE[phaseOf(state)] && (!!p.free[c.id] || playsLeft(state, p, ty) > 0);
@@ -123,8 +125,8 @@
 
   /* ---------------- setup ---------------- */
   function newPlayer(state, name, tribe, ai) {
-    // no starting deck: every card is bought
-    return { name: name, tribe: tribe, ai: ai, hp: RULES.startHP, deck: [], hand: [], discard: [], play: [],
+    // the starting deck is just the tribe's signature card; every other card is bought
+    return { name: name, tribe: tribe, ai: ai, hp: RULES.startHP, deck: [mk(state, SIGNATURE[tribe])], hand: [], discard: [], play: [],
       amber: RULES.startGems, fang: 0, allied: {}, burned: [], bought: 0, spent: [], used: {}, free: {}, buff: {}, turns: 0 };
   }
 
@@ -259,7 +261,7 @@
         ev.push({ t: 'heal', who: s.who, n: p.hp - before, want: s.n });
       }
       else if (s.kind === 'draw') draw(state, s.who, s.n, ev);
-      else if (s.kind === 'rally' || s.kind === 'sharpen' || s.kind === 'extra') {
+      else if (s.kind === 'rally' || s.kind === 'sharpen' || s.kind === 'extra' || s.kind === 'more') {
         p.buff[s.kind] = (p.buff[s.kind] || 0) + s.n;
         ev.push({ t: 'buff', who: s.who, kind: s.kind, n: s.n, ally: s.ally });
       }
@@ -292,7 +294,9 @@
     var c = p.hand.splice(idx, 1)[0];
     p.play.push(c);
     var d = CARDS[c.k];
-    if (p.free[c.id]) delete p.free[c.id]; else p.used[d.ty] = (p.used[d.ty] || 0) + 1;
+    if (p.free[c.id]) delete p.free[c.id];
+    else if (typeRoom(p, d.ty) > 0) p.used[d.ty] = (p.used[d.ty] || 0) + 1;
+    else p.used.any = (p.used.any || 0) + 1; // uses a play from Time Thief
     ev.push({ t: 'play', who: who, card: c });
     var steps = effectSteps(who, d.e, c, false);
     // Action buffs power up Attack cards: Rally adds to every Attack this turn, Sharpen to the next one
@@ -412,18 +416,13 @@
     return ok(ev);
   }
 
-  /** slot: 0..3 for the buyer's own market, 'sig' (or -1) for the tribe's signature card (always in stock).
-   *  One buy per turn; the bought card goes to your hand. */
+  /** slot: 0..3 for the buyer's own market. One buy per turn; the bought card goes to your hand. */
   function buy(state, who, slot) {
     var g = guard(state, who); if (g) return fail(g);
     var p = state.players[who], c, ev = [], refill;
     if (phaseOf(state) !== 'buy') return fail('buying is over this turn');
     if (!canBuy(state, who)) return fail('one buy per turn');
-    if (slot === 'sig' || slot === -1) {
-      if (p.amber < RULES.sigCost) return fail('not enough amber');
-      c = mk(state, SIGNATURE[p.tribe]); slot = 'sig';
-      p.amber -= RULES.sigCost;
-    } else {
+    {
       c = p.market[slot];
       if (!c) return fail('empty slot');
       if (p.amber < CARDS[c.k].cost) return fail('not enough amber');
@@ -475,12 +474,11 @@
     return s;
   }
 
-  /** Returns market slot index, 'sig', or null (buy nothing / save up). Consumes RNG only on ties.
+  /** Returns market slot index, or null (buy nothing / save up). Consumes RNG only on ties.
    *  Saves when the best card in the shop is out of reach now but affordable next turn. */
   function aiChooseBuy(state, who) {
     var p = state.players[who], best = -Infinity, cands = [], top = -Infinity, topCost = 0;
     var opts = p.market.map(function (c, i) { return c ? { slot: i, k: c.k, cost: CARDS[c.k].cost } : null; }).filter(Boolean);
-    opts.push({ slot: 'sig', k: SIGNATURE[p.tribe], cost: RULES.sigCost });
     opts.forEach(function (o) {
       var s = aiScore(state, who, o.k);
       if (s > top) { top = s; topCost = o.cost; }
@@ -498,7 +496,7 @@
     var p = state.players[who], bi = -1, bs = -Infinity;
     p.hand.forEach(function (c, i) {
       if (!cardPlayable(state, c)) return;
-      var d = CARDS[c.k], s = d.cost * 2 + (d.e.fang || 0) + (d.e.gather || 0) + (d.e.draw || 0) + (d.e.rewind ? 2 : 0) + 2 * ((d.e.rally || 0) + (d.e.sharpen || 0) + (d.e.extra || 0));
+      var d = CARDS[c.k], s = d.cost * 2 + (d.e.fang || 0) + (d.e.gather || 0) + (d.e.draw || 0) + (d.e.rewind ? 2 : 0) + 2 * ((d.e.rally || 0) + (d.e.sharpen || 0) + (d.e.extra || 0) + (d.e.more || 0));
       if (d.al && p.play.concat(p.spent).some(function (m) { return CARDS[m.k].tribe === d.tribe; })) s += 3;
       if (s > bs) { bs = s; bi = i; }
     });

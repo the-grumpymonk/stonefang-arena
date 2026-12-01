@@ -101,3 +101,9 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 
 - Actions and Attacks felt the same because Action Ally bonuses gave Strike. Now only Attacks give Strike; Actions give Rally (each later Attack +N), Sharpen (next Attack +N) and Extra Attack plays, plus Draw/Heal/Gather/Rewind.
 - Hands stacked up (4 cards in per turn vs 3–4 plays). Hand max is now 5 for drawing. Ric chose: no auto-discard, a full hand just doesn't draw.
+
+## 2026-12-01: Signature card to start, not sold (Balance v2.2)
+
+- Exploring clogged hands showed an Amber trap: +1 income exactly bought the 1-cost signature card every turn, so decks filled with signature cards and never saved.
+- Ric: each player starts with one signature card (drawn turn 1) and signature cards aren't in the shop. They now cost 0 and use the no-cost frame.
+- Time Thief (Chrononauts "Draw 1, play 2 more cards") was drafted, then paused: it wouldn't have fixed the trap. The engine keeps the generic `more` effect for it.

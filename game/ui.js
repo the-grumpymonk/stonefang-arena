@@ -164,7 +164,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     if (d.al) h += '<div class="al">' + SIG[d.tribe].replace('<svg', '<svg style="width:13px;height:13px;vertical-align:-2px"') + ' <b>Ally</b> — once 2+ ' + T[d.tribe].name + ' cards are in your play area this turn: ' + ORDER.filter(function (x) { return d.al[x]; }).map(function (x) { return WORD[x](d.al[x]); }).join(', ') + '.</div>';
     if (d.e.rewind || (d.al && d.al.rewind)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Rewind: take a card you played this turn back into your hand, so you can play it again (not cards that Rewind).</div>';
     if (d.e.gather || (d.al && d.al.gather)) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Gather: the Amber goes straight into your bowl (it holds ' + R.bowlCap + '). Spend it in a Buy phase.</div>';
-    if (SIGK[d.tribe] === k) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Signature card: always in stock in your Trading Grounds.</div>';
+    if (SIGK[d.tribe] === k) h += '<div style="color:#a8937a;font-size:12px;margin-top:4px">Signature card: every ' + T[d.tribe].name + ' player starts with one. It isn\'t sold in the shop.</div>';
     if (LORE[k]) h += '<div style="color:#c9b48f;font-size:12px;font-style:italic;margin-top:6px">“' + LORE[k] + '”</div>';
     return h;
   }
@@ -308,7 +308,6 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       m0.market.forEach(function (x, i) {
         h += x ? cardHTML(x.k, { attr: 'data-act="mk" data-i="' + i + '"', cls: (mine ? (C[x.k].cost > m0.amber || !E.canBuy(S, 0) ? 'cant' : 'can') : '') + dcls() }) : '<div class="slot"></div>';
       });
-      h += cardHTML(SIGK[m0.tribe], { attr: 'data-act="mk" data-i="-1"', badge: '∞', cls: (mine ? (R.sigCost > m0.amber || !E.canBuy(S, 0) ? 'cant' : 'can') : '') + dcls() });
       $('#play').innerHTML = h;
     } else if (rivalTurn) {
       $('#play').innerHTML = rivalFlash ? cardHTML(rivalFlash.k, { cls: 'enter flash' }) + '<div class="flashlbl">Rival bought</div>' : '<div class="empty">The Rival plays on their side of the table</div>';
@@ -366,7 +365,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
   }
   function limitTxt(ty) { var p = me(), lim = E.limitOf(p, ty) + (ty === 'atk' ? (p.buff && p.buff.extra) || 0 : 0); return '<b>' + (p.used[ty] || 0) + '/' + lim + '</b>'; }
   function cheapest() {
-    var c = R.sigCost;
+    var c = Infinity;
     me().market.forEach(function (x) { if (x && C[x.k].cost < c) c = C[x.k].cost; });
     return c;
   }
@@ -537,7 +536,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     var p = S.players[who], mine = who === 0;
     $('#sheetCard').innerHTML = '';
     $('#sheetDesc').innerHTML = '<div class="pilelist"><h4>' + (mine ? 'Your' : 'Rival\'s') + ' deck · ' + p.deck.length + '</h4>' + tally(p.deck) +
-      '<div class="note">' + (mine ? 'Shuffled. Every card in it is one you bought. You draw 3 each turn, but never past a hand of 5.' : 'Shuffled.') + '</div>' +
+      '<div class="note">' + (mine ? 'Shuffled. Your signature card plus every card you bought. You draw 3 each turn, but never past a hand of 5.' : 'Shuffled.') + '</div>' +
       '<h4>Discard pile · ' + p.discard.length + '</h4>' + tally(p.discard) +
       '<div class="note">Cards you played go here, and the pile is shuffled back into your deck at the end of each turn.</div></div>';
     $('#sheetBtns').innerHTML = '<button class="btn ghost" data-act="close">Close</button>';
@@ -579,7 +578,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
   }
   function tipFor(el) {
     var a = el.dataset.act, i = +el.dataset.i;
-    if (a === 'mk') return i < 0 ? (S && SIGK[me().tribe]) : (S && me().market[i] ? me().market[i].k : null);
+    if (a === 'mk') return S && me().market[i] ? me().market[i].k : null;
     if (a === 'hd') return S && me().hand[i] ? me().hand[i].k : null;
     if (a === 'pl') { var p = S && S.players[0].play[i]; return p ? p.k : null; }
     if (a === 'op') { var q = S && S.players[1].play[i]; return q ? q.k : null; }
@@ -671,11 +670,11 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     else if (a === 'close') closeSheet();
     else if (a === 'rewind') { if (S && S.pending && S.pending.who === 0) { var r = E.chooseRewind(S, 0, +el.dataset.id); hide('#purge'); act(r); } }
     else if (!S) return;
-    else if (a === 'mk') { var mk = i < 0 ? { k: SIGK[me().tribe] } : me().market[i]; if (mk) openSheet(mk.k, i); }
+    else if (a === 'mk') { var mk = me().market[i]; if (mk) openSheet(mk.k, i); }
     else if (a === 'pl') { if (justDragged) return; var pc = me().play[i]; if (pc) openSheet(pc.k, null, S.turn === 0 ? pc.id : null); }
     else if (a === 'op') { var oc = S.players[1].play[i]; if (oc) openSheet(oc.k, null); }
     else if (a === 'back') { closeSheet(); if (canAct()) act(E.unplay(S, 0, +el.dataset.id)); }
-    else if (a === 'buy') { if (!canAct()) { closeSheet(); return; } var src = $('#play [data-act="mk"][data-i="' + i + '"]'); buyFrom = src ? src.getBoundingClientRect() : null; var br = E.buy(S, 0, i < 0 ? 'sig' : i); closeSheet(); act(br); }
+    else if (a === 'buy') { if (!canAct()) { closeSheet(); return; } var src = $('#play [data-act="mk"][data-i="' + i + '"]'); buyFrom = src ? src.getBoundingClientRect() : null; var br = E.buy(S, 0, i); closeSheet(); act(br); }
     else if (a === 'piles') openPiles(+el.dataset.who);
     else if (a === 'hd') { if (lpFired) { lpFired = false; return; } if (justDragged) return; if (canAct()) act(E.play(S, 0, i)); }
   });
@@ -689,7 +688,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
 
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>You start with <b>no deck</b> and <b>' + R.startGems + ' Amber</b> in your bowl (+' + R.gemIncome + ' each turn, max ' + R.bowlCap + '). Each turn: <b>Buy</b> one card, play <b>Actions</b>, then <b>Attack</b>. Each tribe can play only so many cards a turn. A full hand (5) stops drawing.</span></div>' +
+      '<div>' + IC.amber + '<span>You start with just your tribe\'s <b>signature card</b> and <b>' + R.startGems + ' Amber</b> in your bowl (+' + R.gemIncome + ' each turn, max ' + R.bowlCap + '). Each turn: <b>Buy</b> one card, play <b>Actions</b>, then <b>Attack</b>. Each tribe can play only so many cards a turn. A full hand (5) stops drawing.</span></div>' +
       '<div>' + IC.fang + '<span><b>Strike</b> hits the Rival when you <b>Attack</b> at the end of your turn. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> two cards of one tribe in play unlock their bonuses.</span></div>' +
       '<div><span class="met">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> hits whoever starts a turn, harder each round.</span></div>';
