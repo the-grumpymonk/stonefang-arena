@@ -117,3 +117,9 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - **Time Thief** returned as "Gather 1, +1 play" now that dilution has an answer.
 - Sound effects, music and a per-tribe special rule are next.
 
+## 2026-12-01: Compy stacks, buffed numbers, sound and music
+
+- Compy Swarms of the same kind show as one stack with a ×N count, in hand and in play (tap plays one).
+- Buffed cards show the change on the card: the base Strike is crossed out with the new number beside it. In hand, Attack cards preview pending Rally and Sharpen.
+- Sound and music are synthesized (Web Audio), not recorded, so there's nothing to license or download and the game still runs from a file. Ric asked for each tribe to have its own consistent music, so each theme is a fixed, written-out loop.
+

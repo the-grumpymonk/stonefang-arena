@@ -11,7 +11,8 @@ Play online: https://the-grumpymonk.github.io/stonefang-arena/
 3. **Buy:** buy one card from your **Trading Grounds** (or save up). It goes to your hand, or your discard if your hand is full. You can also drag the **flame** onto a weak card to **burn** it for 1 Amber (once a turn).
 4. **Action:** play Action cards to set up your attack (**Rally**, **Sharpen**, extra plays) or to draw, heal, **Gather** Amber and **Rewind** (replay a card).
 5. **Attack:** play Characters and Spells for **Strike**, then **Attack** and your Strike hits the Rival. Cards you don't play stay in your hand. Your discards shuffle back into your deck every turn, and two cards of the same tribe in play unlock each one's **Ally** bonus.
-6. From round 8 a **meteor** hits whoever starts a turn, harder each round. First to 0 HP is extinct.
+6. Each tribe has its own music; mute music or sound effects with the buttons on the start screen or above the play area.
+7. From round 8 a **meteor** hits whoever starts a turn, harder each round. First to 0 HP is extinct.
 
 URL options for testing: `?seed=N` (repeatable game), `?autoplay=1&tribe=ember` (AI plays both sides to the end).
 

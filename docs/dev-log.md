@@ -11,18 +11,18 @@ Refresh with `node tools/devstats.js --write`. It totals Claude Code's local ses
 - **Not included:** the first build in Claude on the web (branch `claude/web-game-v1`), which isn't logged locally.
 
 <!-- devstats:start -->
-_Updated Dec 1, 2026, 9:25 AM by `node tools/devstats.js --write`._
+_Updated Dec 1, 2026, 9:39 AM by `node tools/devstats.js --write`._
 
-- **Claude Code sessions:** 8 (+ 0 helper agents), 87 prompts from Ric
-- **Active session time:** 6.7 h (time with activity; gaps over 10 min are not counted)
+- **Claude Code sessions:** 8 (+ 0 helper agents), 88 prompts from Ric
+- **Active session time:** 6.9 h (time with activity; gaps over 10 min are not counted)
 - **Span:** 2026-11-22 → 2026-12-01
-- **Claude requests:** 710
+- **Claude requests:** 733
 
 | Model | Requests | Input | Cache write | Cache read | Output | Total |
 |---|---:|---:|---:|---:|---:|---:|
-| claude-opus-5-5 | 709 | 1,600 | 2,006,204 | 131,890,664 | 694,006 | 134,592,474 |
+| claude-opus-5-5 | 732 | 1,648 | 2,053,167 | 134,839,464 | 726,224 | 137,620,503 |
 | <synthetic> | 1 | 0 | 0 | 0 | 0 | 0 |
-| **All** | 710 | 1,600 | 2,006,204 | 131,890,664 | 694,006 | **134,592,474** |
+| **All** | 733 | 1,648 | 2,053,167 | 134,839,464 | 726,224 | **137,620,503** |
 
 **Active time by day**
 
@@ -32,7 +32,7 @@ _Updated Dec 1, 2026, 9:25 AM by `node tools/devstats.js --write`._
 | 2026-11-28 | 1.3 h |
 | 2026-11-29 | 3.4 h |
 | 2026-11-30 | 0.6 h |
-| 2026-12-01 | 1.2 h |
+| 2026-12-01 | 1.4 h |
 <!-- devstats:end -->
 
 ## Manual log

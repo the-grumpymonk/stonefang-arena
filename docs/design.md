@@ -132,6 +132,16 @@ Pick the Rival's difficulty on the start screen (saved in the browser):
 - **Hard:** Normal plus race awareness (Heal counts more at 14 HP or less, Strike more when the human is at 12 or less) and +4 starting Amber.
 - Measured over seat-swapped games: Normal beats Easy about 58–60%, Hard beats Easy about 76%.
 
+## Sound and music
+
+- All audio is synthesized live with Web Audio in `game/audio.js`: no audio files, so it works offline and from `file://`. Sound starts after the first tap (a browser rule).
+- **One fixed theme per tribe** (the human's tribe plays all game; written-out melodies, so a tribe always sounds like itself; every other 4-bar phrase drops the melody):
+  - **Thunderclaw:** 84 BPM, D minor pentatonic. Heavy war drums, low saw bass, a horn call.
+  - **Emberkin:** 104 BPM, A Phrygian dominant. Hand drums, fire crackle, plucked bass, a wooden flute.
+  - **Chrononauts:** 72 BPM, E Lydian. Ticking clock, soft detuned pad, glassy bell arpeggios.
+- **Effects** for card play and take-back, buy, each Amber gem, Strike hit, meteor, heal, Ally, Rally, Sharpen, burn, Compy breed, phase and turn changes, the coin flip, a refused move, and victory or defeat.
+- Music and effects mute separately (start screen and the play-area header), saved in the browser.
+
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.

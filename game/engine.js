@@ -132,7 +132,7 @@
   function newPlayer(state, name, tribe, ai) {
     // the starting deck is just the tribe's signature card; every other card is bought
     return { name: name, tribe: tribe, ai: ai, hp: RULES.startHP, deck: [mk(state, SIGNATURE[tribe])], hand: [], discard: [], play: [],
-      amber: RULES.startGems, fang: 0, allied: {}, burned: [], bought: 0, spent: [], used: {}, free: {}, buff: {}, turns: 0 };
+      amber: RULES.startGems, fang: 0, allied: {}, burned: [], bought: 0, spent: [], used: {}, free: {}, buff: {}, boost: {}, turns: 0 };
   }
 
   /** opts: {seed, tribe, aiTribe?, bothAI?} */
@@ -206,7 +206,7 @@
     state.turnCount++;
     state.stats.turns = state.turnCount;
     if (state.turnCount > 1 && who === state.first) state.round++;
-    p.fang = 0; p.allied = {}; p.bought = 0; p.burnt = 0; p.spent = []; p.used = {}; p.free = {}; p.buff = {};
+    p.fang = 0; p.allied = {}; p.bought = 0; p.burnt = 0; p.spent = []; p.used = {}; p.free = {}; p.buff = {}; p.boost = {};
     state.phase = 'buy';
     state.undo = null;
     ev.push({ t: 'turn', who: who, round: state.round });
@@ -267,7 +267,7 @@
       var s = state.queue.shift(), p = state.players[s.who];
       if (s.kind === 'allyFire') { ev.push({ t: 'ally', who: s.who, card: s.src }); continue; }
       if (s.kind === 'amber') { p.amber += s.n; ev.push({ t: 'amber', who: s.who, n: s.n, ally: s.ally }); }
-      else if (s.kind === 'fang') { p.fang += s.n; ev.push({ t: 'fang', who: s.who, n: s.n, ally: s.ally, buff: s.buff }); }
+      else if (s.kind === 'fang') { p.fang += s.n; if (s.buff && s.src) p.boost[s.src.id] = (p.boost[s.src.id] || 0) + s.n; ev.push({ t: 'fang', who: s.who, n: s.n, ally: s.ally, buff: s.buff, card: s.buff && s.src ? s.src.id : undefined }); }
       else if (s.kind === 'heal') {
         var before = p.hp; p.hp = Math.min(RULES.maxHP, p.hp + s.n);
         ev.push({ t: 'heal', who: s.who, n: p.hp - before, want: s.n });
@@ -297,7 +297,7 @@
 
   /* Take-back: cards played since the last "lock" can return to hand. Buying, drawing or purging locks
    * everything in play (those can't be undone without revealing/unrevealing hidden cards). */
-  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned', 'spent', 'used', 'free', 'buff'];
+  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned', 'spent', 'used', 'free', 'buff', 'boost'];
   function snapPlayer(p) { var o = {}; UNDO_FIELDS.forEach(function (f) { o[f] = JSON.parse(JSON.stringify(p[f])); }); return o; }
   function playInternal(state, who, idx, ev) {
     var p = state.players[who];
@@ -492,7 +492,7 @@
       ev.push({ t: 'shuffle', who: who, n: p.discard.length });
       p.discard = [];
     }
-    p.fang = 0; p.allied = {}; p.spent = []; p.used = {}; p.free = {}; p.buff = {};
+    p.fang = 0; p.allied = {}; p.spent = []; p.used = {}; p.free = {}; p.buff = {}; p.boost = {};
     state.playAllQueue = []; state.queue = [];
     ev.push({ t: 'endTurn', who: who });
     state.turn = other(who);

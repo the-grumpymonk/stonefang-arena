@@ -413,6 +413,23 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 .levels .lvl.on{background:#f5b72f;color:#2a1500;border-color:#f5b72f}
 .levels .lvlinfo{flex-basis:100%;text-align:center;font-size:11px;color:#a8937a}
 @media (max-width:600px){.bowl,.bowl .dish{width:70px}.bowl .dish{height:44px}.bowl .gem{width:13px;height:13px}#field{grid-template-areas:"lbl lbl lbl" "bowl play pools"}}
+
+/* swarm stacks and buffed numbers */
+.card.stacked{filter:drop-shadow(.32em -.32em 0 #6b4a2c) drop-shadow(.06em -.06em 0 #000) drop-shadow(.32em -.32em 0 #4a321d) drop-shadow(.06em -.06em 0 #000)}
+.card.stacked .badge{font-size:1.25em;background:#7a2e1a;color:#fff3df;border:.08em solid #000}
+.chip.boosted s{opacity:.6;text-decoration-thickness:.14em;text-decoration-color:#ff5a3a;margin-right:.15em}
+.chip.boosted b{color:#ffe08a;text-shadow:0 0 .35em rgba(255,170,60,.9),0 .05em 0 #000}
+
+/* sound toggles */
+#field>.lbl{gap:8px}#field>.lbl .meteor{margin-left:auto}
+.snd{display:inline-flex;gap:4px}
+.sndb{width:24px;height:24px;padding:3px;border-radius:7px;border:1px solid rgba(245,183,47,.35);background:rgba(0,0,0,.35);color:#f5b72f;cursor:pointer;position:relative;line-height:0}
+.sndb svg{width:100%;height:100%}
+.sndb.off{color:#6b5c4c;border-color:rgba(255,255,255,.1)}
+.sndb.off::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2px;background:#c0503a;transform:rotate(-40deg)}
+.sndrow{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto}
+.sndrow small{font:700 10px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:#a8937a}
+.sndrow .sndb{width:30px;height:30px;padding:4px}
 </style>
 </head>
 <body>
@@ -420,7 +437,7 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
   <header id="opp" class="bar"></header>
   <div id="oppRow"><div class="pile" id="oppDeck" data-act="piles" data-who="1"></div><section id="oppPlay" data-ctx="opp"></section><div class="pile" id="oppDisc" data-act="piles" data-who="1"></div></div>
   <section id="field">
-    <div class="lbl"><b id="fieldLbl" style="font-weight:700"></b><span class="meteor" id="meteor"></span></div>
+    <div class="lbl"><b id="fieldLbl" style="font-weight:700"></b><span class="meteor" id="meteor"></span><span class="snd" id="sndGame"></span></div>
     <div class="bowlw" id="bowlW"></div>
     <div class="playrow" id="play" data-ctx="play"></div>
     <div class="pools" id="pools"></div>
@@ -437,6 +454,7 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
   <div class="choose">Choose your tribe</div>
   <div class="tribes" id="picks"></div>
   <div class="levels" id="levels"></div>
+  <div class="sndrow"><small>Sound</small><span class="snd"></span></div>
   <div class="howto"><div class="lbl" style="justify-content:center">How to play</div><div class="rules" id="rules"></div></div>
 </div></div>
 
@@ -467,6 +485,7 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 <div id="tip"></div>
 
 <script src="engine.js"></script>
+<script src="audio.js"></script>
 <script src="ui.js"></script>
 <div id="banner"></div>
 </body>
