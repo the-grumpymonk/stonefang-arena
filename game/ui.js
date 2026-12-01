@@ -28,6 +28,9 @@ amber:'<svg viewBox="0 0 24 24"><polygon points="12,2.2 20.6,7.1 20.6,16.9 12,21
 fang:'<svg viewBox="0 0 24 24"><polygon points="12,2 14,8.2 20,5.6 16.9,11 22.4,13.5 16.2,14.8 18,21 12,17.2 6,21 7.8,14.8 1.6,13.5 7.1,11 4,5.6 10,8.2" fill="#c9603f" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
 heal:'<svg viewBox="0 0 24 24"><path d="M12 20.6C6.6 16.9 3 13.4 3 9.3A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 2.3c0 4.1-3.6 7.6-9 11.3z" fill="#7aa864" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 10.4v5M9.5 12.9h5" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
 draw:'<svg viewBox="0 0 24 24"><rect x="9.4" y="3" width="10.4" height="14.6" rx="1.6" transform="rotate(14 14.6 10.3)" fill="#7393bd" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><rect x="4" y="6" width="10.6" height="15" rx="1.6" fill="#7393bd" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/></svg>',
+sharpen:'<svg viewBox="0 0 24 24"><path d="M12 1.8 18.4 12 12 22.2 5.6 12z" fill="#b8b2a4" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 5.2v13.6M12 9l-2.6 2.6M12 9l2.6 2.6M12 13.4l-2.4 2.4M12 13.4l2.4 2.4" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+rally:'<svg viewBox="0 0 24 24"><path d="M4.6 2.8v18.6" stroke="#000" stroke-width="4.4" stroke-linecap="round"/><path d="M4.6 2.8v18.6" stroke="#8a6440" stroke-width="2" stroke-linecap="round"/><path d="M5.6 3.8h13.6l-3 4.6 3 4.6H5.6z" fill="#c9603f" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M9.6 6.6l1.4 1.8 1.4-1.8M9.6 9.4l1.4 1.8 1.4-1.8" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+extra:'<svg viewBox="0 0 24 24"><rect x="3.4" y="4" width="11" height="15.4" rx="1.6" fill="#c9603f" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M17.8 6.6v8.2M13.7 10.7h8.2" stroke="#000" stroke-width="4.6" stroke-linecap="round"/><path d="M17.8 6.6v8.2M13.7 10.7h8.2" stroke="#e8c27a" stroke-width="2.2" stroke-linecap="round"/></svg>',
 gather:'<svg viewBox="0 0 24 24"><path d="M8.6 8.2 6.8 3.6h10.4l-1.8 4.6c2.9 1.6 5 4.6 5 8.2 0 3.3-2.6 5-8.4 5s-8.4-1.7-8.4-5c0-3.6 2.1-6.6 5-8.2z" fill="#c99a52" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M8.6 8.2h6.8M12 12.4l2.4 1.4v2.8L12 18l-2.4-1.4v-2.8z" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
 rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.2 0 1 0 7.4 7.8l2.3 2.3H3.2V3.6l2.1 2.1A9 9 0 0 1 12 3z" fill="#9a84b8" stroke="#000" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/><path d="M12 8.4V12l2.6 1.7" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'
   };
@@ -70,6 +73,9 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     heal: function (n) { return 'heal <b>' + n + '</b>'; },
     draw: function (n) { return 'draw <b>' + n + '</b> card' + (n > 1 ? 's' : ''); },
     gather: function (n) { return '<b>gather ' + n + ' Amber</b> into your bowl'; },
+    sharpen: function (n) { return '<b>sharpen ' + n + '</b>: your next Attack card this turn gets +' + n + ' Strike'; },
+    rally: function (n) { return '<b>rally ' + n + '</b>: every Attack card you play after this, this turn, gets +' + n + ' Strike'; },
+    extra: function (n) { return '<b>+' + n + ' Attack play</b> this turn'; },
     rewind: function (n) { return '<b>rewind ' + n + '</b>'; }
   };
 
@@ -310,7 +316,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       return cardHTML(x.k, { attr: 'data-act="pl" data-i="' + i + '" data-id="' + x.id + '"', cls: freshCls(x) + (m0.allied[x.id] ? ' lit' : '') + (mine && E.canUnplay(S, 0, x.id) ? ' takeable' : '') });
     }).join('') : '<div class="empty">Tap cards in your hand to play them</div>';
     var gems = ''; for (var gi = 0; gi < R.bowlCap; gi++) gems += '<i class="' + (gi < c.amber ? 'on' : '') + '"></i>';
-    $('#pools').innerHTML = '<div class="pool bowl" id="poolA" title="Amber bowl: unspent Amber stays here (max ' + R.bowlCap + ')">' + IC.amber + '<b>' + c.amber + '</b><small>' + (S.turn === 1 ? 'Rival ' : '') + 'Amber</small><div class="gems">' + gems + '</div></div><div class="pool" id="poolF">' + IC.fang + '<b>' + c.fang + '</b><small>Strike</small></div>';
+    $('#pools').innerHTML = '<div class="pool bowl" id="poolA" title="Amber bowl: unspent Amber stays here (max ' + R.bowlCap + ')">' + IC.amber + '<b>' + c.amber + '</b><small>' + (S.turn === 1 ? 'Rival ' : '') + 'Amber</small><div class="gems">' + gems + '</div></div><div class="pool" id="poolF">' + IC.fang + '<b>' + c.fang + '</b><small>Strike</small>' + buffsHTML(c) + '</div>';
     var m = $('#meteor'), MR = R.meteorRound;
     if (S.round >= MR) { m.className = 'meteor live'; m.textContent = '☄️ Round ' + S.round + ' · Meteor −' + (S.round - MR + 1) + ' at turn start'; }
     else { m.className = 'meteor'; m.textContent = 'Round ' + S.round + ' · ☄️ in ' + (MR - S.round); }
@@ -350,7 +356,15 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
   }
 
   function playableN() { return S && S.turn === 0 ? me().hand.filter(function (c) { return E.cardPlayable(S, c); }).length : 0; }
-  function limitTxt(ty) { var p = me(), lim = E.limitOf(p, ty); return '<b>' + (p.used[ty] || 0) + '/' + lim + '</b>'; }
+  // Active Action buffs waiting for Attack cards, shown under Strike
+  function buffsHTML(p) {
+    var b = p.buff || {}, h = '';
+    if (b.rally) h += '<span title="Rally: every Attack card gets +' + b.rally + ' Strike">' + IC.rally + '+' + b.rally + ' each</span>';
+    if (b.sharpen) h += '<span title="Sharpen: your next Attack card gets +' + b.sharpen + ' Strike">' + IC.sharpen + '+' + b.sharpen + ' next</span>';
+    if (b.extra) h += '<span title="Extra Attack plays this turn">' + IC.extra + '+' + b.extra + ' play</span>';
+    return h ? '<div class="buffs">' + h + '</div>' : '';
+  }
+  function limitTxt(ty) { var p = me(), lim = E.limitOf(p, ty) + (ty === 'atk' ? (p.buff && p.buff.extra) || 0 : 0); return '<b>' + (p.used[ty] || 0) + '/' + lim + '</b>'; }
   function cheapest() {
     var c = R.sigCost;
     me().market.forEach(function (x) { if (x && C[x.k].cost < c) c = C[x.k].cost; });
@@ -364,8 +378,8 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       if (E.canBuy(S, 0) && m0.amber >= cheapest()) t = recap + 'Buy <b>one</b> card with your <b>' + m0.amber + ' Amber</b> (it goes to your hand), or save up: unspent Amber stays in your bowl (max ' + R.bowlCap + ').';
       else t = recap + 'Nothing you can afford yet. Press <b>Finish Buying</b>; your Amber stays in the bowl.';
     }
-    else if (ph === 'action') t = n ? 'Play <b>Action</b> cards (' + limitTxt('act') + ' this turn): draw, heal, gather, rewind. Keep the rest for later.' : 'No more Actions this turn (' + limitTxt('act') + '). Go to <b>Attack</b>.';
-    else t = n ? 'Play <b>Characters</b> and <b>Spells</b> for <b>Strike</b> (' + limitTxt('atk') + ' this turn). Keep any you want for later, then press <b>Attack</b>.' : (m0.fang ? 'Press <b>Attack for ' + m0.fang + '!</b> to hit the Rival.' : 'No Strike this turn. Press <b>Attack for 0!</b> to end your turn.') + ' Unplayed cards stay in your hand.';
+    else if (ph === 'action') t = n ? 'Play <b>Action</b> cards (' + limitTxt('act') + ' this turn) to set up your attack: <b>Rally</b>, <b>Sharpen</b>, extra plays, plus draw, heal, gather. Keep the rest for later.' : 'No more Actions this turn (' + limitTxt('act') + '). Go to <b>Attack</b>.';
+    else t = n ? 'Play <b>Characters</b> and <b>Spells</b> for <b>Strike</b> (' + limitTxt('atk') + ' this turn)' + (m0.buff && (m0.buff.rally || m0.buff.sharpen) ? ', powered up by your Actions' : '') + '. Keep any you want for later, then press <b>Attack</b>.' : (m0.fang ? 'Press <b>Attack for ' + m0.fang + '!</b> to hit the Rival.' : 'No Strike this turn. Press <b>Attack for 0!</b> to end your turn.') + ' Unplayed cards stay in your hand.';
     $('#coachT').innerHTML = t;
     $('#coach').classList.toggle('rival', !mine);
     for (var k = 1; k <= 3; k++) $('#st' + k).className = k === step ? 'on' : (step && k < step ? 'done' : '');
@@ -397,7 +411,8 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       else if (e.t === 'heal' && e.n > 0) { later(d, function () { floatTxt(barSel(e.who), '+' + e.n, 'heal'); }); delay += 80; }
       else if (e.t === 'ally') { later(d, function () { floatTxt(e.who === 1 ? '#oppPlay' : '#play', 'ALLY!', 'ally'); }); delay += 120; }
       else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
-      else if (e.t === 'fang') later(d, function () { pop('#poolF'); });
+      else if (e.t === 'fang') later(d, function () { pop('#poolF'); if (e.buff && e.who === S.turn) floatTxt(e.who === 1 ? '#oppPlay' : '#play', (e.buff === 'rally' ? 'RALLY' : 'SHARPEN') + ' +' + e.n, 'ally'); });
+      else if (e.t === 'buff') later(d, function () { pop('#poolF'); });
       else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + ' bought, it\'s in your hand'); } else toast('Rival bought ' + C[e.card.k].name); }
       else if (e.t === 'rewind') toast((e.who === 0 ? 'You rewound ' : 'Rival rewound ') + C[e.card.k].name + ' into ' + (e.who === 0 ? 'your' : 'their') + ' hand');
       else if (e.t === 'rewindNone') toast('Rewind: nothing to take back');
@@ -522,7 +537,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     var p = S.players[who], mine = who === 0;
     $('#sheetCard').innerHTML = '';
     $('#sheetDesc').innerHTML = '<div class="pilelist"><h4>' + (mine ? 'Your' : 'Rival\'s') + ' deck · ' + p.deck.length + '</h4>' + tally(p.deck) +
-      '<div class="note">' + (mine ? 'Shuffled. Every card in it is one you bought. You draw 3 each turn (hand max 7).' : 'Shuffled.') + '</div>' +
+      '<div class="note">' + (mine ? 'Shuffled. Every card in it is one you bought. You draw 3 each turn, but never past a hand of 5.' : 'Shuffled.') + '</div>' +
       '<h4>Discard pile · ' + p.discard.length + '</h4>' + tally(p.discard) +
       '<div class="note">Cards you played go here, and the pile is shuffled back into your deck at the end of each turn.</div></div>';
     $('#sheetBtns').innerHTML = '<button class="btn ghost" data-act="close">Close</button>';
@@ -674,7 +689,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
 
   function showStart() {
     $('#rules').innerHTML =
-      '<div>' + IC.amber + '<span>You start with <b>no deck</b> and <b>' + R.startGems + ' Amber</b> in your bowl (+' + R.gemIncome + ' each turn, max ' + R.bowlCap + '). Each turn: <b>Buy</b> one card, play <b>Actions</b>, then <b>Attack</b>. Each tribe can play only so many cards a turn.</span></div>' +
+      '<div>' + IC.amber + '<span>You start with <b>no deck</b> and <b>' + R.startGems + ' Amber</b> in your bowl (+' + R.gemIncome + ' each turn, max ' + R.bowlCap + '). Each turn: <b>Buy</b> one card, play <b>Actions</b>, then <b>Attack</b>. Each tribe can play only so many cards a turn. A full hand (5) stops drawing.</span></div>' +
       '<div>' + IC.fang + '<span><b>Strike</b> hits the Rival when you <b>Attack</b> at the end of your turn. First tribe to 0 HP is extinct.</span></div>' +
       '<div>' + SIG.dino.replace('<svg', '<svg style="color:#c9e56a"') + '<span><b>Ally:</b> two cards of one tribe in play unlock their bonuses.</span></div>' +
       '<div><span class="met">☄️</span><span>From round ' + R.meteorRound + ', a <b>meteor</b> hits whoever starts a turn, harder each round.</span></div>';

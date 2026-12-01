@@ -19,8 +19,12 @@ Authoritative implementation specification. Stonefang Arena is a short single-pl
 
 ## Card types
 
-- **Action** cards draw, heal, gather and rewind. They are played in the **Action** phase.
-- **Attack** cards add Strike (some also Gather). They are played in the **Attack** phase, and are labeled **Character** or **Spell** (labels only).
+- **Action** cards **set up your attack** and never deal Strike. Besides Draw, Heal, Gather and Rewind they give buffs for this turn's Attack cards:
+  - **Rally N:** every Attack card you play after it this turn gets +N Strike.
+  - **Sharpen N:** your next Attack card this turn gets +N Strike.
+  - **Extra Attack N:** N more Attack plays this turn.
+  They are played in the **Action** phase, so they always come before your attacks.
+- **Attack** cards are the only source of Strike (some also Gather or Draw). They are played in the **Attack** phase, and are labeled **Character** or **Spell** (labels only).
 - Ally bonuses can be any effect.
 
 ## Tribe rules (play limits)
@@ -44,7 +48,7 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 ## Turn sequence
 
 1. Round and meteor: a round is one turn by each player. From round 8, the active player takes meteor damage of `round − 7` before drawing.
-2. Amber income (+1, from your second turn), then draw 3, but stop at a hand of 7 (kept cards count).
+2. Amber income (+1, from your second turn), then draw 3, but stop at a hand of 5 (kept cards count). A full hand draws nothing; nothing is ever discarded from your hand.
 3. **① Buy phase:** buy **one** card (market or signature) with Amber from your bowl, or save. The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). No cards are played in this phase.
 4. **② Action phase:** play Action cards, up to your tribe's limit. Skipped automatically if you can't play any. When it ends, played Action cards go to the discard (they still count toward Ally this turn).
 5. **③ Attack phase:** play Attack cards, up to your tribe's limit.
@@ -82,7 +86,7 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 ## Card table
 
-Card numbers reflect Balance v2. “—” means no Ally bonus.
+Card numbers reflect Balance v2.1. “—” means no Ally bonus.
 
 | Card (internal id) | Tribe | Type | Cost | Base effect | Ally bonus |
 |---|---|---|---:|---|---|
@@ -92,27 +96,27 @@ Card numbers reflect Balance v2. “—” means no Ally bonus.
 | Pteranodon (`ptera`) | dino | Character | 1 | Strike 1, Gather 1 | Strike 2 |
 | Dilophosaur (`dilo`) | dino | Character | 3 | Strike 3 | Draw 1 |
 | Triceratops (`trike`) | dino | Character | 3 | Strike 3 | Heal 2 |
-| Brachiosaurus (`brach`) | dino | Action | 4 | Heal 3, Draw 1 | Strike 2 |
+| Brachiosaurus (`brach`) | dino | Action | 4 | Heal 2, Rally 1 | Sharpen 2 |
 | Spinosaurus (`spino`) | dino | Character | 5 | Strike 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | Character | 7 | Strike 8 | Strike 3 |
 | Fire Starter (`spark`) · signature | ember | Action | 1 | Gather 1 | — |
 | Ember Shaman (`shaman`) | ember | Action | 2 | Heal 1, Gather 1 | Heal 2 |
-| Cave Painter (`painter`) | ember | Action | 2 | Draw 2 | Strike 1 |
-| Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Heal 2 |
-| Bow Hunter (`hunter`) | ember | Character | 3 | Strike 4 | Heal 1 |
+| Cave Painter (`painter`) | ember | Action | 2 | Draw 1, Sharpen 1 | Gather 1 |
+| Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Rally 1 |
+| Bow Hunter (`hunter`) | ember | Character | 3 | Strike 3 | Heal 1 |
 | Sabertooth Spirit (`saber`) | ember | Spell | 4 | Strike 3 | Heal 2 |
 | Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 4 | Strike 2 |
-| Storm Caller (`storm`) | ember | Action | 5 | Heal 2, Draw 1 | Strike 3 |
-| Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Strike 4 |
+| Storm Caller (`storm`) | ember | Action | 5 | Rally 2 | Heal 2 |
+| Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Heal 2 |
 | Lost Traveler (`lost`) · signature | chrono | Action | 1 | Heal 2, Draw 1 | — |
 | Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 3 | Draw 1 |
-| Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Strike 1 |
+| Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Sharpen 3 |
 | Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 5 | Draw 1 |
-| Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Strike 3 |
-| Paradox Weaver (`weaver`) | chrono | Action | 4 | Draw 2 | Rewind 1 |
+| Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Extra Attack 1 |
+| Paradox Weaver (`weaver`) | chrono | Spell | 4 | Strike 3, Draw 1 | Rewind 1 |
 | Rift Opener (`rift`) | chrono | Action | 5 | Draw 1, Gather 2 | Gather 1 |
-| Hourglass Oracle (`oracle`) | chrono | Action | 5 | Heal 2, Draw 2 | Strike 3 |
-| Chrono Sage (`sage`) | chrono | Action | 6 | Draw 3 | Strike 4 |
+| Hourglass Oracle (`oracle`) | chrono | Action | 5 | Draw 1, Sharpen 3 | Heal 2 |
+| Chrono Sage (`sage`) | chrono | Action | 6 | Draw 2, Rally 1 | Extra Attack 1 |
 
 ## AI opponent
 
@@ -122,6 +126,13 @@ Card numbers reflect Balance v2. “—” means no Ally bonus.
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+
+## Balance v2.1 (Actions buff Attacks, hand max 5)
+
+- Action cards no longer give Strike; their Strike Ally bonuses became Rally, Sharpen or Extra Attack (see the table).
+- Hand max 7 → 5 (draws only; no discarding).
+- Paradox Weaver became an Attack Spell (Strike 3, Draw 1). Bow Hunter Strike 4 → 3. Cave Painter Sharpen 1.
+- 1000 games per matchup: Thunderclaw 48.8%, Emberkin 49.5%, Chrononauts 51.7%; median 8 rounds.
 
 ## Balance v2 (Amber bowl, no starting deck, tribe play limits)
 

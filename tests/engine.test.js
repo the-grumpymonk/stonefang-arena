@@ -109,12 +109,12 @@ test('play limits per tribe; a Rewind replay is free; take-back gives the play b
   assert.equal(E.playsLeft(s, p, 'atk'), 1);
   assert.ok(E.play(s, who, p.hand.findIndex(c => c.k === 'hatch')).ok);
 
-  const c = setup({ tribe: 'chrono', hand: ['lost', 'seer', 'weaver', 'oracle'], phase: 'action' });
+  const c = setup({ tribe: 'chrono', hand: ['lost', 'seer', 'sage', 'oracle'], phase: 'action' });
   c.p.ai = true; c.p.deck = [];
   E.play(c.s, c.who, 0); // lost
   E.play(c.s, c.who, 0); // seer: rewinds lost (AI choice) back to hand
   assert.ok(c.p.hand.some(x => x.k === 'lost'));
-  E.play(c.s, c.who, c.p.hand.findIndex(x => x.k === 'weaver'));
+  E.play(c.s, c.who, c.p.hand.findIndex(x => x.k === 'sage'));
   assert.equal(E.playsLeft(c.s, c.p, 'act'), 0);
   assert.ok(E.play(c.s, c.who, c.p.hand.findIndex(x => x.k === 'lost')).ok, 'rewound card replays free');
   assert.ok(!E.play(c.s, c.who, c.p.hand.findIndex(x => x.k === 'oracle')).ok);
@@ -130,7 +130,7 @@ test('leaving the Action phase clears Action cards to the discard; they still co
   assert.deepEqual(keys(p.discard), ['shaman']);
   const r2 = E.play(s, who, 0); // hunter pairs with the cleared shaman
   assert.equal(r2.events.filter(e => e.t === 'ally').length, 2);
-  assert.equal(p.fang, 4);
+  assert.equal(p.fang, 3);
 });
 
 test('End Turn: Strike hits, played cards go to the discard and are shuffled into the deck; gems stay', () => {
@@ -147,27 +147,56 @@ test('End Turn: Strike hits, played cards go to the discard and are shuffled int
   assert.deepEqual(keys(p.hand).sort(), ['compy', 'raptor'], 'drew the only card in the deck');
 });
 
-test('turn draw is 3, never past 7; an empty deck draws nothing', () => {
-  const { s, who, p } = setup({ hand: ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'] });
+test('turn draw is 3, never past a hand of 5; a full hand keeps its cards and draws nothing', () => {
+  const { s, who, p } = setup({ hand: ['raptor', 'raptor', 'raptor'] });
   p.deck = ['compy', 'compy', 'compy'].map(k => E.makeCard(s, k));
   E.endTurn(s, who); toTurnOf(s, who);
   if (s.over) return;
-  assert.equal(p.hand.length, 7);
+  assert.equal(p.hand.length, 5, '3 kept + 2 drawn');
+  const f = setup({ hand: ['raptor', 'raptor', 'raptor', 'raptor', 'raptor', 'raptor'] });
+  f.p.deck = ['compy', 'compy'].map(k => E.makeCard(f.s, k));
+  E.endTurn(f.s, f.who); toTurnOf(f.s, f.who);
+  if (f.s.over) return;
+  assert.equal(f.p.hand.length, 6, 'nothing discarded, nothing drawn');
   const g = setup({ hand: [] });
   const r = E.endTurn(g.s, g.who);
   assert.ok(!r.events.some(e => e.t === 'draw' && e.who === g.s.turn && e.n > 0));
 });
 
+test('Actions buff Attacks: Rally adds to each later Attack, Sharpen to the next one, Extra adds an Attack play', () => {
+  for (const k in E.CARDS) if (E.CARDS[k].ty === 'act') {
+    const c = E.CARDS[k];
+    assert.ok(!c.e.fang && !(c.al && c.al.fang), k + ': Actions never deal Strike');
+  }
+  const { s, who, p } = setup({ tribe: 'ember', hand: ['storm', 'hunter', 'saber'], phase: 'action' });
+  E.play(s, who, 0); // storm: rally 2
+  assert.equal(p.buff.rally, 2);
+  E.nextPhase(s, who);
+  E.play(s, who, 0); // hunter 3 + rally 2 + ally heal
+  assert.equal(p.fang, 5);
+  E.play(s, who, 0); // saber 3 + rally 2
+  assert.equal(p.fang, 10);
+  const g = setup({ tribe: 'ember', hand: ['painter', 'hunter', 'saber'], phase: 'action' });
+  g.p.deck = [];
+  E.play(g.s, g.who, 0); // painter: sharpen 1
+  E.nextPhase(g.s, g.who);
+  E.play(g.s, g.who, 0); E.play(g.s, g.who, 0);
+  assert.equal(g.p.fang, 3 + 1 + 3, 'sharpen only hits the first Attack');
+  const x = setup({ tribe: 'dino', hand: ['brach', 'raptor', 'compy', 'hatch'], phase: 'attack' });
+  x.p.buff.extra = 1;
+  assert.equal(E.playsLeft(x.s, x.p, 'atk'), 3);
+});
+
 test('Rewind: the owner picks a card played this turn; Rewind cards are not eligible; none = no-op', () => {
-  const { s, who, p } = setup({ tribe: 'chrono', hand: ['oracle', 'seer'], phase: 'action' });
+  const { s, who, p } = setup({ tribe: 'chrono', hand: ['lost', 'seer'], phase: 'action' });
   p.ai = false;
   p.deck = ['drifter', 'drifter'].map(k => E.makeCard(s, k));
-  E.play(s, who, 0); // oracle
+  E.play(s, who, 0); // lost
   const r = E.play(s, who, 0); // seer: draw 1, rewind
   assert.ok(r.ok && s.pending && s.pending.type === 'rewind');
-  assert.deepEqual(keys(E.rewindOptions(s, who)), ['oracle']);
+  assert.deepEqual(keys(E.rewindOptions(s, who)), ['lost']);
   assert.ok(!E.endTurn(s, who).ok);
-  const seer = p.play.find(c => c.k === 'seer'), oracle = p.play.find(c => c.k === 'oracle');
+  const seer = p.play.find(c => c.k === 'seer'), oracle = p.play.find(c => c.k === 'lost');
   assert.ok(!E.chooseRewind(s, who, seer.id).ok);
   assert.ok(!E.chooseRewind(s, who ^ 1, oracle.id).ok, 'only the owner chooses');
   assert.ok(E.chooseRewind(s, who, oracle.id).ok);

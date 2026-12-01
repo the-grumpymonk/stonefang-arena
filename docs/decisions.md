@@ -96,3 +96,8 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - No starting deck: every card is bought. One buy per turn, to hand. The signature card is always in stock for 1.
 - Play limits per tribe (the tribe's special rules, shown on the selection screen): Thunderclaw 1 Action / 2 Attacks, Emberkin 2 / 2, Chrononauts 3 / 3. A single shared limit made Chrononauts unwinnable.
 - Action cards clear to the discard when the Action phase ends. The deck only nudges when you draw.
+
+## 2026-12-01: Actions set up Attacks; hand max 5 (Balance v2.1)
+
+- Actions and Attacks felt the same because Action Ally bonuses gave Strike. Now only Attacks give Strike; Actions give Rally (each later Attack +N), Sharpen (next Attack +N) and Extra Attack plays, plus Draw/Heal/Gather/Rewind.
+- Hands stacked up (4 cards in per turn vs 3–4 plays). Hand max is now 5 for drawing. Ric chose: no auto-discard, a full hand just doesn't draw.

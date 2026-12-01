@@ -15,7 +15,7 @@
     gemIncome: 1,            // ...gains 1 gem at the start of each later turn...
     bowlCap: 10,             // ...and the bowl never holds more than 10 (extra gems are lost)
     turnDraw: 3,             // each turn: draw 3...
-    handCap: 7,              // ...but the turn draw never takes your hand above 7
+    handCap: 5,              // ...never past a hand of 5 (a full hand draws nothing; nothing is discarded)
     buysPerTurn: 1,          // one buy per turn (Buy phase); the bought card goes to your hand
     actionLimit: 1,          // Action cards you may play per turn...
     attackLimit: 2,          // ...and Attack cards. Each tribe has its own limits:
@@ -24,7 +24,7 @@
     sigCost: 1,
     allyMin: 2,
     meteorRound: 8,          // meteor damage = round - (meteorRound - 1)
-    effectOrder: ['amber', 'fang', 'heal', 'draw', 'gather', 'rewind'],
+    effectOrder: ['amber', 'fang', 'heal', 'draw', 'gather', 'sharpen', 'rally', 'extra', 'rewind'],
     supplyCount: function (cost) { return cost <= 2 ? 3 : cost <= 4 ? 2 : 1; },
     ai: { saveGap: 4, costMul: 2, ownTribe: 4, perOwned: 0.5, fangBonus: 3, fangRivalHP: 10, healBonus: 3, healSelfHP: 12, drawPurgeBonus: 2, amberSourcesForChipPurge: 8 }
   };
@@ -50,25 +50,25 @@
     ptera:   { name: 'Pteranodon', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1, gather: 1 }, al: { fang: 2 } },
     dilo:    { name: 'Dilophosaur', tribe: 'dino', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     trike:   { name: 'Triceratops', tribe: 'dino', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 2 } },
-    brach:   { name: 'Brachiosaurus', tribe: 'dino', ty: 'act', cost: 4, e: { heal: 3, draw: 1 }, al: { fang: 2 } },
+    brach:   { name: 'Brachiosaurus', tribe: 'dino', ty: 'act', cost: 4, e: { heal: 2, rally: 1 }, al: { sharpen: 2 } },
     spino:   { name: 'Spinosaurus', tribe: 'dino', ty: 'atk', sub: 'character', cost: 5, e: { fang: 5 }, al: { draw: 1 } },
     rex:     { name: 'Scarred Tyrant', tribe: 'dino', ty: 'atk', sub: 'character', cost: 7, e: { fang: 8 }, al: { fang: 3 } },
     shaman:  { name: 'Ember Shaman', tribe: 'ember', ty: 'act', cost: 2, e: { heal: 1, gather: 1 }, al: { heal: 2 } },
-    painter: { name: 'Cave Painter', tribe: 'ember', ty: 'act', cost: 2, e: { draw: 2 }, al: { fang: 1 } },
-    totem:   { name: 'Bone Totem', tribe: 'ember', ty: 'act', cost: 3, e: { gather: 2 }, al: { heal: 2 } },
-    hunter:  { name: 'Bow Hunter', tribe: 'ember', ty: 'atk', sub: 'character', cost: 3, e: { fang: 4 }, al: { heal: 1 } },
+    painter: { name: 'Cave Painter', tribe: 'ember', ty: 'act', cost: 2, e: { sharpen: 1, draw: 1 }, al: { gather: 1 } },
+    totem:   { name: 'Bone Totem', tribe: 'ember', ty: 'act', cost: 3, e: { gather: 2 }, al: { rally: 1 } },
+    hunter:  { name: 'Bow Hunter', tribe: 'ember', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 1 } },
     saber:   { name: 'Sabertooth Spirit', tribe: 'ember', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 3 }, al: { heal: 2 } },
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', ty: 'atk', sub: 'character', cost: 5, e: { fang: 4 }, al: { fang: 2 } },
-    storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { heal: 2, draw: 1 }, al: { fang: 3 } },
-    elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'act', cost: 6, e: { heal: 3, gather: 3 }, al: { fang: 4 } },
+    storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { rally: 2 }, al: { heal: 2 } },
+    elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'act', cost: 6, e: { heal: 3, gather: 3 }, al: { heal: 2 } },
     drifter: { name: 'Rift Drifter', tribe: 'chrono', ty: 'atk', sub: 'character', cost: 1, e: { fang: 3 }, al: { draw: 1 } },
-    seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { fang: 1 } },
+    seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { sharpen: 3 } },
     lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 5 }, al: { draw: 1 } },
-    anchor:  { name: 'Time Anchor', tribe: 'chrono', ty: 'act', cost: 4, e: { heal: 3, rewind: 1 }, al: { fang: 3 } },
-    weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'act', cost: 4, e: { draw: 2 }, al: { rewind: 1 } },
+    anchor:  { name: 'Time Anchor', tribe: 'chrono', ty: 'act', cost: 4, e: { heal: 3, rewind: 1 }, al: { extra: 1 } },
+    weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 3, draw: 1 }, al: { rewind: 1 } },
     rift:    { name: 'Rift Opener', tribe: 'chrono', ty: 'act', cost: 5, e: { draw: 1, gather: 2 }, al: { gather: 1 } },
-    oracle:  { name: 'Hourglass Oracle', tribe: 'chrono', ty: 'act', cost: 5, e: { heal: 2, draw: 2 }, al: { fang: 3 } },
-    sage:    { name: 'Chrono Sage', tribe: 'chrono', ty: 'act', cost: 6, e: { draw: 3 }, al: { fang: 4 } }
+    oracle:  { name: 'Hourglass Oracle', tribe: 'chrono', ty: 'act', cost: 5, e: { sharpen: 3, draw: 1 }, al: { heal: 2 } },
+    sage:    { name: 'Chrono Sage', tribe: 'chrono', ty: 'act', cost: 6, e: { rally: 1, draw: 2 }, al: { extra: 1 } }
   };
   var PHASES = ['buy', 'action', 'attack'];
   var PHASE_TYPE = { buy: null, action: 'act', attack: 'atk' };
@@ -105,7 +105,7 @@
   function phaseOf(state) { return state.phase || 'buy'; }
   /** Plays of this type left this turn (a card returned by Rewind replays for free). */
   function limitOf(p, ty) { var t = RULES.tribeLimits[p.tribe]; return t && t[ty] != null ? t[ty] : RULES[LIMIT[ty]]; }
-  function playsLeft(state, p, ty) { return limitOf(p, ty) - (p.used[ty] || 0); }
+  function playsLeft(state, p, ty) { return limitOf(p, ty) + (ty === 'atk' ? p.buff.extra || 0 : 0) - (p.used[ty] || 0); }
   function cardPlayable(state, c) {
     var ty = CARDS[c.k].ty, p = state.players[state.turn];
     return ty === PHASE_TYPE[phaseOf(state)] && (!!p.free[c.id] || playsLeft(state, p, ty) > 0);
@@ -125,7 +125,7 @@
   function newPlayer(state, name, tribe, ai) {
     // no starting deck: every card is bought
     return { name: name, tribe: tribe, ai: ai, hp: RULES.startHP, deck: [], hand: [], discard: [], play: [],
-      amber: RULES.startGems, fang: 0, allied: {}, burned: [], bought: 0, spent: [], used: {}, free: {}, turns: 0 };
+      amber: RULES.startGems, fang: 0, allied: {}, burned: [], bought: 0, spent: [], used: {}, free: {}, buff: {}, turns: 0 };
   }
 
   /** opts: {seed, tribe, aiTribe?, bothAI?} */
@@ -192,7 +192,7 @@
     state.turnCount++;
     state.stats.turns = state.turnCount;
     if (state.turnCount > 1 && who === state.first) state.round++;
-    p.fang = 0; p.allied = {}; p.bought = 0; p.spent = []; p.used = {}; p.free = {};
+    p.fang = 0; p.allied = {}; p.bought = 0; p.spent = []; p.used = {}; p.free = {}; p.buff = {};
     state.phase = 'buy';
     state.undo = null;
     ev.push({ t: 'turn', who: who, round: state.round });
@@ -253,12 +253,16 @@
       var s = state.queue.shift(), p = state.players[s.who];
       if (s.kind === 'allyFire') { ev.push({ t: 'ally', who: s.who, card: s.src }); continue; }
       if (s.kind === 'amber') { p.amber += s.n; ev.push({ t: 'amber', who: s.who, n: s.n, ally: s.ally }); }
-      else if (s.kind === 'fang') { p.fang += s.n; ev.push({ t: 'fang', who: s.who, n: s.n, ally: s.ally }); }
+      else if (s.kind === 'fang') { p.fang += s.n; ev.push({ t: 'fang', who: s.who, n: s.n, ally: s.ally, buff: s.buff }); }
       else if (s.kind === 'heal') {
         var before = p.hp; p.hp = Math.min(RULES.maxHP, p.hp + s.n);
         ev.push({ t: 'heal', who: s.who, n: p.hp - before, want: s.n });
       }
       else if (s.kind === 'draw') draw(state, s.who, s.n, ev);
+      else if (s.kind === 'rally' || s.kind === 'sharpen' || s.kind === 'extra') {
+        p.buff[s.kind] = (p.buff[s.kind] || 0) + s.n;
+        ev.push({ t: 'buff', who: s.who, kind: s.kind, n: s.n, ally: s.ally });
+      }
       else if (s.kind === 'gather') {
         var gg = gainGems(p, s.n);
         ev.push({ t: 'gather', who: s.who, n: gg.got, lost: gg.lost, ally: s.ally });
@@ -279,7 +283,7 @@
 
   /* Take-back: cards played since the last "lock" can return to hand. Buying, drawing or purging locks
    * everything in play (those can't be undone without revealing/unrevealing hidden cards). */
-  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned', 'spent', 'used', 'free'];
+  var UNDO_FIELDS = ['hp', 'deck', 'hand', 'discard', 'play', 'amber', 'fang', 'allied', 'burned', 'spent', 'used', 'free', 'buff'];
   function snapPlayer(p) { var o = {}; UNDO_FIELDS.forEach(function (f) { o[f] = JSON.parse(JSON.stringify(p[f])); }); return o; }
   function playInternal(state, who, idx, ev) {
     var p = state.players[who];
@@ -291,6 +295,11 @@
     if (p.free[c.id]) delete p.free[c.id]; else p.used[d.ty] = (p.used[d.ty] || 0) + 1;
     ev.push({ t: 'play', who: who, card: c });
     var steps = effectSteps(who, d.e, c, false);
+    // Action buffs power up Attack cards: Rally adds to every Attack this turn, Sharpen to the next one
+    if (d.ty === 'atk') {
+      if (p.buff.rally) steps.push({ who: who, kind: 'fang', n: p.buff.rally, src: c, ally: false, buff: 'rally' });
+      if (p.buff.sharpen) { steps.push({ who: who, kind: 'fang', n: p.buff.sharpen, src: c, ally: false, buff: 'sharpen' }); p.buff.sharpen = 0; }
+    }
     if (d.tribe !== 'neutral') {
       var mates = p.play.concat(p.spent).filter(function (m) { return CARDS[m.k].tribe === d.tribe; }); // cleared Actions still count
       if (mates.length >= RULES.allyMin) {
@@ -446,7 +455,7 @@
       ev.push({ t: 'shuffle', who: who, n: p.discard.length });
       p.discard = [];
     }
-    p.fang = 0; p.allied = {}; p.spent = []; p.used = {}; p.free = {};
+    p.fang = 0; p.allied = {}; p.spent = []; p.used = {}; p.free = {}; p.buff = {};
     state.playAllQueue = []; state.queue = [];
     ev.push({ t: 'endTurn', who: who });
     state.turn = other(who);
@@ -489,7 +498,7 @@
     var p = state.players[who], bi = -1, bs = -Infinity;
     p.hand.forEach(function (c, i) {
       if (!cardPlayable(state, c)) return;
-      var d = CARDS[c.k], s = d.cost * 2 + (d.e.fang || 0) + (d.e.gather || 0) + (d.e.draw || 0) + (d.e.rewind ? 2 : 0);
+      var d = CARDS[c.k], s = d.cost * 2 + (d.e.fang || 0) + (d.e.gather || 0) + (d.e.draw || 0) + (d.e.rewind ? 2 : 0) + 2 * ((d.e.rally || 0) + (d.e.sharpen || 0) + (d.e.extra || 0));
       if (d.al && p.play.concat(p.spent).some(function (m) { return CARDS[m.k].tribe === d.tribe; })) s += 3;
       if (s > bs) { bs = s; bi = i; }
     });
