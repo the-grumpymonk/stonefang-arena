@@ -571,7 +571,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     var el = $(sel); if (!el) return; var r = el.getBoundingClientRect();
     var f = document.createElement('div'); f.className = 'float ' + cls; f.textContent = txt;
     f.style.left = (r.left + r.width / 2 + (cls === 'ally' ? (Math.random() * 60 - 30) : 0)) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 1150);
+    document.body.appendChild(f); setTimeout(function () { f.remove(); }, cls === 'ally' ? 2700 : 1150);
     if (cls === 'dmg') { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
   }
   var tt; function toast(s) { var t = $('#toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 1700); }
