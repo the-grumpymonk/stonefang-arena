@@ -91,7 +91,7 @@ test('one buy per turn; bought card goes to hand (playable this turn); first tur
   assert.notEqual(s.phase, 'buy', 'one buy ends the Buy phase');
   assert.ok(!E.buy(s, who, 0).ok);
   const g = E.newGame({ seed: 12, tribe: 'ember' });
-  assert.deepEqual(keys(g.players[g.turn].hand), ['spark'], 'turn 1 hand is the signature card');
+  assert.deepEqual(keys(g.players[g.turn].hand), ['hoard'], 'turn 1 hand is the signature card');
   const h = setup({ amber: 0 });
   assert.ok(!E.buy(h.s, h.who, 0).ok, 'cannot afford');
 });
@@ -345,6 +345,19 @@ test('difficulty: Easy keeps the simple AI; Normal/Hard get extra Amber; Hard be
     if (!r.draw && r.winner === (sw ? 1 : 0)) hard++;
   }
   assert.ok(hard / n > 0.6, 'hard won ' + hard + '/' + n);
+});
+
+test('Ember Hoard: Strike 1 for every 2 Amber in the bowl, rounded up; Amber stays; buffs still apply', () => {
+  for (const [amber, want] of [[0, 0], [1, 1], [4, 2], [7, 4], [10, 5]]) {
+    const { s, who, p } = setup({ tribe: 'ember', hand: ['hoard'], phase: 'attack', amber });
+    assert.ok(E.play(s, who, 0).ok);
+    assert.equal(p.fang, want, amber + ' Amber');
+    assert.equal(p.amber, amber, 'Amber is not spent');
+  }
+  const { s, who, p } = setup({ tribe: 'ember', hand: ['hoard'], phase: 'attack', amber: 6 });
+  p.buff.rally = 2;
+  E.play(s, who, 0);
+  assert.equal(p.fang, 3 + 2);
 });
 
 test('AI saves up when the best card is affordable next turn', () => {

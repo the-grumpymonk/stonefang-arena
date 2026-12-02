@@ -25,26 +25,26 @@
     levels: { easy: { gems: 0 }, normal: { gems: 1 }, hard: { gems: 4 } }, // Rival difficulty: easy = simple AI; normal/hard = planning AI + extra starting Amber
     allyMin: 2,
     meteorRound: 8,          // meteor damage = round - (meteorRound - 1)
-    effectOrder: ['amber', 'fang', 'heal', 'draw', 'gather', 'sharpen', 'rally', 'extra', 'more', 'rewind'],
+    effectOrder: ['amber', 'fang', 'hoard', 'heal', 'draw', 'gather', 'sharpen', 'rally', 'extra', 'more', 'rewind'],
     supplyCount: function (cost) { return cost <= 2 ? 3 : cost <= 4 ? 2 : 1; },
     ai: { buyW: { gain: 1, abs: 0.15, cost: 0, save: 1.5, skip: 0 }, saveGap: 4, costMul: 2, ownTribe: 4, perOwned: 0.5, fangBonus: 3, fangRivalHP: 10, healBonus: 3, healSelfHP: 12, drawPurgeBonus: 2, amberSourcesForChipPurge: 8 }
   };
 
   var TRIBES = {
     dino: { name: 'Thunderclaw', tag: 'All-out attack' },
-    ember: { name: 'Emberkin', tag: 'A bit of everything' },
+    ember: { name: 'Emberkin', tag: 'Rich in Amber' },
     chrono: { name: 'Chrononauts', tag: 'Actions that bend time' },
     neutral: { name: 'Neutral', tag: '' }
   };
   var PLAYABLE_TRIBES = ['dino', 'ember', 'chrono'];
-  var SIGNATURE = { dino: 'hatch', ember: 'spark', chrono: 'lost' };
+  var SIGNATURE = { dino: 'hatch', ember: 'hoard', chrono: 'lost' };
 
   // ty = card type, played in its phase: act (Action phase), atk (Attack phase). Amber is not a card: it's gems in
   // your bowl. sub = Attack label: character or spell. e = base effect, al = Ally bonus (any effect).
   // Gather N adds N gems to your bowl (up to the cap).
   var CARDS = {
     hatch:   { name: 'Hatchling', tribe: 'dino', ty: 'atk', sub: 'character', cost: 0, e: { fang: 2 }, al: null },
-    spark:   { name: 'Fire Starter', tribe: 'ember', ty: 'act', cost: 0, e: { gather: 1 }, al: null },
+    spark:   { name: 'Fire Starter', tribe: 'ember', ty: 'act', cost: 1, e: { gather: 1 }, al: { gather: 1 } },
     lost:    { name: 'Lost Traveler', tribe: 'chrono', ty: 'act', cost: 0, e: { heal: 2, draw: 1 }, al: null },
     compy:   { name: 'Compy Swarm', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 1 }, al: null, swarm: true },
     raptor:  { name: 'Raptor Pack', tribe: 'dino', ty: 'atk', sub: 'character', cost: 1, e: { fang: 2 }, al: { fang: 1 } },
@@ -59,6 +59,7 @@
     totem:   { name: 'Bone Totem', tribe: 'ember', ty: 'act', cost: 3, e: { gather: 2 }, al: { rally: 1 } },
     hunter:  { name: 'Bow Hunter', tribe: 'ember', ty: 'atk', sub: 'character', cost: 3, e: { fang: 3 }, al: { heal: 1 } },
     saber:   { name: 'Sabertooth Spirit', tribe: 'ember', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 3 }, al: { heal: 2 } },
+    hoard:   { name: 'Ember Hoard', tribe: 'ember', ty: 'atk', sub: 'spell', cost: 0, e: { hoard: 1 }, al: null },
     mammoth: { name: 'Mammoth Rider', tribe: 'ember', ty: 'atk', sub: 'character', cost: 5, e: { fang: 5 }, al: { fang: 2 } },
     storm:   { name: 'Storm Caller', tribe: 'ember', ty: 'act', cost: 5, e: { rally: 2 }, al: { heal: 2 } },
     elder:   { name: 'Elder of Flame', tribe: 'ember', ty: 'act', cost: 6, e: { heal: 3, gather: 3 }, al: { heal: 2 } },
@@ -66,17 +67,17 @@
     seer:    { name: 'Echo Seer', tribe: 'chrono', ty: 'act', cost: 3, e: { draw: 1, rewind: 1 }, al: { sharpen: 2 } },
     lancer:  { name: 'Psi Lancer', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 3 }, al: { draw: 1 } },
     anchor:  { name: 'Time Anchor', tribe: 'chrono', ty: 'act', cost: 4, e: { heal: 3, rewind: 1 }, al: { extra: 1 } },
-    weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 4, e: { fang: 3, draw: 1 }, al: { rewind: 1 } },
+    weaver:  { name: 'Paradox Weaver', tribe: 'chrono', ty: 'atk', sub: 'spell', cost: 3, e: { fang: 3, draw: 1 }, al: { rewind: 1 } },
     rift:    { name: 'Rift Opener', tribe: 'chrono', ty: 'act', cost: 5, e: { draw: 1, gather: 2 }, al: { gather: 1 } },
     oracle:  { name: 'Hourglass Oracle', tribe: 'chrono', ty: 'act', cost: 5, e: { sharpen: 3, draw: 1 }, al: { heal: 2 } },
-    thief:   { name: 'Time Thief', tribe: 'chrono', ty: 'act', cost: 1, e: { gather: 1, more: 1 }, al: { sharpen: 2 } },
+    thief:   { name: 'Time Thief', tribe: 'chrono', ty: 'act', cost: 2, e: { gather: 1, more: 1 }, al: { sharpen: 2 } },
     sage:    { name: 'Chrono Sage', tribe: 'chrono', ty: 'act', cost: 6, e: { rally: 1, draw: 2 }, al: { extra: 1 } }
   };
   var PHASES = ['buy', 'action', 'attack'];
   var PHASE_TYPE = { buy: null, action: 'act', attack: 'atk' };
   var TYPE_NAME = { act: 'Action', atk: 'Attack' };
   var LIMIT = { act: 'actionLimit', atk: 'attackLimit' };
-  var MARKET_KEYS = ['compy', 'raptor', 'ptera', 'dilo', 'trike', 'brach', 'spino', 'rex',
+  var MARKET_KEYS = ['spark', 'compy', 'raptor', 'ptera', 'dilo', 'trike', 'brach', 'spino', 'rex',
     'shaman', 'painter', 'totem', 'hunter', 'saber', 'mammoth', 'storm', 'elder',
     'drifter', 'seer', 'lancer', 'thief', 'anchor', 'weaver', 'rift', 'oracle', 'sage'];
 
@@ -146,8 +147,15 @@
     var others = PLAYABLE_TRIBES.filter(function (t) { return t !== tribe; });
     var aiTribe = others.indexOf(opts.aiTribe) >= 0 ? opts.aiTribe : others[randInt(state, 2)];
     var first = randInt(state, 2);
-    state.players.push(newPlayer(state, 'You', tribe, !!opts.bothAI));
-    state.players.push(newPlayer(state, 'Rival', aiTribe, true));
+    if (opts.twoPlayer) { // pass-and-play: two humans; both may pick the same tribe
+      var t2 = PLAYABLE_TRIBES.indexOf(opts.tribe2) >= 0 ? opts.tribe2 : aiTribe;
+      state.twoPlayer = true;
+      state.players.push(newPlayer(state, 'Player 1', tribe, false));
+      state.players.push(newPlayer(state, 'Player 2', t2, false));
+    } else {
+      state.players.push(newPlayer(state, 'You', tribe, !!opts.bothAI));
+      state.players.push(newPlayer(state, 'Rival', aiTribe, true));
+    }
     var level = RULES.levels[opts.level] ? opts.level : 'normal';
     state.level = level;
     state.players.forEach(function (p, i) {
@@ -265,9 +273,11 @@
   function runQueue(state, ev) {
     while (state.queue.length && !state.over) {
       var s = state.queue.shift(), p = state.players[s.who];
+      // Hoard: Strike 1 for every 2 Amber in your bowl (rounded up), counted as it resolves; the Amber stays
+      if (s.kind === 'hoard') s = { who: s.who, kind: 'fang', n: Math.ceil(p.amber / 2) * s.n, src: s.src, ally: s.ally, hoard: true };
       if (s.kind === 'allyFire') { ev.push({ t: 'ally', who: s.who, card: s.src }); continue; }
       if (s.kind === 'amber') { p.amber += s.n; ev.push({ t: 'amber', who: s.who, n: s.n, ally: s.ally }); }
-      else if (s.kind === 'fang') { p.fang += s.n; if (s.buff && s.src) p.boost[s.src.id] = (p.boost[s.src.id] || 0) + s.n; ev.push({ t: 'fang', who: s.who, n: s.n, ally: s.ally, buff: s.buff, card: s.buff && s.src ? s.src.id : undefined }); }
+      else if (s.kind === 'fang') { p.fang += s.n; if (s.buff && s.src) p.boost[s.src.id] = (p.boost[s.src.id] || 0) + s.n; ev.push({ t: 'fang', who: s.who, n: s.n, ally: s.ally, buff: s.buff, hoard: s.hoard, card: s.buff && s.src ? s.src.id : undefined }); }
       else if (s.kind === 'heal') {
         var before = p.hp; p.hp = Math.min(RULES.maxHP, p.hp + s.n);
         ev.push({ t: 'heal', who: s.who, n: p.hp - before, want: s.n });
@@ -534,7 +544,7 @@
     var p = state.players[who], bi = -1, bs = -Infinity;
     p.hand.forEach(function (c, i) {
       if (!cardPlayable(state, c)) return;
-      var d = CARDS[c.k], s = d.cost * 2 + (d.e.fang || 0) + (d.e.gather || 0) + (d.e.draw || 0) + (d.e.rewind ? 2 : 0) + 2 * ((d.e.rally || 0) + (d.e.sharpen || 0) + (d.e.extra || 0) + (d.e.more || 0));
+      var d = CARDS[c.k], s = d.cost * 2 + (d.e.fang || 0) + (d.e.hoard ? Math.ceil(p.amber / 2) : 0) + (d.e.gather || 0) + (d.e.draw || 0) + (d.e.rewind ? 2 : 0) + 2 * ((d.e.rally || 0) + (d.e.sharpen || 0) + (d.e.extra || 0) + (d.e.more || 0));
       if (d.al && p.play.concat(p.spent).some(function (m) { return CARDS[m.k].tribe === d.tribe; })) s += 3;
       if (s > bs) { bs = s; bi = i; }
     });
@@ -546,7 +556,7 @@
   function cardValue(state, who, key) {
     var p = state.players[who], o = state.players[other(who)], d = CARDS[key], e = d.e, al = d.al || {}, hard = p.level === 'hard';
     var healW = hard && p.hp <= 14 ? 1.1 : 0.45, fangW = hard && o.hp <= 12 ? 1.4 : 1;
-    var v = fangW * (e.fang || 0) + 1.6 * (e.rally || 0) + 1.0 * (e.sharpen || 0) + 2.5 * (e.extra || 0) + 2 * (e.more || 0) +
+    var v = fangW * ((e.fang || 0) + (e.hoard ? Math.ceil(Math.max(3, p.amber) / 2) : 0)) + 1.6 * (e.rally || 0) + 1.0 * (e.sharpen || 0) + 2.5 * (e.extra || 0) + 2 * (e.more || 0) +
       1.1 * (e.gather || 0) + healW * (e.heal || 0) + 0.9 * (e.draw || 0) + 1.6 * (e.rewind || 0);
     var alv = (al.fang || 0) * fangW + (al.rally || 0) * 1.6 + (al.sharpen || 0) + (al.extra || 0) * 2.5 + (al.gather || 0) * 1.1 + (al.heal || 0) * healW + (al.draw || 0) * 0.9 + (al.rewind || 0) * 1.6;
     var mates = owned(p).filter(function (c) { return CARDS[c.k].tribe === d.tribe; }).length;
@@ -597,7 +607,7 @@
           (e.extra || 0) * (atkInHand > playsLeft(state, p, 'atk') ? 3 : 0.3) + 1.5 * (e.more || 0) + 1.1 * (e.gather || 0) +
           (p.hp <= 20 ? 0.9 : 0.4) * (e.heal || 0) + 0.9 * (e.draw || 0) + 1.6 * (e.rewind || 0);
       } else {
-        s = (e.fang || 0) + (swarmFree(p, c) ? 50 : 0) + (d.swarm ? 0.5 * p.hand.filter(function (x) { return x.k === c.k; }).length : 0);
+        s = (e.fang || 0) + (e.hoard ? Math.ceil(p.amber / 2) : 0) + (swarmFree(p, c) ? 50 : 0) + (d.swarm ? 0.5 * p.hand.filter(function (x) { return x.k === c.k; }).length : 0);
       }
       if (d.al && p.play.concat(p.spent).some(function (m) { return m.id !== c.id && CARDS[m.k].tribe === d.tribe; })) s += 1.5;
       if (s > bs) { bs = s; bi = i; }

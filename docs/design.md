@@ -6,7 +6,7 @@ Authoritative implementation specification. Stonefang Arena is a short single-pl
 
 - Each player begins at **38 HP** (and can never heal above 38).
 - The human chooses Thunderclaw, Emberkin, or Chrononauts. The AI's tribe is chosen uniformly from the other two by seeded RNG.
-- **Starting deck: one card.** Each player starts with only their tribe's **signature card** (Hatchling, Fire Starter or Lost Traveler), drawn on turn 1, and **5 Amber** in their bowl. Every other card is bought. Signature cards are never sold.
+- **Starting deck: one card.** Each player starts with only their tribe's **signature card** (Hatchling, Ember Hoard or Lost Traveler), drawn on turn 1, and **5 Amber** in their bowl. Every other card is bought. Signature cards are never sold.
 - A **seeded coin flip** chooses the first player.
 - Each player has their **own Trading Grounds** of **4 slots**, built only from their own tribe's market cards: every cost 1–2 card has 3 copies, every cost 3–4 card has 2, and every cost 5+ card has 1.
 
@@ -86,11 +86,11 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 ## Card table
 
-Card numbers reflect Balance v2.3. “—” means no Ally bonus.
+Card numbers reflect Balance v2.4. “—” means no Ally bonus.
 
 | Card (internal id) | Tribe | Type | Cost | Base effect | Ally bonus |
 |---|---|---|---:|---|---|
-| Hatchling (`hatch`) · signature | dino | Character | undefined | Strike 2 | — |
+| Hatchling (`hatch`) · signature | dino | Character | 0 | Strike 2 | — |
 | Compy Swarm (`compy`) | dino | Character | 1 | Strike 1 · Swarm, Breed | — |
 | Raptor Pack (`raptor`) | dino | Character | 1 | Strike 2 | Strike 1 |
 | Pteranodon (`ptera`) | dino | Action | 1 | Gather 1, Sharpen 1 | Sharpen 2 |
@@ -99,7 +99,8 @@ Card numbers reflect Balance v2.3. “—” means no Ally bonus.
 | Brachiosaurus (`brach`) | dino | Action | 4 | Heal 2, Rally 1 | Sharpen 2 |
 | Spinosaurus (`spino`) | dino | Character | 5 | Strike 5 | Draw 1 |
 | Scarred Tyrant (`rex`) | dino | Character | 7 | Strike 8 | Strike 3 |
-| Fire Starter (`spark`) · signature | ember | Action | undefined | Gather 1 | — |
+| Ember Hoard (`hoard`) · signature | ember | Spell | 0 | Strike 1 per 2 Amber in your bowl (rounded up) | — |
+| Fire Starter (`spark`) | ember | Action | 1 | Gather 1 | Gather 1 |
 | Ember Shaman (`shaman`) | ember | Action | 2 | Heal 1, Gather 1 | Heal 2 |
 | Cave Painter (`painter`) | ember | Action | 2 | Draw 1, Sharpen 1 | Gather 1 |
 | Bone Totem (`totem`) | ember | Action | 3 | Gather 2 | Rally 1 |
@@ -108,13 +109,13 @@ Card numbers reflect Balance v2.3. “—” means no Ally bonus.
 | Mammoth Rider (`mammoth`) | ember | Character | 5 | Strike 5 | Strike 2 |
 | Storm Caller (`storm`) | ember | Action | 5 | Rally 2 | Heal 2 |
 | Elder of Flame (`elder`) | ember | Action | 6 | Heal 3, Gather 3 | Heal 2 |
-| Lost Traveler (`lost`) · signature | chrono | Action | undefined | Heal 2, Draw 1 | — |
+| Lost Traveler (`lost`) · signature | chrono | Action | 0 | Heal 2, Draw 1 | — |
 | Rift Drifter (`drifter`) | chrono | Character | 1 | Strike 2 | Draw 1 |
-| Time Thief (`thief`) | chrono | Action | 1 | Gather 1, Play more 1 | Sharpen 2 |
+| Time Thief (`thief`) | chrono | Action | 2 | Gather 1, Play more 1 | Sharpen 2 |
 | Echo Seer (`seer`) | chrono | Action | 3 | Draw 1, Rewind 1 | Sharpen 2 |
 | Psi Lancer (`lancer`) | chrono | Spell | 3 | Strike 3 | Draw 1 |
+| Paradox Weaver (`weaver`) | chrono | Spell | 3 | Strike 3, Draw 1 | Rewind 1 |
 | Time Anchor (`anchor`) | chrono | Action | 4 | Heal 3, Rewind 1 | Extra Attack 1 |
-| Paradox Weaver (`weaver`) | chrono | Spell | 4 | Strike 3, Draw 1 | Rewind 1 |
 | Rift Opener (`rift`) | chrono | Action | 5 | Draw 1, Gather 2 | Gather 1 |
 | Hourglass Oracle (`oracle`) | chrono | Action | 5 | Draw 1, Sharpen 3 | Heal 2 |
 | Chrono Sage (`sage`) | chrono | Action | 6 | Draw 2, Rally 1 | Extra Attack 1 |
@@ -140,11 +141,20 @@ Pick the Rival's difficulty on the start screen (saved in the browser):
   - **Emberkin:** 104 BPM, A Phrygian dominant. Hand drums, fire crackle, plucked bass, a wooden flute.
   - **Chrononauts:** 72 BPM, E Lydian. Ticking clock, soft detuned pad, glassy bell arpeggios.
 - **Effects** for card play and take-back, buy, each Amber gem, Strike hit, meteor, heal, Ally, Rally, Sharpen, burn, Compy breed, phase and turn changes, the coin flip, a refused move, and victory or defeat.
+- Coin toss: 2.6s spin with a triceratops skull (heads) and an ankylosaurus tail club (tails); the result appears when it lands.
 - Music and effects mute separately (start screen and the play-area header), saved in the browser.
 
 ## Art direction
 
 This is original primal-science-fantasy, not a Magic: The Gathering template. Cards use a tall mobile frame with an irregular tribe-specific border, a hex Amber cost gem, full-bleed 3:2 landscape art window, icon-led effect rows, and a distinct Ally band—no type line, mana symbols, tap symbol, power/toughness box, or copied terminology. Thunderclaw is notched bronze, scaled hide, volcanic jungle; Emberkin is hand-hewn ochre stone and firelit caves; Chrononauts is prismatic metal, starfields, and time rings; Neutral is weathered stone. Art is painterly, dramatic, text-free, and placed only in the art window; `art/cards/scarred-tyrant-card.png` is reference-only.
+
+## Balance v2.4 (Ember Hoard signature, pass and play)
+
+- **Ember Hoard** is Emberkin's new signature card (free, starts in hand): an Attack spell, Strike 1 for every 2 Amber in your bowl, rounded up; the Amber stays. No Ally bonus (with one it won 61%).
+- **Fire Starter** moves into the Emberkin shop: cost 1, Gather 1, Ally Gather 1.
+- Time Thief cost 1→2, Paradox Weaver cost 4→3 (tuned while Ember Hoard was a shop card).
+- 1000-game sim (Normal vs Normal): Thunderclaw 51.4%, Emberkin 48.6%, Chrononauts 50.0%.
+- **Pass and play:** two people on one device. The board shows from the side of whoever's turn it is; a full-screen "Pass to Player N" cover (with what the last turn did to you) hides hands between turns. Both may pick the same tribe. Music follows the current player's tribe.
 
 ## Balance v2.3 (playtest pass: burn, Compy swarm, Time Thief, smarter Rival)
 

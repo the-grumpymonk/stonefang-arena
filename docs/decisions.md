@@ -123,3 +123,13 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - Buffed cards show the change on the card: the base Strike is crossed out with the new number beside it. In hand, Attack cards preview pending Rally and Sharpen.
 - Sound and music are synthesized (Web Audio), not recorded, so there's nothing to license or download and the game still runs from a file. Ric asked for each tribe to have its own consistent music, so each theme is a fixed, written-out loop.
 
+## 2026-12-01: Playtest notes round 3 (Balance v2.4)
+
+- One popup per Ally bonus ("Ally: Sharpen +2") instead of two, to cut on-screen text.
+- The meteor became a track in the play area's header: it drifts toward the impact rounds, with each round's damage marked below. It first had its own row, which squeezed the play area; cards there now also shrink to fit the room.
+- Clearer tribe blurbs: Thunderclaw "huge hitters, worth saving up for"; Emberkin "rich in Amber".
+- Ric's Ember Hoard: "Strike 1 for every 2 Amber, rounded up", chosen over spending the bowl so players want to keep Amber. It then became Emberkin's signature in place of Fire Starter; that needed its Ally bonus removed to stay balanced.
+- Pass and play now; online play with room codes (peer-to-peer, sending moves only) is next.
+- Coin: Ric wanted a real "head", so heads is a triceratops skull and tails an ankylosaurus tail club, with a longer toss.
+- Future tribes to design later: Anunnaki (frequency-wielding, god-like, Egyptian/Babylonian/Assyrian look) and Reptilians (underground, deceptive, at war with the Anunnaki over Earth).
+

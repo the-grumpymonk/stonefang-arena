@@ -119,9 +119,11 @@
     yourTurn: function (t) { tone(t, 330, 0.12, { type: 'triangle', gain: 0.14, r: 0.3, wet: 0.4 }); tone(t + 0.12, 440, 0.2, { type: 'triangle', gain: 0.16, r: 0.6, wet: 0.5 }); },
     rivalTurn: function (t) { tone(t, 147, 0.5, { gain: 0.25, r: 1.2, wet: 0.6 }); tone(t, 220, 0.5, { gain: 0.1, r: 1.0, wet: 0.6 }); tone(t, 147 * 2.4, 0.1, { gain: 0.04, r: 0.8 }); },
     coin: function (t) {
-      var at = t, gap = 0.16;
-      for (var i = 0; i < 7; i++) { tone(at, 2200 + (i % 2) * 300, 0.01, { gain: 0.13, r: 0.08 }); at += gap; gap *= 0.84; }
-      tone(at + 0.05, 1800, 0.02, { gain: 0.15, r: 0.6, wet: 0.4 }); tone(at + 0.05, 1800 * 2.7, 0.01, { gain: 0.05, r: 0.3 });
+      // spinning tings over the 2.6s toss, then the clink as it lands
+      var at = t + 0.05, gap = 0.12;
+      while (at < t + 2.3) { tone(at, 2200 + Math.random() * 400, 0.01, { gain: 0.09, r: 0.07 }); at += gap; gap = Math.min(0.32, gap * 1.08); }
+      tone(t + 2.55, 1800, 0.02, { gain: 0.2, r: 0.7, wet: 0.4 }); tone(t + 2.55, 1800 * 2.7, 0.01, { gain: 0.06, r: 0.3 });
+      noise(t + 2.55, 0.04, { ft: 'highpass', f: 3000, gain: 0.12 });
     },
     deny: function (t) { tone(t, 140, 0.1, { type: 'square', lp: 600, gain: 0.08, r: 0.05 }); },
     win: function (t) {
