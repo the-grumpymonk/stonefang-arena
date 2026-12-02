@@ -217,7 +217,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
   function startGame(tribe, seed) {
     aiTok++; transit = false; seen = {}; handOrder = []; dealtTurn = -1; rivalFlash = null;
     S = E.newGame({ seed: pickSeed(seed), tribe: tribe, level: level });
-    SND.music(tribe); endSounded = null;
+    SND.music(tribe); endSounded = null; fxNext = 0;
     t0 = Date.now();
     hide('#start'); hide('#end'); hide('#sheet'); hide('#purge');
     render(); animate(S.events);
@@ -293,7 +293,7 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
       if (rivalFlash) { await sleep(1100); if (tok !== aiTok) return; rivalFlash = null; render(); }
       if (S.turn !== 1) break;
       var a = res.action;
-      await sleep(a.type === 'play' ? 550 : 900);
+      await sleep(Math.max(a.type === 'play' ? 550 : 900, fxWait() + 150));
     }
     if (tok !== aiTok) return;
     recap = 'Rival ' + (bought.length ? 'bought <b>' + bought.join(', ') + '</b> and ' : '') + (hit ? 'hit you for <b>' + hit + '</b>' : 'did no damage') + (met ? ' (meteor −' + met + ')' : '') + '. ';
@@ -361,14 +361,14 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
     if (S.round >= MR) { m.className = 'meteor live'; m.textContent = '☄️ Round ' + S.round + ' · Meteor −' + (S.round - MR + 1) + ' at turn start'; }
     else { m.className = 'meteor'; m.textContent = 'Round ' + S.round + ' · ☄️ in ' + (MR - S.round); }
     CTX = 'hand';
-    var groups = stackSwarm(orderedHand(m0.hand)), n = groups.length;
+    var cards = orderedHand(m0.hand), n = cards.length; // in hand every card stands alone (Compies stack only on the table)
     var pend = S.turn === 0 && S.phase !== 'buy' ? (m0.buff.rally || 0) + (m0.buff.sharpen || 0) : 0;
     if (n) {
       var hw = $('#hand').clientWidth, hf = parseFloat(getComputedStyle($('#hand')).fontSize), room = hw && hf ? hw / hf - 1 : 52, ov = n * 10.2 > room ? -((n * 10.2 - room) / (n - 1)) / 2 : 0.1;
-      $('#hand').innerHTML = groups.map(function (g) {
-        var x = g.cards[0], hi = m0.hand.indexOf(x);
-        return cardHTML(x.k, { attr: 'data-act="hd" data-i="' + hi + '" data-id="' + x.id + '" style="margin:0 ' + ov + 'em"', cls: freshCls(x) + (S.turn === 0 && S.phase !== 'buy' && !E.cardPlayable(S, x) ? ' cant' : '') + (burnMode ? ' burnable' : '') + (g.n > 1 ? ' stacked' : ''),
-          plus: C[x.k].ty === 'atk' ? pend : 0, badge: g.n > 1 ? '×' + g.n : '' });
+      $('#hand').innerHTML = cards.map(function (x) {
+        var hi = m0.hand.indexOf(x);
+        return cardHTML(x.k, { attr: 'data-act="hd" data-i="' + hi + '" data-id="' + x.id + '" style="margin:0 ' + ov + 'em"', cls: freshCls(x) + (S.turn === 0 && S.phase !== 'buy' && !E.cardPlayable(S, x) ? ' cant' : '') + (burnMode ? ' burnable' : ''),
+          plus: C[x.k].ty === 'atk' ? pend : 0 });
       }).join('');
     } else $('#hand').innerHTML = '<div class="wait">' + (S.turn === 1 ? 'Waiting for the Rival…' : 'Hand empty') + '</div>';
     var et = $('#endTurn'), ph = S.phase, np = playableN();
@@ -464,27 +464,37 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
 
   /* ================= ANIMATION (from engine events) ================= */
   function barSel(who) { return who === 0 ? '#me' : '#opp'; }
+  // Effects people need to read (Ally!, Rally +2, damage, heal, banners) take turns on one timeline,
+  // each getting its own moment instead of firing on top of each other.
+  var fxNext = 0, GAP = { float: 700, dmg: 550, banner: 1000 };
+  function beat(kind, fn) {
+    var now = Date.now(), at = Math.max(now, fxNext);
+    fxNext = at + GAP[kind];
+    if (at > now) setTimeout(fn, at - now); else fn();
+  }
+  function fxWait() { return Math.max(0, fxNext - Date.now()); }
   function animate(ev) {
     if (!ev) return;
     var delay = 0;
     ev.forEach(function (e) {
       var d = delay;
-      later(d, function () { SND.ev(e); });
-      if (e.t === 'damage') { later(d, function () { floatTxt(barSel(e.who), (e.src === 'meteor' ? '☄-' : '-') + e.n, 'dmg'); }); delay += 120;
+      var queued = { damage: 1, heal: 1, ally: 1, phase: 1, turn: 1, breed: 1 }[e.t] || (e.t === 'fang' && e.buff);
+      if (!queued) later(d, function () { SND.ev(e); });
+      if (e.t === 'damage') { beat('dmg', function () { SND.ev(e); floatTxt(barSel(e.who), (e.src === 'meteor' ? '☄-' : '-') + e.n, 'dmg'); });
         if (e.src === 'meteor') toast('☄️ A meteor strikes ' + (e.who === 0 ? 'you' : 'the Rival') + ' for ' + e.n); }
-      else if (e.t === 'heal' && e.n > 0) { later(d, function () { floatTxt(barSel(e.who), '+' + e.n, 'heal'); }); delay += 80; }
-      else if (e.t === 'ally') { later(d, function () { floatTxt(e.who === 1 ? '#oppPlay' : '#play', 'ALLY!', 'ally'); }); delay += 120; }
+      else if (e.t === 'heal') { if (e.n > 0) beat('dmg', function () { SND.ev(e); floatTxt(barSel(e.who), '+' + e.n, 'heal'); }); }
+      else if (e.t === 'ally') beat('float', function () { SND.ev(e); floatTxt(e.who === 1 ? '#oppPlay' : '#play', 'ALLY!', 'ally'); });
       else if (e.t === 'amber') later(d, function () { pop('#poolA'); });
-      else if (e.t === 'fang') later(d, function () { pop('#poolF'); if (e.buff && e.who === S.turn) floatTxt(e.who === 1 ? '#oppPlay' : '#play', (e.buff === 'rally' ? 'RALLY' : 'SHARPEN') + ' +' + e.n, 'ally'); });
+      else if (e.t === 'fang') { if (e.buff) beat('float', function () { SND.ev(e); pop('#poolF'); floatTxt(e.who === 1 ? '#oppPlay' : '#play', (e.buff === 'rally' ? 'RALLY' : 'SHARPEN') + ' +' + e.n, 'ally'); }); else later(d, function () { pop('#poolF'); }); }
       else if (e.t === 'buff') later(d, function () { pop('#poolF'); });
       else if (e.t === 'buy') { if (e.who === 0) { flyToDeck(e.card.k); toast(C[e.card.k].name + (e.to === 'discard' ? ' bought: your hand is full, so it went to your discard' : ' bought, it\'s in your hand')); } else toast('Rival bought ' + C[e.card.k].name); }
       else if (e.t === 'rewind') toast((e.who === 0 ? 'You rewound ' : 'Rival rewound ') + C[e.card.k].name + ' into ' + (e.who === 0 ? 'your' : 'their') + ' hand');
       else if (e.t === 'rewindNone') toast('Rewind: nothing to take back');
       else if (e.t === 'clearActions' && e.who === 0) clearFx(e.cards);
-      else if (e.t === 'phase') { if (e.who === 0) later(d, function () { banner(PHASE_NAME[e.phase], e.phase === 'action' ? 'Set up your attack' : 'Strike the Rival'); }); }
-      else if (e.t === 'turn') { later(d, function () { banner(e.who === 0 ? 'Your Turn' : 'Rival\'s Turn', e.who === 0 ? 'Buy' : ''); }); }
+      else if (e.t === 'phase') { beat(e.who === 0 ? 'banner' : 'float', function () { SND.ev(e); if (e.who === 0) banner(PHASE_NAME[e.phase], e.phase === 'action' ? 'Set up your attack' : 'Strike the Rival'); }); }
+      else if (e.t === 'turn') beat('banner', function () { SND.ev(e); banner(e.who === 0 ? 'Your Turn' : 'Rival\'s Turn', e.who === 0 ? 'Buy' : ''); });
       else if (e.t === 'burnCard') { if (e.who === 0) burnFx(e.card); else toast('Rival burned ' + C[e.card.k].name); }
-      else if (e.t === 'breed' && e.who === 0) later(d, function () { floatTxt('#discPile', '+1 ' + C[e.card.k].name, 'ally'); pop('#discPile'); });
+      else if (e.t === 'breed') beat('float', function () { SND.ev(e); if (e.who === 0) { floatTxt('#discPile', '+1 ' + C[e.card.k].name, 'ally'); pop('#discPile'); } });
       else if ((e.t === 'gather' || e.t === 'gems') && e.who === S.turn) {
         later(d, function () { pop('#poolA'); });
         if (e.who === 0 && e.t === 'gather') toast('Gathered ' + e.n + ' Amber into your bowl' + (e.lost ? ' (' + e.lost + ' spilled: the bowl is full)' : ''));
@@ -588,10 +598,14 @@ rewind:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 11.6l2.7-.8A6.2 6.
   }
   function later(ms, fn) { if (ms) setTimeout(fn, ms); else fn(); }
   function pop(sel) { var el = $(sel); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  var floatsAt = {};
   function floatTxt(sel, txt, cls) {
     var el = $(sel); if (!el) return; var r = el.getBoundingClientRect();
     var f = document.createElement('div'); f.className = 'float ' + cls; f.textContent = txt;
-    f.style.left = (r.left + r.width / 2 + (cls === 'ally' ? (Math.random() * 60 - 30) : 0)) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
+    f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
+    var list = floatsAt[sel] = (floatsAt[sel] || []).filter(function (x) { return x.parentNode; });
+    list.forEach(function (x) { x._lift = (x._lift || 0) + (cls === 'ally' ? 30 : 34); x.style.marginTop = -x._lift + 'px'; }); // older ones move up a line
+    list.push(f);
     document.body.appendChild(f); setTimeout(function () { f.remove(); }, cls === 'ally' ? 2700 : 1150);
     if (cls === 'dmg') { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
   }
