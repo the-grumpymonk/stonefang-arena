@@ -38,6 +38,49 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 .hp b{font:900 20px/1 var(--fd);min-width:26px}
 .piles{display:flex;flex-direction:column;font-size:10px;color:#a8937a;line-height:1.35;text-align:right;min-width:34px}
 
+/* ---------- each side of the table is one panel: name line on top, cards under it ---------- */
+.side{display:flex;flex-direction:column;min-height:0;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);transition:box-shadow .3s,border-color .3s}
+.side.active{border-color:rgba(245,183,47,.6);box-shadow:0 0 0 1px rgba(245,183,47,.25),0 0 18px rgba(245,183,47,.18)}
+.side>.bar{background:none;border:0;border-radius:0;box-shadow:none}
+.side>.bar.active{box-shadow:none}
+#oppSide>.bar{border-bottom:1px solid rgba(255,255,255,.06)}
+#meSide>.bar{border-bottom:1px solid rgba(255,255,255,.06)}
+#oppRow,#handRow{padding:4px 6px}
+/* on your turn the Rival's side is empty: it folds to its name line, with their pile counts in it */
+.bar .pct{display:none;gap:10px;font-size:11px;color:#a8937a;white-space:nowrap}
+.bar .pct span{cursor:pointer}.bar .pct b{color:#d8c7ae}
+#oppSide.folded #oppRow{display:none}
+#oppSide.folded>.bar{border-bottom:0}
+#oppSide.folded .bar .pct{display:flex}
+@media (max-width:600px){#oppSide.folded .bar .pct{display:none}}
+#coinS .bonus{display:inline-flex;align-items:center;gap:4px;color:#f5b72f;font-weight:800}
+#coinS .bonus svg{width:16px;height:16px}
+
+/* ---------- the phase button: where you are in your turn (Buy, Prepare, Attack) and what pressing it does ---------- */
+.phase{--pc:#2b241e;--pcd:#14100c;--ink:#fff;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:118px;min-height:96px;padding:8px 8px 9px;border:0;border-radius:14px;cursor:pointer;color:var(--ink);font-family:var(--fb);text-align:center;
+  background:var(--pc);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--pcd),0 6px 16px rgba(0,0,0,.45);transition:background .35s,box-shadow .35s,color .35s}
+.phase:active:not([disabled]){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 var(--pcd)}
+.phase.ph-buy{--pc:linear-gradient(180deg,#9ad872,#4f9a35 55%,#2f6b1f);--pcd:#173a0e}
+.phase.ph-action{--pc:linear-gradient(180deg,#ffe384,#f0b62a 55%,#b88208);--pcd:#5e4100;--ink:#2a1800}
+.phase.ph-attack{--pc:linear-gradient(180deg,#ff8a6a,#d9452b 55%,#9c2310);--pcd:#4e0f05}
+.phase.ph-wait{--pc:linear-gradient(180deg,#3a312a,#241d18);--pcd:#0f0b08;--ink:#9a8a78;cursor:default}
+.phase .pips{display:flex;gap:5px}
+.phase .pips i{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
+.phase .pips i.p1.done{background:#8fd46a}.phase .pips i.p2.done{background:#ffd34a}
+.phase .pips i.on{background:#fff6e0;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 6px rgba(255,246,224,.8)}
+.phase.ph-wait .pips i.on{background:#9a8a78;box-shadow:0 0 0 1.5px rgba(0,0,0,.55)}
+.phase .pv{font:900 23px/1 var(--fd);letter-spacing:.04em;text-transform:uppercase}
+.phase .pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;font:700 11px/1.15 var(--fb)}
+.phase .pe span{display:inline-flex;align-items:center;gap:3px}
+.phase .pe svg{width:15px;height:15px}
+.phase .pe b{font:900 19px/1 var(--fd)}
+.phase .pe .bf svg{width:12px;height:12px}
+.phase .pn{font:700 10px/1 var(--fb);letter-spacing:.06em;opacity:.8}
+.phase.pop{animation:pop .35s}
+.phase.pulse{animation:phpulse 1.4s ease-in-out infinite}
+@keyframes phpulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--pcd),0 0 0 4px rgba(255,236,170,.55),0 0 24px rgba(255,220,140,.7)}}
+html.desk .phase:hover:not([disabled]){filter:brightness(1.08)}
+
 /* ---------- sections ---------- */
 #market .scroll{display:flex;gap:6px;overflow-x:auto;padding:2px 4px 6px;scrollbar-width:none;font-size:calc(min(10.5px,(100vw - 40px)/35))}
 #market .scroll::-webkit-scrollbar{display:none}
@@ -56,7 +99,6 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 .bowl .gems{flex-basis:100%;display:flex;justify-content:center;gap:2px}
 .bowl .gems i{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:rgba(0,0,0,.5);border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(211,154,69,.25)}
 .bowl .gems i.on{background:#d39a45;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-#poolF{flex-wrap:wrap;justify-content:center;row-gap:3px;max-width:150px}
 .buffs{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;font:700 10px/1 var(--fb);color:#f1e4c8}
 .buffs span{display:inline-flex;align-items:center;gap:2px}
 .buffs svg{width:13px;height:13px}
@@ -70,9 +112,6 @@ body{background:radial-gradient(ellipse at 50% 0%,#2a1a10 0%,#0d0a08 60%),#0d0a0
 #hand .card{margin:0 .1em;transition:transform .18s}
 #hand .card:active{transform:translateY(-.8em) scale(1.04)}
 #hand .wait{font-size:13px;color:#6b5c4c;font-style:italic;align-self:center}
-footer{display:flex;gap:8px}
-footer #endTurn{flex:1}
-footer #endTurn{flex:1}
 .btn{flex:1;height:52px;border:0;border-radius:14px;font:800 16px/1 var(--fb);letter-spacing:.04em;color:#2a1500;background:linear-gradient(180deg,#ffd572,#f5a623 55%,#c97a0a);box-shadow:0 3px 0 #7a4a00,0 6px 16px rgba(245,166,35,.25);display:flex;align-items:center;justify-content:center;gap:6px}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a00}
 .btn svg{width:20px;height:20px}
@@ -80,15 +119,6 @@ footer #endTurn{flex:1}
 .btn[disabled]{background:#2b241e;color:#6b5c4c;box-shadow:none;border:0}
 .btn.ghost{background:rgba(255,255,255,.06);color:#d8c7ae;box-shadow:none;border:1px solid rgba(255,255,255,.12)}
 
-/* ---------- coach (turn guide) ---------- */
-#coach{border-radius:12px;background:rgba(245,183,47,.08);border:1px solid rgba(245,183,47,.3);padding:6px 10px 7px;text-align:center}
-#coach .steps{display:flex;justify-content:center;gap:6px;margin-bottom:4px}
-#coach .steps span{font:700 10px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:#6b5c4c;padding:4px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
-#coach .steps span.on{color:#2a1500;background:#f5b72f;border-color:#f5b72f}
-#coach .steps span.done{color:#a8937a;text-decoration:line-through}
-#coachT{font-size:13px;line-height:1.35;color:#f3ead6}
-#coachT b{color:#ffd572}
-#coach.rival{background:rgba(126,240,255,.06);border-color:rgba(126,240,255,.25)}
 #market .card.can,#play.mk .card.can{filter:drop-shadow(0 0 .45em rgba(255,213,114,.95)) drop-shadow(0 .25em .35em rgba(0,0,0,.55))}
 .btn.pulse{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 3px 0 #7a4a00,0 0 0 4px rgba(255,213,114,.45),0 0 22px rgba(255,213,114,.6)}}
@@ -99,8 +129,6 @@ html.desk .playrow{font-size:11px;min-height:0}
 html.desk .pools{flex-direction:column;justify-content:center;gap:6px}
 html.desk #hand{font-size:11.5px;min-height:174px}
 html.desk .btn{height:40px;font-size:15px;border-radius:12px}
-html.desk #coach{padding:5px 10px 6px}
-html.desk #coachT{font-size:13px}
 html.desk .card:hover{transform:translateY(-.4em)}
 html.desk #market .card,html.desk .playrow .card{transition:transform .15s}
 html.desk .ov-wrap .panel,html.desk .coinbox{zoom:var(--z)}
@@ -110,6 +138,7 @@ html.desk .picks{font-size:10px}
 html.desk #toast{font-size:calc(12.5px * var(--z));padding:calc(7px * var(--z)) calc(14px * var(--z))}
 html.desk .float{font-size:calc(30px * var(--z))}
 html.desk .float.ally{font-size:calc(22px * var(--z))}
+html.desk .float.gain,html.desk .float.strike{font-size:calc(24px * var(--z))}
 #tip{position:fixed;z-index:65;display:none;pointer-events:none;max-width:calc(300px * var(--z,1));background:rgba(20,14,10,.97);border:1px solid rgba(245,183,47,.5);border-radius:calc(12px * var(--z,1));padding:calc(10px * var(--z,1)) calc(13px * var(--z,1));font-size:calc(14px * var(--z,1));line-height:1.45;color:#e8dcc6;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #tip.show{display:block}
 #tip h4{font:700 calc(16px * var(--z,1))/1.2 var(--fd);color:#ffd572;margin-bottom:4px}
@@ -170,13 +199,19 @@ html.desk #oppPlay{font-size:8.6px;min-height:calc(8.6px*15.6)}
 .ghostout .card.dealout,.ghostout .slot.dealout{animation:dealout .45s ease-in forwards}
 @keyframes dealout{to{transform:translateY(-4em) scale(.7);opacity:0}}
 .fly.burnup{transition:transform .7s ease-in,opacity .7s ease-in,filter .7s;transform:translateY(-1.5em) scale(.85);opacity:0;filter:sepia(1) saturate(4) hue-rotate(-20deg) brightness(1.6)}
-#play .card.flash{filter:drop-shadow(0 0 .7em rgba(126,240,255,.8))}
-#play .flashlbl{position:absolute;margin-top:-17em;font:700 11px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#7ef0ff}
+/* the Rival's buys and plays are shown big in the middle of the table first (then the played ones move to its side) */
+#field{position:relative}
+#field:has(.flashw){z-index:5}
+#play .flashw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;pointer-events:none}
+html.desk #play .flashw{font-size:min(15.5px,(100dvh / var(--z) - 330px) / 15.6)}
+#play .flashw .card{font-size:1em;margin:0}
+#play .card.flash{filter:drop-shadow(0 0 .9em rgba(126,240,255,.75)) drop-shadow(0 .6em 1em rgba(0,0,0,.8))}
+#play .flashlbl{font:700 12px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:#7ef0ff;text-shadow:0 1px 3px #000}
 #play.mk{font-size:calc(min(9.5px,(100vw - 40px)/56))}
 #play.mk .card,#play.mk .card:first-child{margin:0 .3em}
 #play.mk{min-width:0;padding:0 .4em}
 #play.mk .slot{width:10em;height:15em;margin:0 .3em;border-radius:.8em;border:1px dashed rgba(255,255,255,.12)}
-html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z) - 605px) / 15.6)}
+html.desk #play.mk{font-size:min(13px,(var(--aw) - 190px) / 55)}
 #hand .card.sel{transform:translateY(-1.8em);filter:drop-shadow(0 0 .5em rgba(255,213,114,.9)) drop-shadow(0 .3em .4em rgba(0,0,0,.6));cursor:pointer}
 #hand .card.sel.locked{cursor:default}
 .flyb{position:fixed;z-index:76;pointer-events:none;border-radius:6px;background:url(art/card-back-120.webp) center/cover #2a1708;border:2px solid #d6a548;box-shadow:0 4px 10px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.4,0,.2,1)}
@@ -212,6 +247,7 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 .card.lit .ally{background:var(--accent);border-color:#fff;box-shadow:0 0 .6em var(--accent)}
 .card.lit .ally>svg{color:#000;opacity:1}
 .card.lit .ally .chip b{color:#111;text-shadow:none}
+@keyframes alglow{0%{transform:scale(1)}35%{transform:scale(1.18);box-shadow:0 0 1.4em var(--accent),0 0 .4em #fff}100%{transform:scale(1)}}
 .badge{position:absolute;right:-.3em;top:-.35em;z-index:5;font:800 1em/1 var(--fb);background:#f5b72f;color:#2a1500;border-radius:1em;padding:.25em .45em;box-shadow:0 .1em .3em rgba(0,0,0,.6)}
 .slot{width:10em;height:15em;flex:none;border-radius:.8em;border:.15em dashed rgba(255,255,255,.12)}
 
@@ -294,7 +330,7 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 #coinT{font:900 28px/1.1 var(--fd);color:#f5b72f}
 #coinS{font-size:12px;color:#a8937a;margin-top:8px;line-height:1.4}
 .float{transition:margin-top .25s ease-out;position:fixed;z-index:60;transform:translate(-50%,-50%);font:900 30px/1 var(--fd);pointer-events:none;animation:floatup 1.1s ease-out forwards;text-shadow:0 2px 6px #000}
-.float.dmg{color:#ff6b4a}.float.heal{color:#7bd66a}.float.ally{color:#ffe28a;font-size:22px;animation:floathold 2.6s ease-out forwards}
+.float.dmg{color:#ff6b4a}.float.heal{color:#7bd66a}.float.gain{color:#ffd572;font-size:24px}.float.strike{color:#ff8a5c;font-size:24px}.float.ally{color:#ffe28a;font-size:22px;animation:floathold 1.6s ease-out forwards}
 @keyframes floathold{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}8%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}14%{transform:translate(-50%,-70%) scale(1)}75%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-170%) scale(1)}}
 @keyframes floatup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
 #toast{position:fixed;left:50%;top:36%;transform:translateX(-50%);z-index:70;background:rgba(20,14,10,.92);border:1px solid rgba(245,183,47,.35);color:#f3ead6;font-size:12.5px;padding:7px 14px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
@@ -329,11 +365,22 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 .trules i{font:normal 800 1.15em/1 var(--fd);color:#fff}
 @media (max-width:600px){.tribe .sw{display:none}.trules{margin-top:3px;padding:3px 2px;gap:1px 5px}.trules small{display:none}.trules span{font-size:0}.trules i{font-size:13px}.trules svg{width:13px;height:13px}}
 .howto{opacity:.72;max-width:620px;margin:0 auto}
-.howto .rules{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;font-size:11.5px;margin-bottom:0;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.howto .rules{display:block;font-size:12px;margin:0;padding:8px 12px 9px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.howto .turn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;counter-reset:st;background:none;padding:0}
+.howto .rules .turn>div{position:relative;display:block;padding:0 0 0 30px;line-height:1.3}
+.howto .turn>div::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--fb);background:#f5b72f;color:#2a1500}
+.howto .turn b{display:block;font-size:13.5px;margin-bottom:1px}
+.howto .turn b.i{display:inline;font-size:inherit;margin:0}
+.howto .facts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;background:none;border-radius:0;gap:4px 16px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#bfae95}
+.howto .facts>span{display:inline-flex;align-items:center;gap:5px;padding:0;background:none}
+.howto .facts svg{width:14px;height:14px}
+.optrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin:10px auto 8px}
+.optrow .levels,.optrow .sndrow{margin:0}
+.optrow .levels .lvlinfo{flex-basis:auto;margin-left:4px}
 .howto .rules div{padding:0;background:none;border-radius:0}
 .howto .rules svg{width:16px;height:16px}
 .howto .met{font-size:14px;width:16px;text-align:center;flex:none}
-@media (max-width:520px){.howto .rules{grid-template-columns:1fr}}
+@media (max-width:520px){.howto .turn{grid-template-columns:1fr;gap:5px}}
 
 /* painted frame cards (.fx): positions are % of the frame image (1024x1536) */
 .card.fx{--fxw:10em}
@@ -444,10 +491,31 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 .mtrack .mmark.past i{opacity:.4}
 .mtrack .mmark.now{background:#ff7a3a}
 .mtrack .mmark.now i{color:#ffb070;font-size:10.5px;text-shadow:0 0 6px rgba(255,120,40,.8)}
-.mtrack .mrock{position:absolute;top:-3px;transition:left 2.2s ease-in-out;transform:translateX(-50%);z-index:2;pointer-events:none}
-.mtrack .mrock span{display:block;font-size:17px;line-height:1;transform:scaleX(-1);animation:mdrift 3.2s ease-in-out infinite;filter:drop-shadow(0 0 4px rgba(255,140,60,.7))}
-.mtrack .mrock.live span{animation:mdrift 1.6s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,90,30,.95))}
-@keyframes mdrift{0%,100%{transform:scaleX(-1) translate(3px,0) rotate(0)}50%{transform:scaleX(-1) translate(-5px,-2px) rotate(-6deg)}}
+.mtrack .mrock{position:absolute;top:10px;width:0;height:0;transition:left 2.2s ease-in-out;z-index:2;pointer-events:none;--mh:13px;--mt:66px}
+.mtrack .mrock.near{--mh:15px;--mt:84px}
+.mtrack .mrock.live{--mh:17px;--mt:100px}
+/* a shower, not one rock: two smaller meteors ride behind the lead one */
+.mrock .mm{position:absolute;left:0;top:0;width:0;height:0}
+.mrock .mm.mb{transform:translate(-22px,-6px) scale(.6)}
+.mrock .mm.mc{transform:translate(-36px,5px) scale(.45)}
+.mrock .mm.mb .glow{animation-delay:-1.3s}.mrock .mm.mc .glow{animation-delay:-2.4s}
+/* the meteor: a hot head, a tapered tail behind it, and a soft glow that breathes slowly over the tail */
+.mrock .head,.mfly .head{position:absolute;z-index:3;left:calc(var(--mh) / -2);top:calc(var(--mh) / -2);width:var(--mh);height:var(--mh);border-radius:50%;
+  background:radial-gradient(circle at 62% 42%,#fffbe8 0,#ffe08a 30%,#ff9a3c 62%,#b8400c 100%);box-shadow:0 0 5px 1px rgba(255,160,70,.8),0 0 14px 3px rgba(255,110,30,.35)}
+.mrock .tail,.mfly .tail{position:absolute;z-index:2;right:0;top:calc(var(--mh) * -.34);width:var(--mt);height:calc(var(--mh) * .68);
+  background:linear-gradient(90deg,rgba(255,110,40,0),rgba(255,140,60,.45) 55%,rgba(255,225,160,.95));clip-path:polygon(0 50%,100% 0,100% 100%)}
+.mrock .glow,.mfly .glow{position:absolute;z-index:1;right:-6px;top:calc(var(--mh) * -1);width:calc(var(--mt) * .9);height:calc(var(--mh) * 2);transform-origin:100% 50%;
+  background:radial-gradient(ellipse at 90% 50%,rgba(255,180,90,.6),rgba(255,110,40,.2) 45%,transparent 72%);filter:blur(3px);animation:mglow 3.6s ease-in-out infinite}
+@keyframes mglow{0%,100%{opacity:.45;transform:scaleX(.94)}50%{opacity:.95;transform:scaleX(1.05)}}
+.mtrack .mrock.near .head{box-shadow:0 0 6px 2px rgba(255,160,70,.9),0 0 18px 5px rgba(255,110,30,.45)}
+.mtrack .mrock.live .head{background:radial-gradient(circle at 62% 42%,#fff4dc 0,#ffc070 28%,#ff6a2a 60%,#9c2a08 100%);box-shadow:0 0 8px 3px rgba(255,120,50,.95),0 0 24px 7px rgba(255,70,20,.5)}
+.mtrack .mrock.live .glow{animation-duration:2.2s;background:radial-gradient(ellipse at 90% 50%,rgba(255,140,70,.7),rgba(255,70,30,.25) 45%,transparent 72%)}
+/* impact: the meteor streaks from the track into whoever it hits */
+.mfly{position:fixed;z-index:62;width:0;height:0;pointer-events:none;--mh:18px;--mt:120px;transition:transform calc(.45s * var(--pace,1)) cubic-bezier(.5,0,.9,.6)}
+.mfly .glow{animation:none;opacity:.9}
+.mfly.boom .head{transition:transform .35s ease-out,opacity .35s ease-out;transform:scale(3.2);opacity:0}
+.mfly.boom .tail,.mfly.boom .glow{transition:opacity .25s;opacity:0}
+.meteor.near{color:#ffb070}
 .mtrack .mnote{display:none;position:absolute;left:3%;top:20px;font:700 9.5px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:#8a7560}
 .mtrack.live .mnote{color:#ff9a5a}
 
@@ -460,22 +528,80 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 .passS .psig{display:inline-block;width:26px;height:26px;vertical-align:-7px;margin-right:6px}.passS .psig svg{width:100%;height:100%}
 .passbox .btn{width:100%}
 #picks .tribe.taken{outline:3px solid #f5b72f;outline-offset:3px}
+
+/* ---------- pacing: ui.js sets --pace (default 1.7, ?pace=N to try others); every turn animation stretches by it ---------- */
+:root{--pace:1.3}
+.bar.hit{animation-duration:calc(.45s * var(--pace))}
+.hpbar i{transition-duration:calc(.5s * var(--pace))}
+.phase{transition-duration:calc(.35s * var(--pace))}
+.pool.pop,.pile.pop,.phase.pop,.bowl.pop .dish{animation-duration:calc(.35s * var(--pace))}
+.card.enter{animation-duration:calc(.35s * var(--pace))}
+.card.deal{animation-duration:calc(.45s * var(--pace))}
+.ghostout .card.dealout,.ghostout .slot.dealout{animation-duration:calc(.45s * var(--pace))}
+.fly{transition-duration:calc(.7s * var(--pace))}
+.fly.burnup{transition-duration:calc(.7s * var(--pace))}
+.fly.burning{animation-duration:calc(1s * var(--pace))}
+.flyb{transition-duration:calc(.5s * var(--pace))}
+#deckPile.nudge .stk{animation-duration:calc(.22s * var(--pace))}
+.float{animation-duration:calc(1.1s * var(--pace))}
+.float.ally{animation-duration:calc(1.6s * var(--pace))}
+.card.alglow .ally{animation:alglow calc(.8s * var(--pace)) ease-out}
+.bowl .gem.drop{animation-duration:calc(.45s * var(--pace))}
+#banner.show{animation-duration:calc(1.1s * var(--pace))}
+#toast{transition-duration:calc(.25s * var(--pace))}
+
+/* ---------- tutorial: a ring around the thing to look at (the rest dims), and a tablet that says what to do ---------- */
+#tutRing{position:fixed;z-index:57;display:none;pointer-events:none;border-radius:10px;border:2px solid #ffd572;box-shadow:0 0 0 9999px rgba(8,5,3,.45),0 0 18px rgba(255,213,114,.6);transition:left .3s,top .3s,width .3s,height .3s}
+#tutRing.nodim{box-shadow:0 0 18px rgba(255,213,114,.6)}
+#tutRing.show{display:block}
+#tut{position:fixed;z-index:66;display:none;width:calc(330px * var(--z,1));max-width:92vw;padding:calc(12px * var(--z,1)) calc(14px * var(--z,1)) calc(10px * var(--z,1));border-radius:6px;
+  background:linear-gradient(180deg,#e0cda6,#c2aa7f);color:#2a1d10;border:2px solid #120d08;box-shadow:0 4px 0 #120d08,0 14px 34px rgba(0,0,0,.7);font:500 calc(14px * var(--z,1))/1.4 var(--fb)}
+#tut.show{display:block}
+#tut h4{font:italic 900 1.6em/1 var(--fc);color:#2a1d10;margin-bottom:.3em;letter-spacing:.01em}
+#tut b{color:#7a1f0e;font-weight:800}
+#tut .tutb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:.7em}
+#tut .tutskip{background:none;border:0;padding:0;color:rgba(42,29,16,.6);font:600 .85em var(--fb);text-decoration:underline;cursor:pointer}
+#tut .tutnext{flex:none;height:auto;padding:.35em 1em;font-size:1.05em}
+#tut .tutwait{font:italic 800 .95em var(--fc);color:#7a1f0e;letter-spacing:.02em}
+#tut::after{content:"";position:absolute;left:calc(var(--ax,50%) - 8px);width:14px;height:14px;background:inherit;border:2px solid #120d08;transform:rotate(45deg);display:none}
+#tut.below::after{display:block;top:-9px;border-right:0;border-bottom:0;background:#e0cda6}
+#tut.above::after{display:block;bottom:-9px;border-left:0;border-top:0;background:#c2aa7f}
+.lvl.tutb{border-color:#f5b72f!important}
+.lvl.tutb.fresh{animation:tutglow 1.8s ease-in-out infinite}
+@keyframes tutglow{50%{box-shadow:0 0 0 2px rgba(245,183,47,.5),0 0 14px rgba(245,183,47,.6)}}
 </style>
+<script>
+/* Carved stone look is the default. Use ?theme=classic|gritty|sketch to preview others, or ?theme=off for the base stylesheet. */
+(function () {
+  var m = /[?&]theme=([a-z]+)/.exec(location.search);
+  var theme = m ? m[1] : 'carved';
+  if (theme === 'off' || theme === 'none') return;
+  document.documentElement.classList.add('theme-' + theme);
+  document.write('<link rel="stylesheet" href="themes/' + theme + '.css">');
+  document.addEventListener('DOMContentLoaded', function () { // hand-inked wobble used on panel borders
+    var d = document.createElement('div');
+    d.innerHTML = '<svg width="0" height="0" style="position:absolute"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>';
+    document.body.appendChild(d.firstChild);
+  });
+})();
+</script>
 </head>
 <body>
 <div id="app">
-  <header id="opp" class="bar"></header>
-  <div id="oppRow"><div class="pile" id="oppDeck" data-act="piles" data-who="1"></div><section id="oppPlay" data-ctx="opp"></section><div class="pile" id="oppDisc" data-act="piles" data-who="1"></div></div>
+  <div class="side" id="oppSide">
+    <header id="opp" class="bar"></header>
+    <div id="oppRow"><div class="pile" id="oppDeck" data-act="piles" data-who="1"></div><section id="oppPlay" data-ctx="opp"></section><div class="pile" id="oppDisc" data-act="piles" data-who="1"></div></div>
+  </div>
   <section id="field">
     <div class="lbl"><b id="fieldLbl" style="font-weight:700"></b><div class="mtrack" id="mtrack"></div><span class="meteor" id="meteor"></span><span class="snd" id="sndGame"></span></div>
     <div class="bowlw" id="bowlW"></div>
     <div class="playrow" id="play" data-ctx="play"></div>
-    <div class="pools" id="pools"></div>
+    <div class="pools" id="pools"><button class="phase ph-wait" id="poolF" disabled></button></div>
   </section>
-  <section id="me" class="bar"></section>
-  <div id="coach"><div class="steps"><span id="st1">① Buy</span><span id="st2">② Action</span><span id="st3">③ Attack</span></div><div id="coachT"></div></div>
-  <div id="handRow"><div class="pile" id="deckPile" data-act="piles" data-who="0"></div><section id="hand" data-ctx="hand"></section><div class="pile" id="discPile" data-ctx="pile" data-act="piles" data-who="0"></div></div>
-  <footer><button class="btn ghost" id="endTurn" disabled>End Turn</button></footer>
+  <div class="side" id="meSide">
+    <header id="me" class="bar"></header>
+    <div id="handRow"><div class="pile" id="deckPile" data-act="piles" data-who="0"></div><section id="hand" data-ctx="hand"></section><div class="pile" id="discPile" data-ctx="pile" data-act="piles" data-who="0"></div></div>
+  </div>
 </div>
 
 <div class="ov-wrap show" id="start"><div class="panel">
@@ -484,9 +610,8 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
   <div class="levels" id="modes"></div>
   <div class="choose" id="chooseT">Choose your tribe</div>
   <div class="tribes" id="picks"></div>
-  <div class="levels" id="levels"></div>
-  <div class="sndrow"><small>Sound</small><span class="snd"></span></div>
-  <div class="howto"><div class="lbl" style="justify-content:center">How to play</div><div class="rules" id="rules"></div></div>
+  <div class="optrow"><div class="levels" id="levels"></div><div class="sndrow"><small>Sound</small><span class="snd"></span></div></div>
+  <div class="howto"><div class="rules" id="rules"></div></div>
 </div></div>
 
 <div class="ov-wrap" id="coin"><div class="coinbox">
@@ -514,6 +639,8 @@ html.desk #play.mk{font-size:min(13px,(var(--aw) - 170px) / 55,(100dvh / var(--z
 </div></div>
 <div id="toast"></div>
 <div id="tip"></div>
+<div id="tutRing"></div>
+<div id="tut"></div>
 
 <script src="engine.js"></script>
 <script src="audio.js"></script>

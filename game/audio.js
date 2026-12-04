@@ -151,7 +151,7 @@
       case 'unplay': sfx('take'); break;
       case 'draw': sfx('draw'); break;
       case 'buy': sfx('buy'); break;
-      case 'gather': case 'gems': for (var i = 0; i < Math.min(e.n || 0, 5); i++) sfx('gem', i, i * 70); break;
+      case 'amber': case 'gather': case 'gems': for (var i = 0; i < Math.min(e.n || 0, 5); i++) sfx('gem', i, i * 70); break;
       case 'damage': if (e.src === 'meteor') sfx('meteor'); else sfx('hit', e.n >= 8); break;
       case 'heal': if (e.n > 0) sfx('heal'); break;
       case 'ally': sfx('ally'); break;

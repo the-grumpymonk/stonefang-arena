@@ -133,3 +133,23 @@ Newest first. If something here conflicts with a chat in Claude, ChatGPT or Grok
 - Coin: Ric wanted a real "head", so heads is a triceratops skull and tails an ankylosaurus tail club, with a longer toss.
 - Future tribes to design later: Anunnaki (frequency-wielding, god-like, Egyptian/Babylonian/Assyrian look) and Reptilians (underground, deceptive, at war with the Anunnaki over Earth).
 
+## 2026-12-02: Carved look, phase button, no coach (Balance v2.5)
+
+- Ric picked the **Carved** direction (`?theme=carved`): every panel wears a card frame's own stone rim; your side your tribe's stone, the Rival's theirs. Gritty v2 was rejected as not cohesive.
+- The bottom End Turn button is gone. The Strike badge became the **phase button**: it names the phase you're in (**Buy**, **Prepare**, **Attack**) with what to expect under it (Amber to spend, buffs, Strike) and what pressing it does. It goes green, yellow, red as the turn moves on, and grey on the Rival's turn. The middle phase is "Prepare" (Ric preferred it to "Act"); the card type is still "Action".
+- The coach bar is gone. Its jobs moved to the button, hover tips, toasts and a slower Rival turn: each card the Rival buys or plays is shown big in the middle first, then moves to its side; "Your Turn" says what the Rival did to you.
+- Each side of the table is one panel (name line on top, cards under it). On your turn the Rival's side folds to its name line, with its pile counts in it.
+- **Going second gets +1 Bonus Amber**, shown at the coin flip. In sims the first player won 57.9% before, 49.8% after. A free cost-1 card was the other idea; it overshot (44.8%) and Emberkin and Chrononauts have only one cost-1 card each.
+- Tall windows (like a 922x910 browser) put the bowl and button under the cards, so the market gets the full width.
+- Ric found the animations too fast all around. Every animation and pause now runs through one pacing number (`PACE` in ui.js, `--pace` in CSS), set to 1.7x the old speed; `?pace=N` tries others. A Rival turn now takes about 15-20 seconds.
+- Effects no longer land all at once. Each card's effects take turns on one timeline (card, then each gain, heal or buff, about a second apart), and the numbers in the bars, bowl and button change only when their pop-up shows.
+- The **meteor is now a meteor shower** (Ric: one meteor can't hit more than once). On the track it's a lead meteor with two smaller ones behind it, each with a tapered tail and a slow glow, with no wobble. It grows and warms up 2 rounds before it arrives. When it hits, a few meteors streak from the track into whoever it hits.
+- **Tutorial** button on the start screen; it glows until you've finished it once (`localStorage stonefang.tutDone`). It starts a guided game as the Thunderclaw against an Easy Emberkin Rival. You go first, and the market is set to Raptor Pack, Pteranodon, Triceratops and Compy Swarm. Tips with a highlight ring walk through two turns: buy Raptor Pack, attack, Ally bonus, the Rival's turn, then buy and play Pteranodon to Sharpen. Turn 3 covers burning and the meteor shower, then the game is yours. Skip any time.
+- **Pacing pass 2 (2026-12-03).** Ric found the effects too long and too many, and they kept popping after the turn ended. Changes:
+  - Each card now gets one pop-up per kind: all of its Strike (Sharpen and Ally included) as one "+3 Strike", then Amber, HP and buffs.
+  - Ally bonuses no longer float as text. Instead, the Ally line on the card lights up.
+  - Gaps are about half as long, and a backed-up timeline runs at double speed.
+  - Pressing the phase button, or ending the turn, drops any pop-ups still waiting and shows the real numbers.
+  - The default pace went from 1.7 to 1.3.
+  - A Rival turn now takes about 13-20 seconds.
+  - A settings screen was considered and skipped for now. Only 3 settings exist, and a text-size option can't enlarge card faces without breaking them.

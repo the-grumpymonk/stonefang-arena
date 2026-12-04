@@ -1,0 +1,158 @@
+/* Style preview: DARK GRAPHIC NOVEL (Hellboy / Sin City). index.html?theme=gritty
+   Idea: the game is a printed comic page lying on a dark table. Off-white paper gutters; every area is a solid
+   ink-black or flat-colored panel cut out of the page (no outlines needed), some with angled cuts.
+   Flat color planes only; red is the one hot color (damage, Strike, Attack); amber stays amber (a game resource).
+   Type: Anton = masthead, numbers, sound effects. Patrick Hand SC = hand lettering (captions, names, speech).
+   One bold moment: the diagonal black splash band behind phase banners and the red KRAK hit bursts.
+   Fonts load from Google Fonts for the preview; bundle them if this direction is chosen. */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Patrick+Hand+SC&display=swap');
+
+:root{
+  --ink:#000; --paper:#ebe7dc; --table:#2b2824;
+  --rust:#5e2015; --rustL:#7a2c1c; --slate:#1f2c33; --ochre:#e6d29a;
+  --red:#cf2e1c; --amber:#e9a93a; --bone:#efe7d4; --dim:#8f877a;
+  --fd:'Anton',Impact,'Arial Narrow',sans-serif;
+  --fb:'Patrick Hand SC','Patrick Hand','Comic Neue',sans-serif;
+}
+/* cards keep their own printed type */
+.card,.tribe{--fc:'Barlow Condensed','Arial Narrow',sans-serif;--fb:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--fd:Cinzel,'Trajan Pro','Cormorant SC',Georgia,serif}
+
+/* ---------- the page on the table ---------- */
+html,body{background:var(--table)!important}
+#app{background:var(--paper)!important;gap:7px!important;padding:10px 12px 12px!important;box-shadow:0 0 0 1px #000,0 24px 60px rgba(0,0,0,.6)}
+html.desk #app{padding:12px 14px 14px!important}
+
+/* panels: solid fills cut from the page, no borders */
+.bar,#oppRow,#field,#handRow,#coach{border:none!important;border-radius:0!important;box-shadow:none!important;background-image:none}
+.bar{background:var(--ink)!important;padding:8px 14px!important}
+#oppRow{background:var(--slate)!important;clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 9px));padding:6px 8px 12px}
+#field{background:linear-gradient(115deg,transparent 58%,rgba(0,0,0,.42) 58.2%),var(--rust)!important;
+  clip-path:polygon(0 9px,100% 0,100% calc(100% - 9px),0 100%);padding:14px 8px 14px!important}
+/* halftone dots only as shading, fading into the shadow side */
+#field::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(0,0,0,.6) 1.5px,transparent 2.1px) 0 0/7px 7px;
+  -webkit-mask:linear-gradient(115deg,transparent 30%,#000 62%);mask:linear-gradient(115deg,transparent 30%,#000 62%)}
+#oppPlay{background:transparent!important;border:none!important;box-shadow:none!important}
+#field{position:relative}
+#handRow{background:var(--ink)!important;padding:8px 8px 6px}
+.bar.active{box-shadow:inset 0 -4px 0 var(--red)!important}
+
+/* ---------- lettering ---------- */
+.lbl,.lbl b,#fieldLbl{font:400 15px/1 var(--fb)!important;letter-spacing:.04em!important;text-transform:none!important;color:var(--bone)!important}
+.meteor{font:400 14px/1 var(--fb)!important;color:var(--bone)!important}
+.meteor.live{color:var(--amber)!important}
+.bar .who b{font:400 26px/1 var(--fd)!important;letter-spacing:.02em;color:var(--bone)!important;text-transform:uppercase}
+.bar .who small{font:400 14px/1.1 var(--fb)!important;color:var(--dim)!important}
+.bar .bsig{border:2px solid var(--bone);background:transparent!important}
+.gemct b,.bar .hp b,.bar b{font-family:var(--fd)!important;font-weight:400!important}
+.hpbar{height:10px!important;border-radius:0!important;background:#2a2623!important;border:none!important;box-shadow:none!important}
+.hpbar i{border-radius:0!important;background:var(--red)!important;box-shadow:none!important}
+.pile .ct{font:400 18px/1 var(--fd)!important;color:var(--bone)!important}
+.pile .ct small{font:400 13px/1.1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--dim)!important}
+.pile .none{border:2px dashed #3a3632!important;border-radius:2px!important}
+#oppPlay .empty,#play .empty,#hand .wait{font:400 16px/1.2 var(--fb)!important;font-style:normal!important;color:rgba(239,231,212,.45)!important}
+
+/* ---------- the coach = a Hellboy-style caption box, overlapping the hand panel ---------- */
+#coach{background:var(--ochre)!important;color:#000!important;padding:7px 14px 8px!important;margin:-3px 18px -12px 26px;z-index:4;position:relative;box-shadow:3px 3px 0 #000!important;text-align:left!important}
+#coachT{font:400 17px/1.3 var(--fb)!important;color:#000!important}
+#coachT b{color:#8e1d10!important;font-weight:400}
+#coach .steps{justify-content:flex-start!important;gap:4px!important;margin-bottom:3px!important}
+#coach .steps span{font:400 14px/1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;padding:3px 8px!important;border:none!important;border-radius:0!important;background:transparent!important;color:rgba(0,0,0,.4)!important;text-decoration:none!important}
+#coach .steps span.on{background:#000!important;color:var(--ochre)!important}
+#coach .steps span.done{color:rgba(0,0,0,.35)!important}
+
+/* ---------- Strike + bowl ---------- */
+#poolF{background:var(--red)!important;border:none!important;border-radius:0!important;box-shadow:4px 4px 0 #000!important;padding:6px 16px 6px 10px!important;clip-path:polygon(0 6%,100% 0,96% 100%,3% 94%)}
+#poolF b{font:400 30px/1 var(--fd)!important;color:#000!important}
+#poolF small{font:400 15px/1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;color:#000!important}
+#poolF svg{filter:none}
+.buffs{font:400 13px/1 var(--fb)!important;color:#000!important}
+.bowl .dish{border:none!important;background:radial-gradient(ellipse at 50% 30%,#3b2a1c,#120c07 75%)!important;box-shadow:0 0 0 3px #000,4px 6px 0 #000!important}
+.bowl .bct{color:var(--bone)!important;font-family:var(--fb)!important}
+.bowl .bct b{font:400 24px/1 var(--fd)!important;color:var(--amber)!important}
+.bowl .bct small{font:400 13px/1.1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--bone)!important}
+.bowl .flame{border-radius:0!important;background:#000!important;border:2px solid var(--amber)!important}
+.bowl .flame small{font:400 13px/1 var(--fb)!important;color:var(--amber)!important}
+.slot.pslot{border:2px dashed rgba(239,231,212,.22)!important;border-radius:2px!important;background:transparent!important}
+.mtrack .mline{background:repeating-linear-gradient(90deg,rgba(239,231,212,.35) 0 6px,transparent 6px 11px)!important}
+.mtrack .mmark i{font:400 11px/1 var(--fd)!important;color:rgba(239,231,212,.6)!important}
+.mtrack .mmark.now i{color:var(--amber)!important}
+
+/* ---------- buttons ---------- */
+.btn{font:400 26px/1 var(--fd)!important;letter-spacing:.03em;text-transform:uppercase;border:none!important;border-radius:0!important;box-shadow:4px 4px 0 #000!important;background:var(--bone)!important;color:#000!important;text-shadow:none!important}
+.btn.red{background:var(--red)!important;color:#000!important;clip-path:polygon(0 0,100% 4px,99.4% 100%,.4% calc(100% - 3px))}
+.btn.ghost{background:#3a3632!important;color:#7d766b!important;box-shadow:none!important}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000!important}
+.btn.pulse{animation:none!important;box-shadow:4px 4px 0 #000,0 0 0 3px var(--amber)!important}
+
+/* ---------- banner: a diagonal black splash band across the screen ---------- */
+#banner{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:18px 70px 20px!important;overflow:visible}
+#banner::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;top:6px;bottom:6px;background:#000;transform:skewY(-4deg);box-shadow:0 -6px 0 var(--red),0 6px 0 var(--paper)}
+#banner b{font:400 72px/1 var(--fd)!important;color:var(--bone)!important;letter-spacing:.02em;text-transform:uppercase;transform:skewX(-8deg);text-shadow:5px 5px 0 var(--red)!important}
+#banner small{font:400 20px/1 var(--fb)!important;color:var(--ochre)!important;letter-spacing:.02em!important;text-transform:none!important;margin-top:6px!important}
+
+/* ---------- SFX ---------- */
+.float{font-family:var(--fd)!important;font-weight:400!important;text-shadow:3px 3px 0 #000!important}
+.float.dmg{color:#000!important;font-size:42px!important;padding:16px 24px;text-shadow:none!important}
+.float.dmg::before{content:"";position:absolute;inset:-6px -12px;z-index:-1;background:var(--red);clip-path:polygon(50% 0,59% 27%,88% 8%,74% 40%,100% 52%,72% 62%,86% 96%,56% 76%,42% 100%,35% 72%,6% 88%,22% 58%,0 40%,27% 33%,13% 5%,41% 23%);filter:drop-shadow(3px 3px 0 #000)}
+.float.dmg::after{content:"KRAK";position:absolute;left:50%;top:-22px;transform:translateX(-50%) rotate(-9deg) skewX(-10deg);font-size:.56em;color:var(--bone);text-shadow:2px 2px 0 #000}
+.float.heal{color:var(--bone)!important;text-shadow:3px 3px 0 #2f6b2a!important}
+.float.ally{font:400 30px/1 var(--fd)!important;color:var(--amber)!important;text-transform:uppercase;transform-origin:center}
+
+/* ---------- toast = speech balloon ---------- */
+#toast{font:400 17px/1.25 var(--fb)!important;background:#fff!important;color:#000!important;border:2.5px solid #000!important;border-radius:50%/45%!important;padding:12px 26px!important;box-shadow:none!important}
+#toast::after{content:"";position:absolute;left:34%;bottom:-14px;width:18px;height:16px;background:#fff;border-right:2.5px solid #000;transform:skewX(-30deg);clip-path:polygon(0 0,100% 0,100% 100%)}
+
+/* ---------- overlays: the comic cover / panels ---------- */
+.ov-wrap{background:rgba(20,18,16,.88)!important;backdrop-filter:none!important}
+.ov-wrap .panel,.coinbox,.passbox{background:var(--ink)!important;border:none!important;border-radius:0!important;box-shadow:0 0 0 10px var(--paper),14px 14px 0 10px rgba(0,0,0,.5)!important;color:var(--bone)!important}
+.ov-wrap .panel{overflow-x:hidden!important}
+#start .panel{position:relative;padding-top:26px!important}
+/* masthead */
+#start .title{font:400 clamp(40px,6vw,70px)/.9 var(--fd)!important;letter-spacing:-.005em;text-transform:uppercase;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--bone)!important;filter:none!important;text-shadow:6px 6px 0 var(--red)!important;transform:skewX(-6deg)}
+#start .sub{font:400 22px/1 var(--fb)!important;letter-spacing:.04em!important;text-transform:none!important;color:var(--ochre)!important;margin:10px 0 0!important}
+#start .panel::before{content:"No. 1";position:absolute;top:14px;left:16px;font:400 15px/1 var(--fb);color:#000;background:var(--ochre);padding:6px 8px;transform:rotate(-4deg)}
+#start .choose{font:400 22px/1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--bone)!important;margin:12px 0 10px!important}
+.levels small,.sndrow small{font:400 15px/1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--dim)!important}
+.levels .lvl{font:400 16px/1 var(--fb)!important;letter-spacing:.02em;padding:7px 14px!important;border:none!important;border-radius:0!important;background:#1c1a18!important;color:var(--bone)!important;box-shadow:none!important}
+.levels .lvl.on{background:var(--bone)!important;color:#000!important}
+.levels .lvlinfo{font:400 15px/1 var(--fb)!important;color:var(--dim)!important}
+.sndb{border-radius:0!important;border:none!important;background:#1c1a18!important;color:var(--bone)!important}
+.sndb.off{color:#5c564d!important}
+.howto{opacity:1!important}
+.howto .lbl{color:var(--dim)!important}
+.howto .rules{background:var(--ochre)!important;color:#000!important;border:none!important;border-radius:0!important;box-shadow:4px 4px 0 var(--red)!important;font:400 15.5px/1.3 var(--fb)!important}
+.howto .rules span{color:#000!important}
+.howto .rules b{font-weight:400;color:#8e1d10!important}
+.howto .rules svg{filter:none}
+#picks .tribe{filter:drop-shadow(5px 5px 0 #000)}
+#picks .tribe.taken{outline:4px solid var(--red)!important;outline-offset:2px}
+#coinT,.passT,.endt{font:400 40px/1 var(--fd)!important;letter-spacing:.01em!important;text-transform:uppercase;color:var(--bone)!important;text-shadow:4px 4px 0 var(--red)!important;transform:skewX(-6deg)}
+#coinS,.passS,.stats{font:400 17px/1.3 var(--fb)!important;color:var(--ochre)!important}
+.sheetbtns .btn,.passbox .btn{font-size:22px!important}
+
+@media (max-width:600px){
+  #banner b{font-size:48px!important}
+  #coach{margin:-2px 8px -10px 12px}
+}
+@media (prefers-reduced-motion:reduce){#banner b{transform:none}}
+
+#play .flashlbl{font:400 18px/1 var(--fb)!important;color:var(--ochre)!important;letter-spacing:.02em!important;text-transform:none!important}
+
+/* short windows: give the middle play area room first */
+@media (max-height:820px){
+  #app,html.desk #app{gap:4px!important;padding:6px 10px 8px!important}
+  .bar{padding:4px 12px!important}
+  .bar .who b{font-size:20px!important}
+  .bar .who small{font-size:12px!important}
+  .bar .bsig{transform:scale(.8)}
+  #oppRow{padding:2px 6px 8px}
+  html.desk #oppPlay{font-size:6.4px;min-height:calc(6.4px*15.6)}
+  #oppRow .pile{font-size:7px}
+  #field{padding:10px 6px!important}
+  #coach{padding:4px 12px 5px!important;margin:-2px 18px -8px 26px}
+  #coachT{font-size:15px!important;line-height:1.2!important}
+  #coach .steps span{padding:2px 7px!important;font-size:13px!important}
+  #handRow{padding:6px 6px 4px}
+  .btn{font-size:20px!important}
+}

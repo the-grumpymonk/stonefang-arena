@@ -1,0 +1,245 @@
+/* Style preview: CARVED & INKED. index.html?theme=carved
+   The board is cut from the same stone as the cards: every panel wears a card frame's own rim (border-image of
+   art/frame-*-nocost.webp). Your side wears your tribe's stone, the Rival's side theirs, the shared field the
+   sandstone of the card back. Insides are dark recessed wells, like a card's art window.
+   Type: Barlow Condensed Black Italic with an ink outline = the card-name voice (already bundled, works offline).
+   Body copy stays plain for reading. Bold moment: the phase banner as a carved nameplate over an ink splash. */
+:root{
+  --well:#1b1713; --well2:#26201a; --sand:#cdb790; --sand2:#a8916b; --inkd:#120d08; --bone:#f3ead6;
+  --amber:#f5b72f; --blood:#c23a22;
+  --fd:'Barlow Condensed','Arial Narrow',sans-serif;
+  --rimN:url(../art/frame-neutral-nocost.webp); --rimD:url(../art/frame-thunderclaw-nocost.webp);
+  --rimE:url(../art/frame-emberkin-nocost.webp); --rimC:url(../art/frame-chrononauts-nocost.webp);
+}
+/* each side's stone + tint */
+html[data-me=dino]{--rimMe:var(--rimD);--tintMe:#28321f;--hiMe:#c9e56a}
+html[data-me=ember]{--rimMe:var(--rimE);--tintMe:#4a1a0d;--hiMe:#ffb347}
+html[data-me=chrono]{--rimMe:var(--rimC);--tintMe:#251a40;--hiMe:#7ef0ff}
+html[data-opp=dino]{--rimOpp:var(--rimD);--tintOpp:#28321f;--hiOpp:#c9e56a}
+html[data-opp=ember]{--rimOpp:var(--rimE);--tintOpp:#4a1a0d;--hiOpp:#ffb347}
+html[data-opp=chrono]{--rimOpp:var(--rimC);--tintOpp:#251a40;--hiOpp:#7ef0ff}
+html{--rimMe:var(--rimN);--rimOpp:var(--rimN);--tintMe:#2a241c;--tintOpp:#2a241c;--hiMe:var(--amber);--hiOpp:var(--amber)}
+
+html,body{background:radial-gradient(ellipse at 50% 30%,#221a12,#0b0806 70%)!important}
+
+/* ---------- stone panels: one per side of the table (name line + cards), the shared field between ---------- */
+.side,#field{border-style:solid!important;border-radius:0!important;box-shadow:0 .4em .9em rgba(0,0,0,.55)!important;background-clip:padding-box!important;
+  border-image-slice:40!important;border-image-repeat:round!important;border-width:9px!important}
+.side{position:relative;z-index:2}#field{position:relative;z-index:1}
+#oppSide{border-image-source:var(--rimOpp)!important;background:radial-gradient(ellipse at 50% 0,var(--tintOpp),transparent 75%),var(--well)!important}
+#meSide{border-image-source:var(--rimMe)!important;background:radial-gradient(ellipse at 50% 110%,var(--tintMe),transparent 70%),var(--well)!important}
+/* the name line is a tinted strip across the top of its panel, ruled off in ink */
+.side>.bar{border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:2px solid var(--inkd)!important}
+#opp{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.3)),var(--tintOpp)!important}
+#me{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.3)),var(--tintMe)!important}
+#oppSide.folded>.bar{border-bottom:0!important}
+#oppRow,#handRow{background:none!important;border:0!important}
+.bar .pct{font:italic 700 15px/1 var(--fd)!important;letter-spacing:.02em;color:rgba(205,183,144,.75)!important;gap:14px!important}
+.bar .pct b{color:var(--bone)!important;font-size:16px!important}
+.bar .pct span:hover{color:var(--amber)!important}
+#field{border-image-source:var(--rimN)!important;background:
+  radial-gradient(ellipse at 50% 50%,rgba(27,23,19,.72),rgba(14,11,8,.94) 80%),
+  url(../art/card-back.webp) center/min(70%,520px) no-repeat,var(--well2)!important;
+  box-shadow:inset 0 0 2.5em rgba(0,0,0,.8),0 .4em .9em rgba(0,0,0,.55)!important}
+#oppPlay,#play{background:transparent!important;border:none!important;box-shadow:none!important}
+/* turn marker: the active side glows, its name lights up in its tribe color */
+#oppSide.active{box-shadow:0 0 0 1px var(--inkd),0 0 1.1em color-mix(in srgb,var(--hiOpp) 45%,transparent),0 .4em .9em rgba(0,0,0,.55)!important}
+#meSide.active{box-shadow:0 0 0 1px var(--inkd),0 0 1.1em color-mix(in srgb,var(--hiMe) 45%,transparent),0 .4em .9em rgba(0,0,0,.55)!important}
+#me.active .who b{color:var(--hiMe)!important}
+#opp.active .who b{color:var(--hiOpp)!important}
+
+/* ---------- lettering: the card-name voice ---------- */
+.bar .who b,#start .title,#banner b,.btn,.phase .pv,.phase .pe b,.bowl .bct b,.pile .ct,#coinT,.passT,.endt,#start .choose,.float{
+  font-family:var(--fd)!important;font-style:italic!important;font-weight:900!important;-webkit-text-stroke:.06em var(--inkd);paint-order:stroke fill}
+.bar .who b{font-size:23px!important;letter-spacing:.01em;color:var(--bone)!important;text-shadow:0 .08em .1em rgba(0,0,0,.8)}
+.bar .who small{font:italic 700 13px/1.1 var(--fd)!important;letter-spacing:.03em;color:rgba(243,234,214,.62)!important}
+.bar b{font-family:var(--fd)!important;font-style:italic;font-weight:900!important}
+.hpbar{height:11px!important;border-radius:3px!important;background:#0c0907!important;border:1.5px solid var(--inkd)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)!important}
+.hpbar i{border-radius:2px!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.lbl,.lbl b,#fieldLbl,.meteor{font-family:var(--fd)!important;font-style:italic!important;font-weight:700!important;font-size:15px!important;letter-spacing:.03em!important;text-transform:none!important;color:var(--sand)!important}
+.meteor.live{color:var(--amber)!important}
+.pile .ct{font-size:19px!important;color:var(--bone)!important}
+.pile .ct small{font:italic 700 12px/1.1 var(--fd)!important;-webkit-text-stroke:0;letter-spacing:.04em!important;text-transform:none!important;color:rgba(205,183,144,.65)!important}
+.pile .none{border:2px dashed rgba(205,183,144,.2)!important;border-radius:.55em!important}
+#oppPlay .empty,#play .empty,#hand .wait{font:italic 700 16px/1.2 var(--fd)!important;color:rgba(205,183,144,.4)!important}
+.mtrack .mmark i{font:italic 900 12px/1 var(--fd)!important;color:rgba(205,183,144,.7)!important}
+.mtrack .mmark.now i{color:var(--amber)!important}
+
+/* ---------- buttons: carved bars like the card name plate ---------- */
+.btn{font-size:24px!important;letter-spacing:.01em;text-transform:none;border-radius:6px!important;border:2px solid var(--inkd)!important;color:var(--bone)!important;text-shadow:none!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.28)),var(--sand2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.3),0 3px 0 var(--inkd),0 6px 12px rgba(0,0,0,.5)!important}
+.btn.red{background:linear-gradient(180deg,rgba(255,200,120,.25),rgba(0,0,0,.3)),#a8321b!important}
+.btn.ghost{background:#2b251f!important;color:#6f655a!important;-webkit-text-stroke:0;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)!important}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 var(--inkd)!important}
+.btn.pulse{animation:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--inkd),0 0 0 2px var(--amber),0 0 16px rgba(245,183,47,.55)!important}
+
+/* ---------- the phase button: a stone tablet painted in the phase's color (green Buy, ochre Prepare, red Attack) ---------- */
+.phase{width:132px;min-height:108px;border-style:solid;border-width:7px;border-image:var(--rimN) 40 round;border-radius:0;background-clip:padding-box;gap:3px;padding:6px 6px 7px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.28),0 .4em .9em rgba(0,0,0,.6)}
+.phase.ph-buy{--pc:linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.32)),#3f7f2a}
+.phase.ph-action{--pc:linear-gradient(180deg,rgba(255,255,255,.28),rgba(0,0,0,.22)),#d6a01c;--ink:#2a1800}
+.phase.ph-attack{--pc:linear-gradient(180deg,rgba(255,200,120,.25),rgba(0,0,0,.32)),#a8321b}
+.phase.ph-wait{--pc:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.3)),#2b251f;--ink:rgba(205,183,144,.6)}
+.phase:active:not([disabled]){box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 .2em .4em rgba(0,0,0,.6)}
+.phase .pv{font-size:31px;line-height:.95;text-transform:none;letter-spacing:.005em;color:var(--bone);text-shadow:0 .06em 0 var(--inkd)}
+.phase.ph-wait .pv{font-size:24px;color:rgba(243,234,214,.55);-webkit-text-stroke:.05em var(--inkd)}
+.phase .pe{font:italic 700 14px/1.1 var(--fd);letter-spacing:.02em}
+.phase .pe b{font-size:25px;color:var(--bone);margin-right:1px}
+.phase .pe .bf{font-size:13px}
+.phase .pn{font:italic 800 13px/1 var(--fd);letter-spacing:.02em;text-transform:none;opacity:.9}
+.phase .pips{gap:6px}
+.phase .pips i{width:9px;height:9px;box-shadow:0 0 0 1.5px var(--inkd)}
+.phase .pips i.on{background:var(--bone);box-shadow:0 0 0 1.5px var(--inkd),0 0 7px rgba(243,234,214,.85)}
+.phase.ph-wait .pips i.on{background:var(--sand2);box-shadow:0 0 0 1.5px var(--inkd)}
+.phase.pulse{animation:phpulseC 1.4s ease-in-out infinite}
+@keyframes phpulseC{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -4px 0 rgba(0,0,0,.28),0 0 0 3px var(--amber),0 0 22px rgba(245,183,47,.7)}}
+#play .flashlbl{font:italic 900 22px/1 var(--fd)!important;color:var(--bone)!important;letter-spacing:.02em!important;text-transform:none!important;-webkit-text-stroke:.05em var(--inkd);paint-order:stroke fill;text-shadow:0 .06em 0 var(--inkd),0 0 .6em rgba(0,0,0,.9)!important}
+#coinS .bonus{display:inline-flex;align-items:center;gap:4px;font:italic 900 22px/1.2 var(--fd);color:var(--amber);-webkit-text-stroke:.05em var(--inkd);paint-order:stroke fill}
+#coinS .bonus svg{width:20px;height:20px}
+#coinS small{font:italic 700 14px/1.6 var(--fd);color:var(--sand2)}
+/* ---------- bowl ---------- */
+.bowl .dish{box-shadow:0 0 0 3px var(--inkd),0 0 0 6px var(--sand2),0 0 0 8px var(--inkd),0 8px 16px rgba(0,0,0,.6)!important}
+.bowl .bct b{font-size:24px!important;color:var(--amber)!important}
+.bowl .bct small{font:italic 700 12px/1.1 var(--fd)!important;letter-spacing:.04em!important;text-transform:none!important;color:var(--sand)!important}
+.bowl .flame{border-radius:5px!important;border:1.5px solid var(--inkd)!important;background:linear-gradient(180deg,#5a2412,#2a100a)!important;box-shadow:0 2px 0 var(--inkd)!important}
+.bowl .flame small{font:italic 800 13px/1 var(--fd)!important;color:var(--amber)!important}
+.slot.pslot{border:2px dashed rgba(205,183,144,.25)!important;background:rgba(0,0,0,.18)!important}
+
+/* ---------- banner: carved nameplate over an ink splash (the one loud thing) ---------- */
+#banner{border:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:18px 52px 22px!important;overflow:visible}
+#banner::after{content:"";position:absolute;z-index:-1;inset:0;border-style:solid;border-width:12px;border-image:var(--rimN) 40 round;
+  background:linear-gradient(180deg,#dcc8a0,#b59d74);background-clip:padding-box}
+#banner::before{content:"";position:absolute;z-index:-1;inset:-46px -90px;background:var(--inkd);
+  clip-path:polygon(4% 46%,13% 30%,9% 10%,24% 22%,31% 2%,40% 18%,52% 0,58% 17%,71% 4%,74% 22%,90% 12%,86% 33%,99% 42%,88% 55%,97% 76%,80% 72%,77% 95%,63% 80%,52% 100%,44% 82%,30% 97%,27% 77%,8% 86%,14% 64%,0 58%)}
+#banner b{font-size:60px!important;line-height:1!important;color:var(--bone)!important;-webkit-text-stroke:.07em var(--inkd);text-shadow:0 .06em 0 var(--inkd)!important;letter-spacing:.005em}
+#banner small{font:italic 800 18px/1 var(--fd)!important;color:#2a1d10!important;letter-spacing:.03em!important;text-transform:none!important;margin-top:4px!important}
+
+/* ---------- SFX in the card-number voice ---------- */
+.float{-webkit-text-stroke:.08em var(--inkd);text-shadow:0 .06em 0 var(--inkd)!important}
+.float.dmg{color:#ff6a4a!important;font-size:40px!important}
+.float.heal{color:#8fe07a!important}
+.float.ally{font-size:28px!important;color:var(--amber)!important}
+.float.gain{font-size:30px!important;color:var(--amber)!important}
+.float.strike{font-size:30px!important;color:#ff7a4a!important}
+
+/* ---------- toast: a small sandstone tag ---------- */
+#toast{font:italic 800 16px/1.2 var(--fd)!important;background:linear-gradient(180deg,#dcc8a0,#bfa77d)!important;color:#2a1d10!important;border:2px solid var(--inkd)!important;border-radius:5px!important;box-shadow:0 3px 0 var(--inkd),0 8px 18px rgba(0,0,0,.6)!important;padding:8px 16px!important}
+
+/* ---------- overlays + start ---------- */
+.ov-wrap{background:radial-gradient(ellipse at 50% 30%,rgba(34,26,18,.94),rgba(8,6,4,.97) 75%)!important;backdrop-filter:none!important}
+.ov-wrap .panel,.coinbox,.passbox{border-style:solid!important;border-width:12px!important;border-image:var(--rimN) 40 round!important;border-radius:0!important;
+  background:radial-gradient(ellipse at 50% 0,#2a2219,var(--well) 70%)!important;background-clip:padding-box!important;box-shadow:0 1em 2.5em rgba(0,0,0,.7)!important;color:var(--bone)!important}
+#start .title{font-size:clamp(38px,6.4vw,74px)!important;line-height:.95!important;letter-spacing:.005em;text-transform:none;filter:none!important;
+  background:linear-gradient(180deg,#fff3cf 10%,#e9c983 45%,#b0782c 80%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+  -webkit-text-stroke:.05em var(--inkd);filter:drop-shadow(0 .05em 0 var(--inkd)) drop-shadow(0 .15em .25em rgba(0,0,0,.7))!important}
+#start .sub{font:italic 700 18px/1 var(--fd)!important;letter-spacing:.3em!important;color:var(--sand2)!important}
+#start .choose{font-size:24px!important;color:var(--bone)!important;text-transform:none!important;letter-spacing:.01em!important;margin:14px 0 10px!important}
+.levels small,.sndrow small{font:italic 700 15px/1 var(--fd)!important;letter-spacing:.03em!important;text-transform:none!important;color:var(--sand2)!important}
+.levels .lvl{font:italic 800 17px/1 var(--fd)!important;border:2px solid var(--inkd)!important;border-radius:5px!important;background:#2b251f!important;color:var(--sand)!important;box-shadow:0 2px 0 var(--inkd)!important}
+.levels .lvl.on{background:linear-gradient(180deg,#dcc8a0,#b59d74)!important;color:#2a1d10!important}
+.levels .lvlinfo{font:italic 600 15px/1 var(--fd)!important;color:var(--sand2)!important}
+.sndb{border-radius:5px!important;border:2px solid var(--inkd)!important;background:#2b251f!important;color:var(--sand)!important}
+/* how to play: three carved tablets for the turn (a real 1-2-3 sequence), one quiet line of facts under them */
+.howto{opacity:1!important;max-width:720px!important}
+.howto .rules{background:none!important;border:none!important;padding:0!important;box-shadow:none!important;color:var(--sand)!important}
+.howto .turn{gap:10px!important}
+.howto .turn>div{padding:7px 10px 8px 44px!important;border-style:solid;border-width:6px;border-image:var(--rimN) 40 round;
+  background:linear-gradient(180deg,#d8c39b,#bfa77d);background-clip:padding-box;color:#2a1d10;font-size:12.5px;line-height:1.28}
+.howto .turn>div::before{left:9px!important;top:50%!important;transform:translateY(-50%);width:auto!important;height:auto!important;background:none!important;border-radius:0!important;
+  font:italic 900 30px/1 var(--fd)!important;color:#7a1f0e!important;-webkit-text-stroke:.04em #2a1d10;opacity:.9}
+.howto .turn b{font:italic 900 17px/1 var(--fd)!important;color:#2a1d10!important;letter-spacing:.01em;margin-bottom:2px!important}
+.howto .turn b.i{font:inherit!important;font-weight:800!important;color:#7a1f0e!important}
+.howto .turn span{color:#2a1d10!important}
+.howto .facts{border-top:none!important;margin-top:9px!important;padding:0!important;gap:4px 18px!important;font:italic 700 13.5px/1.2 var(--fd)!important;letter-spacing:.02em;color:var(--sand)!important}
+.howto .facts>span{color:var(--sand)!important}
+.howto .facts .met{font-size:13px}
+.optrow{margin:12px auto 12px!important}
+#picks .tribe.taken{outline:3px solid var(--amber)!important;outline-offset:3px}
+#coinT,.passT,.endt{font-size:38px!important;color:var(--bone)!important;text-transform:none;letter-spacing:.01em!important}
+#coinS,.passS,.stats{color:var(--sand)!important}
+
+/* ---------- short windows (e.g. a 2.5x-scaled laptop = 1024x640) ---------- */
+/* ---------- space budget: everything that isn't a card gets slimmer, so the cards get the room ----------
+   (desktop is one 800px-tall design zoomed to the window; on shorter windows it can't zoom down, so every px counts) */
+#app,html.desk #app{gap:4px!important;padding:5px 10px 6px!important}
+.side,#field{border-width:6px!important}
+/* name bars: one slim line */
+.bar{padding:1px 10px!important;min-height:0!important}
+.bar .bsig{width:26px!important;height:26px!important}
+.bar .bsig svg{width:15px;height:15px}
+.bar .who{flex-direction:row!important;align-items:baseline;gap:7px;min-width:0!important}
+.bar .who b{font-size:20px!important}
+.bar .who small{font-size:13px!important}
+.hpbar{height:9px!important}
+.bar .gemct b,.bar b{font-size:17px!important}
+/* buttons + field */
+html.desk .btn{height:34px!important}
+.btn{font-size:20px!important}
+#field{padding-top:2px!important;padding-bottom:3px!important}
+#handRow{padding:3px 6px 2px!important}
+#oppRow{padding:2px 6px!important}
+html.desk #hand{padding-top:2px}
+/* card sizes: start from the biggest that fits the width; ui.js fitRow() then shrinks to the height actually left */
+html.desk #play.mk{font-size:min(14px,(var(--aw) - 190px) / 54)}
+html.desk .playrow{font-size:14px}
+.bowl,.bowl .dish{width:76px}.bowl .dish{height:44px}.bowl .gem{width:13px;height:13px}
+.bowl .dish{box-shadow:0 0 0 2px var(--inkd),0 0 0 4px var(--sand2),0 0 0 5px var(--inkd),0 5px 10px rgba(0,0,0,.6)!important}
+.bowl .bct b{font-size:20px!important}
+.bowl{gap:2px}
+.bowl .flame{transform:scale(.88);transform-origin:top center}
+#banner b{font-size:52px!important}
+@media (max-width:600px){#banner b{font-size:40px!important}#banner::before{inset:-30px -40px}}
+#field>#bowlW{align-items:flex-end!important}
+/* use more of wide screens: the board may grow to 1040 units wide (ui.js caps --aw at 900; this overrides it) */
+html.desk{--aw:min(1040px,calc(100vw / var(--z)))!important}
+html.desk #app{max-width:1040px!important}
+/* tall windows (the 800-unit design fits without squeezing): spend the spare height on bigger cards */
+@media (min-height:800px){
+  html.desk #hand{font-size:min(13.5px,(var(--aw) - 210px) / 56);min-height:calc(min(13.5px,(var(--aw) - 210px) / 56) * 14.6)}
+  html.desk .playrow{font-size:16px}
+  html.desk #play.mk{font-size:min(15px,(var(--aw) - 190px) / 54)}
+}
+/* phones: market/play row gets the full width; bowl and Strike sit side by side under it */
+@media (max-width:600px){
+  #field{grid-template-columns:1fr 1fr!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"lbl lbl" "play play" "bowl pools"!important;row-gap:4px}
+  #field>.lbl{flex-wrap:wrap;row-gap:2px}
+  #field>#bowlW{justify-content:center;align-items:center!important}
+  #field>#pools{align-items:center}
+  .bowl{flex-direction:row;width:auto!important;gap:8px}
+  #play.mk{font-size:min(9.5px,(100vw - 40px) / 46)}
+}
+/* start screen on short windows (laptop at 2.5x = 640 tall): smaller title and tribe cards so nothing scrolls */
+@media (max-height:760px){
+  #start .panel{padding-top:10px!important;padding-bottom:10px!important}
+  #start .title{font-size:44px!important}
+  #start .sub{font-size:14px!important;margin-top:2px!important}
+  #modes{margin:6px auto 0!important}
+  #start .choose{font-size:20px!important;margin:8px 0 6px!important}
+  #picks{margin-bottom:4px!important}
+  html.desk #start .panel{zoom:.86;max-height:calc((100dvh - 28px) / .86)}
+  .optrow{margin:6px auto 8px!important}
+  .howto .turn>div{padding:5px 8px 6px 38px!important;font-size:11.5px}
+  .howto .turn>div::before{font-size:24px!important}
+  .howto .turn b{font-size:15px!important}
+  .howto .facts{margin-top:6px!important;font-size:12.5px!important}
+}
+/* tall windows (e.g. a 922x910 browser window): the cards get the field's full width; bowl and phase button sit under them */
+@media (max-aspect-ratio:23/20) and (min-width:601px){
+  html.desk #field{grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"lbl lbl lbl" "play play play" "bowl . pools"!important;row-gap:2px}
+  html.desk #play.mk{font-size:min(17px,(var(--aw) - 40px) / 44)}
+  html.desk .playrow{font-size:16px}
+  html.desk #field>#bowlW{align-items:center!important}
+  html.desk .bowl{flex-direction:row;width:auto!important;gap:10px}
+  html.desk #field>#pools{justify-content:flex-end}
+  html.desk .phase{flex-direction:row;flex-wrap:wrap;width:250px;min-height:0;column-gap:10px;padding:5px 12px 6px}
+  html.desk #hand{font-size:14.5px;min-height:calc(14.5px * 14.6)}
+  html.desk .phase .pips{flex-basis:100%;justify-content:center}
+  html.desk .phase .pn{flex-basis:100%}
+}
+/* phones: no coach or footer any more, so the hand fans out bigger and played cards grow */
+@media (max-width:600px){
+  #hand{font-size:8.6px;min-height:calc(8.6px * 15.4)}
+  #handRow .pile{font-size:7.2px}
+  .playrow{font-size:10.5px}
+  .phase{width:150px;min-height:96px}
+}

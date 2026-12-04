@@ -1,0 +1,94 @@
+/* Style preview: SKETCHBOOK JOURNAL (inspired by middle-grade illustrated adventures: bold wobbly ink, hand lettering,
+   notebook paper, tape, marker highlights, slime-green / purple / orange). Loaded with index.html?theme=sketch.
+   Fonts: Google Fonts (bundle them if this style is chosen). */
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Gochi+Hand&family=Patrick+Hand&family=Permanent+Marker&display=swap');
+
+:root{
+  --ink:#141210; --page:#f6f1e3; --slime:#8fd13f; --purp:#7a4bc2; --org:#ff8a24; --pink:#ff5e8a; --hl:rgba(255,234,0,.75);
+  --fd:'Permanent Marker','Bangers',cursive; --fb:'Patrick Hand','Gochi Hand',cursive; --fh:'Gochi Hand','Patrick Hand',cursive; --fx:'Bangers',Impact,sans-serif;
+  --ruled:repeating-linear-gradient(180deg,transparent 0 23px,rgba(70,120,200,.22) 23px 24px);
+  --margin:linear-gradient(90deg,transparent 46px,rgba(230,80,80,.35) 46px 48px,transparent 48px);
+}
+/* page = notebook paper */
+html,body{background:var(--margin),var(--ruled),var(--page)!important}
+#app{gap:12px!important}
+
+/* panels: doodled boxes with thick wobbly marker lines */
+.bar,#oppRow,#field,#handRow,#coach{position:relative;border:none!important;border-radius:6px 14px 8px 12px/12px 6px 14px 8px!important;box-shadow:none!important}
+.bar::after,#oppRow::after,#field::after,#handRow::after,#coach::after{content:"";position:absolute;inset:-2px;border:3.5px solid var(--ink);border-radius:inherit;filter:url(#ink);pointer-events:none}
+#opp{background:var(--purp)!important;transform:rotate(-.6deg)}
+#me{background:var(--org)!important;transform:rotate(.5deg)}
+#oppRow{background:repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 3px,transparent 3px 9px),#5b3596!important;transform:rotate(.35deg)}
+#field{background:radial-gradient(ellipse at 30% 0,rgba(255,255,255,.18),transparent 55%),repeating-linear-gradient(-45deg,rgba(0,0,0,.07) 0 3px,transparent 3px 10px),#2f7d3a!important}
+#handRow{background:rgba(255,255,255,.55)!important;transform:rotate(-.3deg)}
+/* tape on the corners */
+#field::before,#coach::before{content:"";position:absolute;z-index:3;width:70px;height:20px;top:-10px;left:18px;background:rgba(255,240,170,.75);border:1px solid rgba(0,0,0,.08);transform:rotate(-6deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+#coach::before{left:auto;right:24px;transform:rotate(5deg)}
+
+/* hand lettering */
+.lbl,.lbl b,#fieldLbl,.meteor{font-family:var(--fh)!important;font-size:15px!important;letter-spacing:.04em!important;text-transform:none!important;color:#fff!important;text-shadow:1.5px 1.5px 0 var(--ink)!important}
+.bar .who b{font:400 22px/1 var(--fd)!important;color:#fff!important;text-shadow:2px 2px 0 var(--ink)!important}
+.bar .who small{font-family:var(--fb)!important;font-size:14px!important;color:#fff!important;text-shadow:1px 1px 0 var(--ink)}
+.bar b{text-shadow:2px 2px 0 var(--ink)}
+.hpbar{border:3px solid var(--ink)!important;border-radius:12px 6px 10px 6px!important;background:#fff!important;height:15px!important}
+.hpbar i{background:repeating-linear-gradient(-55deg,rgba(0,0,0,.15) 0 3px,transparent 3px 7px),var(--slime)!important}
+.bar.active::after{border-color:var(--slime)!important;border-width:4.5px}
+.pile .ct,.pile .ct small{font-family:var(--fh)!important;color:var(--ink)!important}
+#oppRow .pile .ct,#oppRow .pile .ct small{color:#fff!important;text-shadow:1px 1px 0 var(--ink)}
+
+/* the coach = a journal note */
+#coach{background:#fffdf5!important;transform:rotate(.4deg)}
+#coachT{font:400 18px/1.25 var(--fb)!important;color:var(--ink)!important}
+#coachT b{background:linear-gradient(180deg,transparent 45%,var(--hl) 45% 90%,transparent 90%)!important;color:var(--ink)!important;padding:0 2px}
+#coach .steps span{font:400 15px/1 var(--fh)!important;letter-spacing:.02em!important;text-transform:none!important;border:2.5px solid var(--ink)!important;border-radius:14px 8px 12px 9px!important;color:var(--ink)!important;background:#fff!important}
+#coach .steps span.on{background:var(--slime)!important}
+#coach .steps span.done{opacity:.5}
+
+/* buttons: marker-drawn */
+.btn{font:400 25px/1 var(--fd)!important;letter-spacing:.02em;border:3.5px solid var(--ink)!important;border-radius:18px 10px 16px 12px/12px 16px 10px 18px!important;box-shadow:3px 4px 0 var(--ink)!important;background:var(--slime)!important;color:var(--ink)!important;text-shadow:none!important}
+.btn.red{background:var(--pink)!important;color:#fff!important;text-shadow:2px 2px 0 var(--ink)!important}
+.btn.ghost{background:#e7e1d0!important;color:#8a8270!important}
+.btn:active{transform:translate(2px,3px) rotate(-1deg);box-shadow:1px 1px 0 var(--ink)!important}
+
+/* Strike + bowl */
+#poolF{border:3.5px solid var(--ink)!important;border-radius:30px 14px 26px 18px!important;background:#fff!important;box-shadow:3px 4px 0 var(--ink)!important;transform:rotate(2deg)}
+#poolF b{font-family:var(--fd)!important;color:var(--pink)!important;text-shadow:2px 2px 0 var(--ink)}
+#poolF small,.buffs{font-family:var(--fh)!important;color:var(--ink)!important}
+.bowl .dish{border:3.5px solid var(--ink)!important;box-shadow:3px 4px 0 var(--ink)!important}
+.bowl .bct,.bowl .bct b,.bowl .bct small{font-family:var(--fh)!important;color:#fff!important;text-shadow:1.5px 1.5px 0 var(--ink)!important}
+.mtrack .mmark i{font-family:var(--fh)!important;color:#fff!important;text-shadow:1px 1px 0 var(--ink)}
+
+/* banner: a torn note with scribbled burst */
+#banner{background:#fffdf5!important;border:3.5px solid var(--ink)!important;border-radius:20px 8px 24px 10px!important;box-shadow:4px 5px 0 var(--ink)!important;overflow:visible}
+#banner::before{content:"";position:absolute;inset:-46px -80px;z-index:-1;background:var(--slime);clip-path:polygon(50% 0,58% 20%,74% 4%,74% 26%,96% 18%,84% 40%,100% 52%,82% 62%,94% 86%,70% 76%,62% 100%,50% 80%,36% 100%,30% 76%,6% 88%,18% 62%,0 50%,16% 40%,4% 16%,26% 26%,26% 4%,42% 20%);filter:drop-shadow(3px 3px 0 var(--ink))}
+#banner b{font:400 46px/1 var(--fd)!important;color:var(--purp)!important;text-shadow:3px 3px 0 var(--ink)!important;letter-spacing:.02em}
+#banner small{font:400 17px/1.1 var(--fh)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:.02em!important}
+
+/* SFX */
+.float{font-family:var(--fx)!important;letter-spacing:.04em;-webkit-text-stroke:1.5px var(--ink);text-shadow:3px 3px 0 var(--ink)!important}
+.float.dmg{color:#fff!important;font-size:40px!important;padding:14px 22px}
+.float.dmg::before{content:"";position:absolute;inset:-8px -16px;z-index:-1;background:var(--pink);clip-path:polygon(50% 0,60% 26%,90% 8%,76% 40%,100% 50%,74% 62%,88% 94%,57% 76%,46% 100%,36% 74%,6% 90%,22% 60%,0 44%,26% 36%,12% 6%,40% 22%);filter:drop-shadow(3px 3px 0 var(--ink))}
+.float.dmg::after{content:"SPLAT!";position:absolute;left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg);font-size:.5em;color:var(--slime)}
+.float.heal{color:var(--slime)!important}
+.float.ally{font-family:var(--fd)!important;color:#ffe14a!important;font-size:26px!important}
+
+/* toast = note card */
+#toast{font:400 17px/1.2 var(--fb)!important;background:#fffdf5!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:16px 8px 14px 10px!important;box-shadow:3px 4px 0 var(--ink)!important;transform:translateX(-50%) rotate(-1.2deg)}
+
+/* overlays + start screen */
+.ov-wrap{background:var(--margin),var(--ruled),rgba(246,241,227,.97)!important;backdrop-filter:none!important}
+.ov-wrap .panel,.coinbox,.passbox{background:#fffdf5!important;border:3.5px solid var(--ink)!important;border-radius:18px 10px 22px 12px!important;box-shadow:5px 6px 0 var(--ink)!important;color:var(--ink)!important}
+#start .title{font:400 62px/1 var(--fd)!important;color:var(--slime)!important;-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--purp),7px 7px 0 var(--ink)!important;transform:rotate(-2.5deg)}
+#start .sub{font-family:var(--fh)!important;font-size:20px!important;color:var(--purp)!important;letter-spacing:.2em!important;text-transform:none!important}
+#start .choose{font:400 28px/1 var(--fd)!important;color:var(--ink)!important;text-transform:none!important}
+.howto{opacity:1!important}
+.howto .lbl{color:var(--ink)!important;text-shadow:none!important;font-size:18px!important}
+.howto .rules{background:#fffdf5!important;border:3px solid var(--ink)!important;border-radius:16px 10px 18px 8px!important;box-shadow:3px 4px 0 var(--ink)!important;font:400 15px/1.3 var(--fb)!important}
+.howto .rules span{color:var(--ink)!important}
+.howto .rules b{color:var(--ink)!important;background:linear-gradient(180deg,transparent 45%,var(--hl) 45% 90%,transparent 90%)}
+.levels small,.sndrow small{font-family:var(--fh)!important;color:var(--ink)!important;font-size:14px!important;text-transform:none!important}
+.levels .lvlinfo{font-family:var(--fh)!important;color:#5a5448!important;font-size:14px!important}
+.levels .lvl{font:400 17px/1 var(--fh)!important;border:2.5px solid var(--ink)!important;border-radius:14px 8px 12px 9px!important;box-shadow:2px 3px 0 var(--ink);background:#fff!important;color:var(--ink)!important}
+.levels .lvl.on{background:var(--slime)!important}
+#coinT,.passT,.endt{font-family:var(--fd)!important;color:var(--purp)!important;text-shadow:2px 2px 0 var(--ink)}
+#coinS,.passS,.stats{font-family:var(--fb)!important;font-size:16px!important;color:#3a352c!important}

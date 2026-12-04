@@ -22,6 +22,7 @@
     tribeLimits: { dino: { act: 1, atk: 2 }, ember: { act: 2, atk: 2 }, chrono: { act: 3, atk: 3 } },
     marketSlots: 4,
     burnCost: 1,             // Buy phase: pay 1 Amber to burn a card from your hand (once per turn, on top of the buy)
+    secondBonus: 1,          // whoever goes second starts with this much Bonus Amber (evens out the first player's head start)
     levels: { easy: { gems: 0 }, normal: { gems: 1 }, hard: { gems: 4 } }, // Rival difficulty: easy = simple AI; normal/hard = planning AI + extra starting Amber
     allyMin: 2,
     meteorRound: 8,          // meteor damage = round - (meteorRound - 1)
@@ -173,9 +174,12 @@
       shuffle(state, p.supply);
       for (var s = 0; s < RULES.marketSlots; s++) p.market.push(p.supply.pop() || null);
     });
+    // going second: a little Bonus Amber, shown at the coin flip
+    var second = state.players[1 - first];
+    second.amber = Math.min(RULES.bowlCap, second.amber + RULES.secondBonus);
     state.first = first;
     state.turn = first;
-    var ev = [{ t: 'coin', first: first }];
+    var ev = [{ t: 'coin', first: first, bonus: RULES.secondBonus }];
     beginTurn(state, ev);
     state.events = ev;
     return state;
@@ -386,7 +390,7 @@
     if (!(handIndex >= 0 && handIndex < p.hand.length)) return fail('no such card');
     if (!canPlay(state, who, handIndex)) {
       var ty = CARDS[p.hand[handIndex].k].ty;
-      if (ty !== PHASE_TYPE[phaseOf(state)]) return fail(TYPE_NAME[ty] + ' cards are played in the ' + { act: 'Action', atk: 'Attack' }[ty] + ' phase');
+      if (ty !== PHASE_TYPE[phaseOf(state)]) return fail(TYPE_NAME[ty] + ' cards are played in the ' + { act: 'Prepare', atk: 'Attack' }[ty] + ' phase');
       return fail('no ' + TYPE_NAME[ty] + ' plays left this turn');
     }
     var ev = [];

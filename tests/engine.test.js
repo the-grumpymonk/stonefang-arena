@@ -26,7 +26,7 @@ test('start: 38 HP, only the signature card, 5 Amber in the bowl, tribe-only mar
       assert.equal(p.hp, 38);
       assert.deepEqual(keys(E.owned(p)), [E.SIGNATURE[p.tribe]]);
       assert.ok(!p.market.concat(p.supply).some(c => c.k === E.SIGNATURE[p.tribe]), 'signature not sold');
-      assert.equal(p.amber, R.startGems + (p.ai ? R.levels[s.level].gems : 0), 'the Rival gets its difficulty head start');
+      assert.equal(p.amber, R.startGems + (p.ai ? R.levels[s.level].gems : 0) + (p === s.players[s.first] ? 0 : R.secondBonus), 'the Rival gets its difficulty head start; whoever goes second gets Bonus Amber');
       assert.equal(p.market.length, 4);
       for (const c of p.market) assert.equal(E.CARDS[c.k].tribe, p.tribe);
     }
@@ -34,6 +34,21 @@ test('start: 38 HP, only the signature card, 5 Amber in the bowl, tribe-only mar
     assert.notEqual(s.players[1].tribe, tribe);
   }
   for (const k in E.CARDS) assert.ok(['act', 'atk'].includes(E.CARDS[k].ty), k + ': only Action and Attack cards exist');
+});
+
+test('going second: Bonus Amber for whoever moves second, never past the bowl cap; the coin event says how much', () => {
+  assert.equal(R.secondBonus, 1);
+  const seen = new Set();
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = E.newGame({ seed, tribe: 'ember', twoPlayer: true });
+    seen.add(s.first);
+    assert.equal(s.players[s.first].amber, R.startGems);
+    assert.equal(s.players[s.first ^ 1].amber, R.startGems + R.secondBonus);
+    assert.deepEqual(s.events[0], { t: 'coin', first: s.first, bonus: R.secondBonus });
+  }
+  assert.equal(seen.size, 2, 'both seats go first sometimes');
+  const h = E.newGame({ seed: 5, tribe: 'dino', level: 'hard' });
+  for (const p of h.players) assert.ok(p.amber <= R.bowlCap);
 });
 
 test('AI tribe is uniform over the other two (both occur)', () => {
@@ -334,8 +349,9 @@ test('difficulty: Easy keeps the simple AI; Normal/Hard get extra Amber; Hard be
   for (const level of ['easy', 'normal', 'hard']) {
     const s = E.newGame({ seed: 3, tribe: 'dino', level });
     assert.equal(s.players[1].level, level);
-    assert.equal(s.players[1].amber, R.startGems + R.levels[level].gems);
-    assert.equal(s.players[0].amber, R.startGems);
+    const b2 = i => (s.first === i ? 0 : R.secondBonus);
+    assert.equal(s.players[1].amber, R.startGems + R.levels[level].gems + b2(1));
+    assert.equal(s.players[0].amber, R.startGems + b2(0));
   }
   assert.equal(E.newGame({ seed: 3, level: 'bogus' }).level, 'normal');
   let hard = 0, n = 0;

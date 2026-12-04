@@ -47,12 +47,12 @@ Each tribe may play only so many cards per turn. Unplayed cards stay in hand for
 
 ## Turn sequence
 
-1. Round and meteor: a round is one turn by each player. From round 8, the active player takes meteor damage of `round − 7` before drawing.
+1. Round and meteor shower: a round is one turn by each player. From round 8, the active player takes meteor shower damage of `round − 7` before drawing.
 2. Amber income (+1, from your second turn), then draw 3, but stop at a hand of 5 (kept cards count). A full hand draws nothing; nothing is ever discarded from your hand.
-3. **① Buy phase:** buy **one** card from your Trading Grounds with Amber from your bowl, or save. The bought card goes to your **hand**, and buying ends the Buy phase (or press Finish Buying). No cards are played in this phase.
-4. **② Action phase:** play Action cards, up to your tribe's limit. Skipped automatically if you can't play any. When it ends, played Action cards go to the discard (they still count toward Ally this turn).
-5. **③ Attack phase:** play Attack cards, up to your tribe's limit.
-6. **End Turn** ("Attack for N!"): your total Strike hits the Rival. Played cards go to the discard; then the **whole discard pile is shuffled back into the deck**. Unplayed cards stay in hand. Amber stays in the bowl; Strike, Ally markers, plays and the buy reset.
+3. **① Buy phase** (green phase button): buy **one** card from your Trading Grounds with Amber from your bowl, or save. The bought card goes to your **hand**, and buying ends the Buy phase (or press the Buy button). No cards are played in this phase.
+4. **② Prepare phase** (yellow): play Action cards, up to your tribe's limit. Skipped automatically if you can't play any. When it ends, played Action cards go to the discard (they still count toward Ally this turn).
+5. **③ Attack phase** (red): play Attack cards, up to your tribe's limit.
+6. **Attack** (pressing the red button, which shows your Strike): your total Strike hits the Rival. Played cards go to the discard; then the **whole discard pile is shuffled back into the deck**. Unplayed cards stay in hand. Amber stays in the bowl; Strike, Ally markers, plays and the buy reset.
 
 ## Ally
 

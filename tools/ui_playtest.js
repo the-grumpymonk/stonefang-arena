@@ -28,7 +28,7 @@ process.on('SIGTERM',()=>{clean();process.exit(2)});
   await sleep(250);
   const st=await ev(`(()=>{const S=window.__stonefang.state;const vis=s=>document.querySelector(s).classList.contains('show');
    return {over:S.over,turn:S.turn,round:S.round,pending:!!S.pending,coin:vis('#coin'),purge:vis('#purge'),sheet:vis('#sheet'),end:vis('#end'),
-    pa:S.turn===0&&!S.pending&&S.players[0].hand.some(c=>window.__stonefang.engine.cardPlayable(S,c)),et:!document.querySelector('#endTurn').disabled,hand:S.players[0].hand.length,amber:S.players[0].amber,hp:S.players.map(p=>p.hp),
+    pa:S.turn===0&&!S.pending&&S.players[0].hand.some(c=>window.__stonefang.engine.cardPlayable(S,c)),et:!document.querySelector('#poolF').disabled,hand:S.players[0].hand.length,amber:S.players[0].amber,hp:S.players.map(p=>p.hp),
     imgs:[...document.querySelectorAll('img')].map(i=>i.complete&&i.naturalWidth>0)}})()`);
   if(st.end||st.over){await sleep(4000);log.push(JSON.stringify(await ev(`({end:document.querySelector("#end").classList.contains("show"),t:document.querySelector("#endT").textContent,s:document.querySelector("#endS").textContent})`)));log.push('END '+JSON.stringify(st));break}
   if(st.coin){await ev(`document.querySelector('#coin').click()`);continue}
@@ -43,7 +43,7 @@ process.on('SIGTERM',()=>{clean();process.exit(2)});
     if(best<0)return false;
     document.querySelector('[data-act=mk][data-i="'+best+'"]').click();const btn=document.querySelector('#sheetBtns [data-act=buy]');if(!btn||btn.disabled){document.querySelector('[data-act=close]').click();return false}btn.click();return true})()`);
   if(b){continue}
-  if(st.et){await ev(`document.querySelector('#endTurn').click()`)}
+  if(st.et){await ev(`document.querySelector('#poolF').click()`)}
  }
  await shot(out+'-end.png');
  console.log(log.join('\n'));console.log('steps',steps,'errors',errs.length);errs.slice(0,10).forEach(e=>console.log(e));

@@ -83,7 +83,7 @@ test('human buy -> action -> attack -> end through click handlers without errors
     const me = S.players[0];
     me.hand = [E.makeCard(S, 'seer'), E.makeCard(S, 'lancer'), E.makeCard(S, 'lost')];
     me.amber = 5;
-    assert.match(els['#bowlW'].innerHTML, /bowl/); assert.match(els['#pools'].innerHTML, /Strike/);
+    H.render(); assert.match(els['#bowlW'].innerHTML, /bowl/); assert.match(els['#poolF'].innerHTML, /Buy/); assert.ok(!els['#poolF'].disabled, 'phase button live on your turn');
     // Buy phase: no cards play; buy the cheapest shop card
     click(target('hd', { i: '0' }));
     assert.equal(me.play.length, 0, 'nothing is played in the Buy phase');
@@ -101,18 +101,18 @@ test('human buy -> action -> attack -> end through click handlers without errors
     click(target('hd', { i: me.hand.findIndex(c => c.k === 'seer') + '' }));
     if (S.pending) {
       assert.ok(els['#purge']._cls.has('show'), 'rewind picker shown');
-      click(target('x', {}, 'endTurn'));
+      click(target('x', {}, 'poolF'));
       assert.equal(S.phase, 'action', 'blocked while choosing');
       click(target('rewind', { id: String(E.rewindOptions(S, 0)[0].id) }));
       assert.equal(S.pending, null);
       rewound++;
     }
-    click(target('x', {}, 'endTurn'));
+    click(target('x', {}, 'poolF'));
     assert.equal(S.phase, 'attack');
     assert.ok(!me.play.some(c => E.CARDS[c.k].ty === 'act'), 'Action cards cleared from play');
     click(target('hd', { i: me.hand.findIndex(c => c.k === 'lancer') + '' }));
     assert.ok(me.fang >= 3);
-    click(target('x', {}, 'endTurn'));
+    click(target('x', {}, 'poolF'));
     assert.equal(S.turn, 1, 'turn passed to AI');
     const before = JSON.stringify(me);
     click(target('buy', { i: '0' }));
